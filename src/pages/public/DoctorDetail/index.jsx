@@ -1,6 +1,6 @@
 import "./index.scss";
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "../../../i18n/routing.jsx";
 import { useTranslation } from "react-i18next";
 import DOMPurify from "dompurify";
 import { ArrowRight, Briefcase, Building2, FileText, Phone, Star, UserRound } from "lucide-react";

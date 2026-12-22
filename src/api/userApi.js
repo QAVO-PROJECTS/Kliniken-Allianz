@@ -45,15 +45,15 @@ const rawBaseQuery = fetchBaseQuery({
     },
 });
 
-/** On 401 for a request made with a (possibly expired) admin token: log out and go to /login. */
+/** On 401 for a request made with a (possibly expired) admin token: log out and go to /admin/login. */
 const baseQueryWithAuth = async (args, api, extraOptions) => {
     const hadToken = Boolean(getToken());
     const result = await rawBaseQuery(args, api, extraOptions);
     if (result.error?.status === 401 && hadToken) {
         clearToken();
         api.dispatch(userApi.util.resetApiState());
-        if (!window.location.pathname.startsWith('/login')) {
-            window.location.assign('/login');
+        if (!window.location.pathname.startsWith('/admin/login')) {
+            window.location.assign('/admin/login');
         }
     }
     return result;
@@ -269,6 +269,25 @@ export const userApi = createApi({
                 url: `/Contact/get-all-contacts`,
             }),
             providesTags: provideList('Contact'),
+        }),
+        // Proposed endpoint for the V2 CMS (not on the backend yet): used only when
+        // STATUS_API_READY in pages/admin/inquiries/inquiryModel.js is true.
+        updateContactStatus: builder.mutation({
+            query: ({ id, status, note }) => ({
+                url: `/Contact/update-contact-status`,
+                method: "PUT",
+                body: { id, status, note },
+            }),
+            invalidatesTags: invalidateList("Contact"),
+        }),
+        // Proposed endpoint for the V2 CMS countries and specialties (not on the backend
+        // yet): used only when CATALOG_API_READY in pages/admin/countries/catalogModel.js is true.
+        updateCatalog: builder.mutation({
+            query: (countries) => ({
+                url: `/Catalog/update-countries`,
+                method: "PUT",
+                body: { countries },
+            }),
         }),
         getAllOtels: builder.query({
             query: () => ({
@@ -533,6 +552,8 @@ export const {
     usePostContactTourMutation,
     usePostContactServiceMutation,
     useGetAllContactQuery,
+    useUpdateContactStatusMutation,
+    useUpdateCatalogMutation,
 
     useGetAllOtelsQuery,
     useGetOtelsByIdQuery,

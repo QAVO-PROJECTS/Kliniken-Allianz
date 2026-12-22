@@ -1,0 +1,73 @@
+@use '../../../styles/mixins' as *;
+
+// V2 sanatorium detail (116:10399 · 116:24488 · 116:25120). Frame, head,
+// hero and section heads come from components/patterns/detailHero.scss.
+// Split blocks: narrow intro (420) + wide content (860), 48px apart;
+// stacked below 1200 with the intro first, 24px apart.
+
+.sd-v2 {
+  &__split {
+    display: grid;
+    grid-template-columns: minmax(0, 420fr) minmax(0, 860fr);
+    gap: var(--space-12);
+    align-items: start;
+
+    &--reverse {
+      grid-template-columns: minmax(0, 860fr) minmax(0, 420fr);
+      .sd-v2__intro { order: 2; }
+    }
+
+    @include down($bp-xl) {
+      &, &--reverse { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+      &--reverse .sd-v2__intro { order: 0; }
+    }
+  }
+
+  &__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+  &__eyebrow {
+    margin: 0;
+    color: var(--brand);
+    font-size: var(--fs-eyebrow);
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  &__title {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--fs-h2);
+    font-weight: 400;
+    line-height: 52px;
+    letter-spacing: -0.015em;
+
+    @include down($bp-xl) { font-size: 36px; line-height: 39px; }
+    @include down($bp-md) { font-size: 28px; line-height: 30px; }
+  }
+  &__aside {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 21px;
+  }
+  &__intro-cta { height: 54px; }
+
+  &__videos { display: flex; flex-direction: column; gap: var(--space-4); }
+
+  &__others {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+
+    > li { display: flex; }
+    > li > .p-hospital-card { flex: 1; }
+
+    @include down($bp-xl) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @include down($bp-md) { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  }
+}

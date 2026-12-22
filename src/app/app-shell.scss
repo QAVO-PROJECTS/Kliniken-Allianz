@@ -76,6 +76,8 @@
   inset-inline: 0;
   height: 3px;
   z-index: var(--z-toast);
+  // The moving bar travels past both edges: clip it so it never widens the page.
+  overflow: hidden;
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--duration) var(--ease-out);

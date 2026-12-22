@@ -1,5 +1,5 @@
 import './index.scss';
-import { Link } from 'react-router-dom';
+import { Link } from '../../../../i18n/routing.jsx';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, CircleCheck } from 'lucide-react';
 import SectionTitle from '../../../../components/ui/SectionTitle/index.jsx';

@@ -1,0 +1,381 @@
+@use '../../styles/mixins' as *;
+
+// V2 design-system primitives (names follow the Figma components).
+
+/* Section Head: H2 536px · aside 420px · action at the end */
+.ds-section-head {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-6);
+  margin-bottom: var(--space-12);
+
+  &__title {
+    flex: 0 0 536px;
+    margin: 0;
+    color: var(--text);
+    font-size: var(--fs-h2);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+
+    strong { font-weight: 700; }
+  }
+
+  &__aside {
+    flex: 0 1 420px;
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 21px;
+  }
+
+  &__action { margin-inline-start: auto; flex-shrink: 0; }
+
+  @include down($bp-xl) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-bottom: var(--space-10);
+
+    &__title, &__aside { flex: none; max-width: 100%; }
+    &__action { margin-inline-start: 0; margin-top: var(--space-2); }
+  }
+  @include down($bp-md) { margin-bottom: var(--space-8); }
+}
+
+/* Arrow Dot (28px) */
+.ds-arrow-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  color: var(--brand);
+  transition: transform var(--duration) var(--ease-out);
+
+  &--soft { background: var(--c-primary-100); }
+  &--white { background: #fff; }
+  &--brand { background: var(--brand); color: #fff; }
+  &--glass { background: rgba(255, 255, 255, 0.16); color: #fff; }
+}
+
+/* Pill (32px, uppercase) */
+.ds-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  font-size: var(--fs-pill);
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  [dir='rtl'] & { letter-spacing: 0; }
+
+  &--soft { background: var(--c-primary-100); color: var(--brand); }
+  &--white { background: #fff; color: var(--text); }
+}
+
+/* Dot Chip (37px, white, over photos) */
+.ds-dot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  background: #fff;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 21px;
+  white-space: nowrap;
+
+  &__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--brand);
+  }
+}
+
+/* Hero Tag */
+.ds-hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  line-height: 21px;
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  &--light {
+    color: var(--text-secondary);
+    .ds-hero-tag__dot { background: var(--c-primary-200); box-shadow: 0 0 0 3px var(--c-primary-50); }
+  }
+  &--dark {
+    color: rgba(255, 255, 255, 0.76);
+    .ds-hero-tag__dot { background: var(--c-whatsapp); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16); }
+  }
+}
+
+/* Route Badge (128px) */
+.ds-route-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 128px;
+  height: 128px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 6.75px 18px rgba(14, 26, 51, 0.08);
+
+  &__ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: ds-spin 24s linear infinite;
+
+    text {
+      fill: var(--brand);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+    }
+
+    .ds-route-badge__dash {
+      fill: none;
+      stroke: var(--c-primary-200);
+      stroke-width: 1.5;
+      stroke-dasharray: 2 6;
+      stroke-linecap: round;
+    }
+
+    @media (prefers-reduced-motion: reduce) { animation: none; }
+  }
+
+  &__center {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--c-primary-50);
+    color: var(--brand);
+  }
+}
+
+@keyframes ds-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Round 44px icon button */
+.ds-round-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+
+  @include hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+  &:focus-visible { @include focus-ring; }
+  &:disabled { opacity: 0.4; cursor: not-allowed; }
+}
+
+/* Text link with arrow ("Hamısına baxın →", "Ətraflı bax ↗") */
+.ds-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  color: var(--brand);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 21px;
+  white-space: nowrap;
+
+  // `translate`, not `transform`: it must not override .flip-rtl's scaleX(-1).
+  svg { transition: translate var(--duration) var(--ease-out); }
+  @include hover { svg { translate: 2px 0; } }
+  [dir='rtl'] & { @include hover { svg { translate: -2px 0; } } }
+  &:focus-visible { @include focus-ring; border-radius: var(--radius-xs); }
+}
+
+/* Media frame (API / marketing images with a fixed aspect ratio) */
+.ds-media {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--bg-subtle);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+}
+
+.ds-media__fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--c-gray-400);
+}
+
+/* Tabs (segmented, Figma "Tabs": #f6f8fb track, white active tab) */
+.ds-tabs {
+  display: inline-flex;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: var(--space-1);
+  overflow-x: auto;
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  scrollbar-width: none;
+
+  &__tab {
+    height: 40px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-full);
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 21px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+
+    @include hover { color: var(--text); }
+    &:focus-visible { @include focus-ring; }
+
+    // Route tabs are links: same look, the current page is aria-current.
+    @at-root a#{&} { display: inline-flex; align-items: center; }
+
+    &[aria-selected='true'],
+    &[aria-current='page'],
+    &[aria-current='true'] {
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(14, 26, 51, 0.08);
+      color: var(--brand);
+      font-weight: 700;
+    }
+  }
+}
+
+// Plain tabs (Reviews "Ölkə", 139:17823): no track, 8px apart.
+.ds-tabs--plain {
+  gap: var(--space-2);
+  // Room for the selected tab's shadow inside the scroll box.
+  margin: -4px;
+  padding: 4px;
+  background: none;
+}
+
+/* Breadcrumbs */
+.ds-breadcrumbs {
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 21px;
+  }
+
+  a {
+    color: inherit;
+    border-radius: var(--radius-xs);
+    transition: color var(--duration) var(--ease-out);
+    @include hover { color: var(--brand); }
+    &:focus-visible { @include focus-ring; }
+  }
+
+  [aria-current='page'] { color: var(--text); font-weight: 500; }
+}
+
+/* Search Field (48px pill) */
+.ds-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 48px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: #fff;
+  color: var(--text);
+  transition: border-color var(--duration) var(--ease-out), box-shadow var(--duration) var(--ease-out);
+
+  > svg { flex-shrink: 0; }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--fs-md);
+    line-height: 24px;
+    outline: none;
+
+    &::placeholder { color: var(--text-secondary); }
+    &::-webkit-search-cancel-button { display: none; }
+  }
+
+  &:hover { border-color: var(--border-strong); }
+  &.has-value { border-color: var(--c-gray-300, #cdd5df); }
+  &:focus-within { border-color: #1d5bbf; box-shadow: 0 0 0 3px rgba(47, 111, 214, 0.22); }
+
+  &.is-disabled {
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    input { cursor: not-allowed; }
+  }
+
+  &__clear {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    margin-inline-end: -6px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    @include hover { background: var(--bg-subtle); color: var(--text); }
+    &:focus-visible { @include focus-ring; }
+  }
+}

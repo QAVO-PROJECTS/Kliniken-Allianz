@@ -1,138 +1,161 @@
-import { useId, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { AlertCircle, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from "lucide-react";
+import { useId, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 import logo from "../../../assets/Logo.png";
 import { usePostAdminLoginMutation } from "../../../api/userApi.js";
+import { AlertIcon, EyeClosedIcon, EyeIcon } from "../../../components/admin/CmsIcons.jsx";
+import { ADMIN_HOME } from "../../../components/admin/shared/navItems.js";
 import { setToken } from "../authStorage.js";
-import showToast from "../../../utils/toast.js";
-import "../../../styles/_admin.scss";
 import "./index.scss";
 
-const ERROR_TEXT = "E-poçt və ya şifrə yanlışdır. Zəhmət olmasa yenidən yoxlayın.";
+const REJECTED = { title: "Giriş alınmadı", text: "E-poçt və ya şifrə yanlışdır. Yenidən yoxlayın." };
+const UNREACHABLE = { title: "Serverlə əlaqə yoxdur", text: "İnternet bağlantısını yoxlayın və bir azdan yenidən cəhd edin." };
+const isUnreachable = (err) =>
+    ["FETCH_ERROR", "TIMEOUT_ERROR"].includes(err?.status) || [502, 503, 504].includes(err?.originalStatus ?? err?.status);
 
+/** Where the guard sent the user from; anything outside the CMS falls back to its home. */
+const returnPath = (from) => {
+    const path = typeof from === "string" ? from : from ? `${from.pathname}${from.search ?? ""}` : "";
+    return path.startsWith("/admin/") && !path.startsWith("/admin/login") ? path : ADMIN_HOME;
+};
+
+/** Figma "CMS / Giriş" (205:26566 and its error, loading and mobile frames). */
 function AdminLogin() {
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
+    const [values, setValues] = useState({ email: "", password: "" });
+    const [errors, setErrors] = useState({});
+    const [alert, setAlert] = useState(null);
     const [showPassword, setShowPassword] = useState(false);
-    const [error, setError] = useState("");
     const [postAdminLogin, { isLoading }] = usePostAdminLoginMutation();
     const navigate = useNavigate();
-    const emailId = useId();
-    const passwordId = useId();
-    const errorId = useId();
+    const { state } = useLocation();
+    const id = useId();
+    const emailRef = useRef(null);
+    const passwordRef = useRef(null);
+
+    const change = (e) => {
+        const { name, value } = e.target;
+        setValues((v) => ({ ...v, [name]: value }));
+        setErrors((v) => ({ ...v, [name]: undefined }));
+    };
+
+    const reject = (message) => {
+        setAlert(message);
+        if (message === REJECTED) setValues((v) => ({ ...v, password: "" }));
+        passwordRef.current?.focus();
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setError("");
+        if (isLoading) return;
+        setAlert(null);
+
+        const email = values.email.trim();
+        const next = {};
+        if (!email) next.email = "E-poçt ünvanını daxil edin.";
+        else if (!/^\S+@\S+\.\S+$/.test(email)) next.email = "E-poçt ünvanını düzgün yazın.";
+        if (!values.password) next.password = "Şifrəni daxil edin.";
+        setErrors(next);
+        if (next.email) { emailRef.current?.focus(); return; }
+        if (next.password) { passwordRef.current?.focus(); return; }
+
         try {
             // Response shape: { statusCode: 200, data: { token, expireDate } }
-            const response = await postAdminLogin({ email, password }).unwrap();
+            const response = await postAdminLogin({ email, password: values.password }).unwrap();
             const token = response?.data?.token;
-            if (response?.statusCode !== 200 || !token) {
-                setError(ERROR_TEXT);
-                return;
-            }
+            if (response?.statusCode !== 200 || !token) { reject(REJECTED); return; }
             setToken(token, response.data.expireDate);
-            localStorage.setItem("i18nextLng", "az");
-            showToast("Giriş uğurlu oldu!", "success");
-            navigate("/admin/category", { replace: true });
-        } catch {
-            setError(ERROR_TEXT);
+            navigate(returnPath(state?.from), { replace: true });
+        } catch (err) {
+            reject(isUnreachable(err) ? UNREACHABLE : REJECTED);
         }
     };
 
-    return (
-        <div className="login" data-theme="light">
-            <main className="login__panel">
-                <div className="login__inner">
-                    <img src={logo} alt="Kliniken Allianz" className="login__logo" width="148" height="50" />
+    const fieldProps = (name) => ({
+        id: `${id}-${name}`,
+        name,
+        value: values[name],
+        onChange: change,
+        "aria-required": true,
+        "aria-invalid": errors[name] ? true : undefined,
+        "aria-describedby": errors[name] ? `${id}-${name}-error` : undefined,
+    });
+    const fieldError = (name) => errors[name] && (
+        <p className="cms-login__error" id={`${id}-${name}-error`}>
+            <AlertIcon size={16} />
+            {errors[name]}
+        </p>
+    );
 
-                    <div className="login__heading">
-                        <h1>Sistemə daxil olun</h1>
-                        <p>İdarə panelinə çıxış üçün hesab məlumatlarınızı daxil edin.</p>
+    return (
+        <main className="cms-login">
+            <title>Giriş | Kliniken Allianz CMS</title>
+            <meta name="robots" content="noindex, nofollow" />
+
+            <div className="cms-login__card">
+                <img src={logo} alt="Kliniken Allianz" width="118" height="40" />
+                <div className="cms-login__head">
+                    <h1>Giriş</h1>
+                    <p>Kliniken Allianz idarəetmə paneli. Yalnız səlahiyyətli istifadəçilər üçün.</p>
+                </div>
+
+                <div role="alert" className="cms-login__live">
+                    {alert && (
+                        <div className="cms-login__alert">
+                            <AlertIcon size={18} />
+                            <div>
+                                <strong>{alert.title}</strong>
+                                <p>{alert.text}</p>
+                            </div>
+                        </div>
+                    )}
+                </div>
+
+                <form className="cms-login__form" onSubmit={handleSubmit} noValidate>
+                    <div className="cms-login__field">
+                        <label htmlFor={`${id}-email`}>E-poçt <span aria-hidden="true">*</span></label>
+                        <input
+                            {...fieldProps("email")}
+                            ref={emailRef}
+                            className="cms-login__input"
+                            type="email"
+                            inputMode="email"
+                            autoComplete="username"
+                            autoCapitalize="none"
+                            spellCheck={false}
+                        />
+                        {fieldError("email")}
                     </div>
 
-                    <form className="login__form" onSubmit={handleSubmit}>
-                        {error && (
-                            <div className="login__error" id={errorId} role="alert">
-                                <AlertCircle size={18} aria-hidden="true" />
-                                <span>{error}</span>
-                            </div>
-                        )}
-
-                        <div className="adm-field">
-                            <label className="adm-label" htmlFor={emailId}>E-poçt</label>
-                            <div className="login__control">
-                                <Mail size={18} aria-hidden="true" />
-                                <input
-                                    id={emailId}
-                                    className="adm-input"
-                                    type="email"
-                                    name="email"
-                                    inputMode="email"
-                                    spellCheck={false}
-                                    autoComplete="username"
-                                    placeholder="admin@kliniken-allianz.com"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    aria-invalid={error ? true : undefined}
-                                    aria-describedby={error ? errorId : undefined}
-                                    required
-                                    autoFocus
-                                />
-                            </div>
+                    <div className="cms-login__field">
+                        <label htmlFor={`${id}-password`}>Şifrə <span aria-hidden="true">*</span></label>
+                        <div className="cms-login__password">
+                            <input
+                                {...fieldProps("password")}
+                                ref={passwordRef}
+                                className="cms-login__input"
+                                type={showPassword ? "text" : "password"}
+                                autoComplete="current-password"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword((v) => !v)}
+                                aria-label="Şifrəni göstər"
+                                aria-pressed={showPassword}
+                            >
+                                {showPassword ? <EyeClosedIcon /> : <EyeIcon size={16} />}
+                            </button>
                         </div>
+                        {fieldError("password")}
+                    </div>
 
-                        <div className="adm-field">
-                            <label className="adm-label" htmlFor={passwordId}>Şifrə</label>
-                            <div className="login__control">
-                                <Lock size={18} aria-hidden="true" />
-                                <input
-                                    id={passwordId}
-                                    className="adm-input"
-                                    name="password"
-                                    type={showPassword ? "text" : "password"}
-                                    autoComplete="current-password"
-                                    placeholder="••••••••"
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    aria-invalid={error ? true : undefined}
-                                    aria-describedby={error ? errorId : undefined}
-                                    required
-                                />
-                                <button
-                                    type="button"
-                                    className="adm-icon-btn login__toggle"
-                                    onClick={() => setShowPassword((v) => !v)}
-                                    aria-label={showPassword ? "Şifrəni gizlə" : "Şifrəni göstər"}
-                                    aria-pressed={showPassword}
-                                >
-                                    {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-                                </button>
-                            </div>
-                        </div>
-
-                        <button type="submit" className="btn btn--primary btn--block login__submit" disabled={isLoading} aria-busy={isLoading || undefined}>
-                            {isLoading && <Loader2 size={18} className="adm-spin" aria-hidden="true" />}
-                            {isLoading ? "Yoxlanılır…" : "Daxil ol"}
-                        </button>
-                    </form>
-
-                    <p className="login__foot">© {new Date().getFullYear()} Kliniken Allianz</p>
-                </div>
-            </main>
-
-            <aside className="login__aside" aria-hidden="true">
-                <div className="login__aside-content">
-                    <span className="login__badge">
-                        <ShieldCheck size={16} strokeWidth={1.75} aria-hidden="true" />
-                        İdarə paneli
-                    </span>
-                    <h2>Klinikalar, həkimlər və xidmət paketləri bir yerdə.</h2>
-                    <p>Kateqoriyaları, klinikaları, turları və müraciətləri vahid paneldən idarə edin.</p>
-                </div>
-            </aside>
-        </div>
+                    <button type="submit" className="cms-login__submit" aria-busy={isLoading || undefined} aria-disabled={isLoading || undefined}>
+                        {isLoading && <Loader2 size={18} aria-hidden="true" />}
+                        {isLoading ? "Yüklənir…" : "Daxil ol"}
+                    </button>
+                </form>
+            </div>
+            <p className="cms-login__caption">Kliniken Allianz CMS</p>
+        </main>
     );
 }
 

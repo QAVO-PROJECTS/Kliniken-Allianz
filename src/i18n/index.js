@@ -42,7 +42,9 @@ i18n
             escapeValue: false,
         },
         detection: {
-            order: ['querystring', 'localStorage', 'navigator', 'htmlTag'],
+            // The URL prefix (/en/...) wins; /admin and /login fall through to the stored choice.
+            order: ['path', 'querystring', 'localStorage', 'navigator', 'htmlTag'],
+            lookupFromPathIndex: 0,
             caches: ['localStorage'],
             // Older builds stored Arabic as 'arb'.
             convertDetectedLanguage: (lng) => (/^arb/i.test(lng) ? 'ar' : lng),

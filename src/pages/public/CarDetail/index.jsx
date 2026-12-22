@@ -1,5 +1,5 @@
 import { useId, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "../../../i18n/routing.jsx";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, CarFront, Wallet } from "lucide-react";
 import { useGetCarByIdQuery, usePostContactMutation } from "../../../api/userApi.js";

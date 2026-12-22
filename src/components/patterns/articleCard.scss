@@ -1,0 +1,122 @@
+@use '../../styles/mixins' as *;
+
+// Figma "Article Card" (142:17913 · 145:42211 · 145:42498).
+
+.p-article-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-3);
+  border-radius: var(--radius-2xl);
+  background: #f6f8fb;
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color var(--duration) var(--ease-out);
+
+  p, h2, h3 { margin: 0; }
+
+  &__cover { flex: none; }
+  .ds-media { display: block; aspect-ratio: 3 / 2 !important; }
+
+  &__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    min-width: 0;
+    padding: var(--space-1) var(--space-2) var(--space-2);
+  }
+  &__text { display: flex; flex-direction: column; gap: var(--space-2); }
+
+  &__meta {
+    color: var(--brand);
+    font-size: var(--fs-eyebrow);
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  &__title {
+    color: var(--text);
+    font-size: var(--fs-xl);
+    font-weight: 700;
+    line-height: 25px;
+    letter-spacing: -0.005em;
+    @include line-clamp(3);
+  }
+  &__excerpt {
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 21px;
+    @include line-clamp(2);
+  }
+  &__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: auto;
+    color: var(--brand);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    line-height: 21px;
+
+    .ds-arrow-dot { transition: transform var(--duration) var(--ease-out); }
+  }
+
+  @include hover {
+    background: #eef2f8;
+    .ds-media img { transform: scale(1.03); }
+    .p-article-card__cta .ds-arrow-dot { transform: translateX(3px); }
+  }
+  [dir='rtl'] & { @include hover { .p-article-card__cta .ds-arrow-dot { transform: translateX(-3px); } } }
+  &:focus-visible { @include focus-ring; }
+
+  // ── Featured: 16:9 cover, content 12 / 16 / 16, 36px title (28 tablet, 24 mobile) ──
+  &--featured {
+    .ds-media { aspect-ratio: 16 / 9 !important; }
+    .p-article-card__content { padding: var(--space-3) var(--space-4) var(--space-4); }
+    .p-article-card__title {
+      font-size: 36px;
+      line-height: 41px;
+      letter-spacing: -0.01em;
+      @include down($bp-xl) { font-size: 28px; line-height: 33px; }
+      @include down($bp-md) { font-size: 24px; line-height: 28px; }
+    }
+    .p-article-card__excerpt { font-size: var(--fs-md); line-height: 24px; }
+  }
+
+  // ── Compact: 112px square cover beside the text ──
+  &--compact {
+    flex-direction: row;
+    align-items: center;
+
+    .p-article-card__cover { width: 112px; }
+    .ds-media { aspect-ratio: 1 / 1 !important; }
+    .p-article-card__content { gap: var(--space-3); padding: 0 var(--space-2) 0 0; }
+    .p-article-card__title { font-size: 17px; line-height: 21px; letter-spacing: -0.005em; @include line-clamp(2); }
+  }
+
+  // ── Skeleton ──
+  &--skeleton {
+    pointer-events: none;
+    .ds-media, .p-article-card__bar { animation: p-article-pulse 1.4s ease-in-out infinite; }
+  }
+  &__bar {
+    display: block;
+    width: 40%;
+    height: 14px;
+    border-radius: var(--radius-full);
+    background: var(--bg-subtle);
+    &--wide { width: 85%; height: 20px; }
+  }
+}
+
+@keyframes p-article-pulse { 50% { opacity: 0.55; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .p-article-card--skeleton .ds-media,
+  .p-article-card--skeleton .p-article-card__bar { animation: none; }
+}

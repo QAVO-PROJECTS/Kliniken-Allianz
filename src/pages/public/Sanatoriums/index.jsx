@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "../../../i18n/routing.jsx";
 import { useTranslation } from "react-i18next";
 import { MapPin, Search } from "lucide-react";
 import { useGetAllSanatoriumQuery } from "../../../api/userApi.js";

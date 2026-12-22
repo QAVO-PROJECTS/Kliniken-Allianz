@@ -1,0 +1,151 @@
+@use '../../../styles/mixins' as *;
+
+// V2 partner hospitals catalog (107:16031 · 103:6669 · 105:7427 · 105:7756).
+
+.ph-v2 {
+  ul { margin: 0; padding: 0; list-style: none; }
+  p, h2 { margin: 0; }
+
+  &__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-24);
+
+    @include down($bp-xl) {
+      gap: var(--space-6);
+      // Tablet / mobile frames drop the intro block: title, then the controls.
+      .p-page-head { gap: var(--space-10); }
+      .p-page-head__intro { display: none; }
+    }
+    @include down($bp-md) { padding-bottom: var(--space-16); }
+  }
+
+  &__catalog { display: flex; flex-direction: column; gap: var(--space-8); }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+
+    @include down($bp-xl) { justify-content: flex-start; gap: var(--space-4); }
+    @include down($bp-md) { flex-direction: column; align-items: stretch; }
+  }
+
+  &__controls .ds-tabs { flex-shrink: 0; align-self: flex-start; }
+
+  &__search {
+    width: 360px;
+    @include down($bp-xl) { flex: 1; width: auto; }
+    @include down($bp-md) { flex: none; width: 100%; }
+  }
+
+  // Empty while there is no query: no gap left behind.
+  &__count {
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 21px;
+    &:empty { display: none; }
+  }
+
+  &__grid {
+    display: grid;
+    gap: var(--space-6);
+
+    &--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    &--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    &--wide-gap { gap: var(--space-8); }
+
+    // Equal-height cards in a row (the compact row cards have different name lengths).
+    > li { display: flex; }
+    > li > .p-hospital-card { flex: 1; }
+
+    @include down($bp-xl) {
+      &--3, &--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+    }
+    @include down($bp-md) {
+      &--3, &--4 { grid-template-columns: 1fr; }
+    }
+  }
+
+  &__skeleton {
+    aspect-ratio: 427 / 382;
+    border-radius: var(--radius-xl);
+    background: var(--bg-subtle);
+    animation: ph-pulse 1.2s ease-in-out infinite;
+
+    @include down($bp-xl) { aspect-ratio: auto; height: 124px; }
+  }
+
+  /* Azerbaijan: Klinikalar + boxed Sanatoriyalar */
+  &__group { display: flex; flex-direction: column; gap: var(--space-6); }
+
+  &__group--boxed {
+    padding: var(--space-8);
+    border-radius: var(--radius-xl);
+    background: var(--bg-subtle);
+
+    .p-hospital-card--catalog { @include down($bp-xl) { background: #fff; } }
+    .ph-v2__skeleton { background: #fff; }
+    .ph-v2__count-pill { background: #fff; }
+
+    @include down($bp-md) { padding: var(--space-5) var(--space-4); }
+  }
+
+  // One list failed (Azerbaijan: clinics or sanatoriums): inline error in its group.
+  &__group-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-xl);
+    background: #fff;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+
+    p { margin: 0; }
+  }
+
+  &__group-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+
+    > div { display: flex; flex-direction: column; gap: var(--space-2); }
+    .ds-link { flex-shrink: 0; min-height: 44px; }
+
+    @include down($bp-md) { flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+  }
+
+  &__group-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--text);
+    font-size: var(--fs-modal);
+    font-weight: 700;
+    line-height: 30px;
+    letter-spacing: -0.005em;
+  }
+
+  &__count-pill {
+    padding: 6px var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--bg-brand-soft);
+    color: var(--brand);
+    font-size: var(--fs-pill);
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+  }
+
+  &__group-desc { color: var(--text-secondary); font-size: var(--fs-sm); line-height: 21px; }
+}
+
+@keyframes ph-pulse { 50% { opacity: 0.55; } }

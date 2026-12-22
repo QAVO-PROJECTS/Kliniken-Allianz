@@ -28,3 +28,31 @@ export const gridSpan = (index, count) => {
     const wide = remainder === 1 ? Math.min(4, count) : remainder === 2 ? 2 : 0;
     return index < wide ? 3 : 2;
 };
+
+// Chromium and Safari ship no Azerbaijani month names ("2026 M07 17"), so az is spelled out here.
+const AZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'];
+
+/** "28 aprel 2026" in the given language, or '' without a date. */
+export const formatBlogDate = (value, lng) => {
+    const time = blogTime(value);
+    if (!time) return '';
+    const date = new Date(time);
+    if (String(lng).startsWith('az')) return `${date.getDate()} ${AZ_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+    try {
+        return new Intl.DateTimeFormat(lng, { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+    } catch {
+        return date.toLocaleDateString();
+    }
+};
+
+/**
+ * Plain-text article body as paragraphs. The CMS text is hard-wrapped (line
+ * breaks mid-sentence), so a single break only starts a new paragraph after
+ * sentence-ending punctuation; other breaks become spaces. Blank lines always split.
+ */
+export const blogParagraphs = (text = '') =>
+    text
+        .replace(/\r/g, '')
+        .split(/\n\s*\n|(?<=[.!?:…])[ \t]*\n/)
+        .map((p) => p.replace(/\s*\n\s*/g, ' ').trim())
+        .filter(Boolean);

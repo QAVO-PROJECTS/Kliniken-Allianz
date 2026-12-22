@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../../../i18n/routing.jsx";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, CalendarDays, Eye, ImageOff, Newspaper } from "lucide-react";
 import { useGetAllNewspaperQuery } from "../../../api/userApi.js";

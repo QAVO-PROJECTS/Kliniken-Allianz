@@ -1,0 +1,483 @@
+@use '../../../../styles/mixins' as *;
+
+// V2 home sections (Figma "Ana səhifə — Desktop 1440", tablet 768, mobile 390).
+
+.home-v2 {
+  ul { margin: 0; padding: 0; }
+  p { margin: 0; }
+}
+
+// Shared: "Konsultasiya ↗" secondary action with an arrow dot.
+.h-action {
+  height: 54px;
+  padding-inline-end: var(--space-3);
+}
+
+.h-skeleton {
+  aspect-ratio: 432 / 350;
+  border-radius: var(--radius-xl);
+  background: var(--bg-subtle);
+  animation: h-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes h-pulse { 50% { opacity: 0.55; } }
+
+/* ---------- Hero (padding 64/56, gap 48) ---------- */
+.h-hero {
+  padding-top: var(--space-16);
+
+  &__top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-12);
+    margin-bottom: var(--space-12);
+  }
+
+  &__lede {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+    max-width: 740px;
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--fs-display);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+  }
+
+  &__choose {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    flex: 0 0 440px;
+  }
+
+  &__lead { color: var(--text-secondary); font-size: var(--fs-md); line-height: 24px; }
+  &__label { color: var(--text-secondary); font-size: var(--fs-sm); font-weight: 500; line-height: 21px; }
+
+  &__countries {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    list-style: none;
+  }
+
+  /* Banner: 520px photo, 32px radius, 24px inset content */
+  &__banner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-6);
+    min-height: 520px;
+    padding: var(--space-6);
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    background: var(--bg-subtle);
+  }
+
+  &__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__banner-top,
+  &__banner-bottom {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  &__banner-bottom { align-items: flex-end; }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: 380px;
+    max-width: 100%;
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(14, 26, 51, 0.08);
+  }
+
+  &__card-title { color: var(--text); font-size: var(--fs-h4); font-weight: 500; line-height: 24px; }
+  &__card-body { color: var(--text-secondary); font-size: var(--fs-sm); line-height: 21px; }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    max-width: 360px;
+  }
+
+  &__partners { flex-shrink: 0; height: 54px; font-size: var(--fs-md); }
+
+  @include down($bp-xl) {
+    padding-top: var(--space-12);
+
+    &__top { flex-direction: column; align-items: stretch; gap: var(--space-8); margin-bottom: var(--space-8); }
+    &__lede { max-width: none; }
+    &__title { line-height: 1.04; }
+    &__choose { flex: none; }
+    &__banner { min-height: 440px; }
+  }
+
+  @include down($bp-md) {
+    padding-top: var(--space-8);
+
+    &__banner { min-height: 0; padding: var(--space-4); border-radius: var(--radius-xl); }
+    &__banner-top { flex-direction: column; }
+    // Doubled class: ds.scss (.ds-route-badge) may load after this file.
+    &__badge.h-hero__badge { display: none; }
+    &__card { width: 100%; padding: var(--space-4); }
+    // Leave the photo visible between the card and the bottom row.
+    &__banner-bottom { flex-direction: column; align-items: stretch; margin-top: 160px; }
+    &__chips { max-width: none; }
+    &__partners { width: 100%; }
+  }
+}
+
+/* Country Option (73px, 12px radius) */
+.h-country {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+
+  [dir='rtl'] & { padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3); }
+
+  &__text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  &__name { font-size: var(--fs-md); font-weight: 500; line-height: 24px; }
+  &__desc { color: var(--text-secondary); font-size: var(--fs-tiny); line-height: 19px; }
+
+  &__btn {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--c-primary-50);
+    color: var(--brand);
+    transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+  }
+
+  @include hover {
+    border-color: var(--c-primary-200);
+    .h-country__btn { background: var(--brand); color: #fff; }
+  }
+  &:focus-visible { @include focus-ring; }
+}
+
+/* ---------- Partner network ---------- */
+.h-network {
+  &__top {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-12);
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 21px;
+  }
+
+  &__aside { max-width: 300px; text-align: end; }
+
+  // Statement: 72 / 48 / 32, light with a bold word; second line indented.
+  &__statement {
+    display: flex;
+    flex-direction: column;
+    margin: 0 0 var(--space-12);
+    color: var(--text);
+    font-size: 72px;
+    font-weight: 300;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+
+    strong { font-weight: 700; }
+  }
+
+  &__line--indent { padding-inline-start: 330px; }
+
+  &__dest {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+    list-style: none;
+  }
+
+  @include down($bp-xl) {
+    &__top { margin-bottom: var(--space-10); }
+    &__statement { margin-bottom: var(--space-10); font-size: 48px; }
+    &__line--indent { padding-inline-start: 120px; }
+  }
+
+  @include down($bp-md) {
+    &__top { flex-direction: column; margin-bottom: var(--space-6); }
+    &__aside { text-align: start; }
+    &__statement { margin-bottom: var(--space-8); font-size: 32px; }
+    &__line--indent { padding-inline-start: 40px; }
+    &__dest { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+  }
+}
+
+/* Metrics (4 × 308, 32px radius) */
+.h-metrics {
+  display: grid;
+  // One column per metric (4 in Figma; 3 while "patient support" is unconfirmed).
+  grid-template-columns: repeat(var(--metric-count, 4), minmax(0, 1fr));
+  gap: var(--space-8);
+  margin: 0 0 var(--space-12);
+
+  @include down($bp-xl) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  @include down($bp-md) { margin-bottom: var(--space-8); }
+}
+
+.h-metric {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-8);
+  border-radius: var(--radius-2xl);
+  background: var(--surface);
+
+  &__value {
+    margin: 0;
+    color: var(--brand);
+    font-size: var(--fs-display);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__label { color: var(--text-secondary); font-size: var(--fs-sm); line-height: 21px; }
+  &__pending { color: var(--c-gray-300); }
+
+  @include down($bp-md) { padding: var(--space-4) 0; }
+}
+
+/* ---------- Journey ---------- */
+.h-journey {
+  &__body {
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr) 535px;
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  &__eyebrow { @include eyebrow; margin-bottom: var(--space-1); }
+
+  &__steps [role='tablist'] { display: flex; flex-direction: column; gap: var(--space-1); }
+
+  &__tab {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 40px;
+    padding: var(--space-2) 0 var(--space-2) var(--space-6);
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 21px;
+    text-align: start;
+    cursor: pointer;
+    transition: padding var(--duration) var(--ease-out), color var(--duration-fast) ease;
+
+    [dir='rtl'] & { padding: var(--space-2) var(--space-6) var(--space-2) 0; }
+
+    @include hover { color: var(--text); }
+    &:focus-visible { @include focus-ring; border-radius: var(--radius-xs); }
+
+    &.is-active {
+      padding-inline-start: 0;
+      color: var(--text);
+      font-weight: 700;
+    }
+  }
+
+  &__indicator {
+    display: none;
+    width: 16px;
+    height: 2px;
+    flex-shrink: 0;
+    background: var(--brand);
+    .is-active > & { display: block; }
+  }
+
+  &__number {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  &__digits {
+    color: var(--brand);
+    font-size: var(--fs-step);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    animation: h-fade-up var(--duration-slow) var(--ease-out);
+  }
+
+  &__panel { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+
+  &__title {
+    margin: 0;
+    color: var(--text);
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.14;
+    letter-spacing: -0.01em;
+  }
+
+  &__desc { color: var(--text-secondary); font-size: var(--fs-md); line-height: 24px; }
+
+  &__controls { display: flex; flex-direction: column; gap: var(--space-4); }
+  &__row { display: flex; align-items: center; gap: var(--space-2); }
+  &__count { color: var(--text-secondary); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+
+  &__pause {
+    margin-inline-start: auto;
+    min-height: 44px;
+    color: var(--brand);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    cursor: pointer;
+    &:focus-visible { @include focus-ring; border-radius: var(--radius-xs); }
+  }
+
+  &__progress {
+    position: relative;
+    height: 2px;
+    overflow: hidden;
+    background: var(--border);
+  }
+
+  &__bar {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--step-to);
+    background: var(--brand);
+
+    &.is-playing { animation: h-progress var(--autoplay) linear; }
+  }
+
+  @include down($bp-xl) {
+    &__body { grid-template-columns: 240px minmax(0, 1fr); gap: var(--space-8); }
+    &__number { display: none; }
+    &__title { font-size: 28px; }
+  }
+
+  @include down($bp-md) {
+    &__body { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+    &__title { font-size: 24px; }
+  }
+}
+
+@keyframes h-progress {
+  from { width: var(--step-from); }
+  to { width: var(--step-to); }
+}
+
+@keyframes h-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* ---------- Services (4 cards) ---------- */
+.h-services__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  list-style: none;
+
+  > li { display: flex; }
+  > li > * { flex: 1; }
+
+  @include down($bp-xl) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @include down($bp-md) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Hospitals ---------- */
+.h-hospitals {
+  &__controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: calc(-1 * var(--space-4));
+    margin-bottom: var(--space-8);
+
+    @include down($bp-md) { flex-wrap: wrap; margin-top: 0; margin-bottom: var(--space-6); }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+    list-style: none;
+
+    @include down($bp-md) { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+  }
+}
+
+/* ---------- Reviews (420px cards, horizontal scroll) ---------- */
+.h-reviews {
+  &__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 420px;
+    gap: var(--space-4);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    list-style: none;
+
+    &::-webkit-scrollbar { display: none; }
+    > li { scroll-snap-align: start; display: flex; }
+    > li > * { flex: 1; }
+
+    &:focus-visible { @include focus-ring; border-radius: var(--radius-xl); }
+
+    @include down($bp-md) { grid-auto-columns: 86%; }
+  }
+
+  &__controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+  }
+}
+
+/* ---------- Blog ---------- */
+.h-blog__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  list-style: none;
+
+  @include down($bp-md) { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+}

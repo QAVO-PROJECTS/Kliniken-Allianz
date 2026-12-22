@@ -1,0 +1,93 @@
+@use '../../../styles/mixins' as *;
+
+// V2 blog list (142:17913 · 145:18673 · 146:19510; tablet 145:42211, mobile 145:42498).
+// Frame 24 / 56 / 96 with 64px gaps (tablet / mobile 40, 64 bottom).
+
+.bl-v2 {
+  ul { margin: 0; padding: 0; list-style: none; }
+  p, h1 { margin: 0; }
+
+  &__page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-24);
+
+    @include down($bp-xl) { gap: var(--space-10); padding-bottom: var(--space-16); }
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+
+    @include down($bp-xl) { flex-direction: column; align-items: flex-start; gap: var(--space-6); }
+  }
+  &__title {
+    color: var(--brand);
+    font-size: var(--fs-display);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+
+    @include down($bp-xl) { font-size: 48px; }
+    @include down($bp-md) { font-size: 34px; }
+  }
+  &__intro {
+    display: flex;
+    flex: 0 0 420px;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-bottom: var(--space-4);
+
+    @include down($bp-xl) { flex: none; padding-bottom: 0; }
+  }
+  &__kicker { color: var(--text); font-size: var(--fs-xl); font-weight: 700; line-height: 25px; }
+  &__intro-text { color: var(--text-secondary); font-size: var(--fs-sm); line-height: 21px; }
+
+  // List: category bar, then the articles (32 apart; 24 mobile).
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+
+    @include down($bp-md) { gap: var(--space-6); }
+  }
+  &__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+
+    @include down($bp-xl) { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+  }
+  &__count { color: var(--text-secondary); font-size: var(--fs-sm); font-weight: 500; line-height: 21px; }
+
+  // Featured (872) beside the 3 compact cards (424), 32 apart; stacked below 1200.
+  &__lead {
+    display: grid;
+    grid-template-columns: minmax(0, 872fr) minmax(0, 424fr);
+    gap: var(--space-8);
+    align-items: start;
+
+    @include down($bp-xl) { grid-template-columns: minmax(0, 1fr); }
+    @include down($bp-md) { gap: var(--space-6); }
+  }
+  &__compact {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  &__lead + &__grid { margin-top: var(--space-4); }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+
+    @include down($bp-xl) { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0 !important; }
+    @include down($bp-md) { grid-template-columns: minmax(0, 1fr); }
+  }
+}

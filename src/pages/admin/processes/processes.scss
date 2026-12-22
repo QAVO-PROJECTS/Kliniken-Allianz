@@ -1,0 +1,41 @@
+@use '../../../styles/mixins' as *;
+
+// CMS "08 · Proseslər": steps list (left) + step editor (right).
+.cms-process {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+
+  @include down($bp-lg) { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+}
+
+.cms-steps.cms-steps { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.cms-step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  transition: box-shadow var(--duration-fast) ease;
+
+  &.is-selected { border-color: var(--brand); }
+  &.is-dragging { position: relative; z-index: 1; box-shadow: 0 12px 32px -12px rgba(12, 17, 29, 0.3); }
+  &.is-off .cms-step__text strong { color: var(--text-secondary); }
+
+  &__num { flex: none; width: 22px; color: var(--text-secondary); font-weight: 500; }
+  &__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    strong { font-weight: 500; overflow-wrap: anywhere; }
+    span { color: var(--text-secondary); font-size: 13px; line-height: 19px; }
+  }
+}
+.cms-steps__add { align-self: flex-start; }
+.cms-input__label { font-weight: 500; }
+.cms-step-photo { width: 200px; height: 200px; border-radius: var(--radius-lg); object-fit: cover; }

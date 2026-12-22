@@ -1,0 +1,137 @@
+@use '../../../styles/mixins' as *;
+
+// V2 "Sağlamlıq turizmi və istirahət" (132:15207 · 132:31688 · 132:31930).
+// Frame 24 / 56 / 96 with 64px gaps (tablet / mobile 40, 64 bottom);
+// sections 128 apart (tablet 96, mobile 64); head → content 48 (32, 24).
+
+.wl-v2 {
+  ul { margin: 0; padding: 0; list-style: none; }
+  p, h1, h2, h3 { margin: 0; }
+
+  &__page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-24);
+
+    @include down($bp-xl) { gap: var(--space-10); padding-bottom: var(--space-16); }
+  }
+
+  &__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-12);
+
+    @include down($bp-xl) { flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+  }
+  &__title {
+    flex: 0 1 860px;
+    color: var(--text);
+    font-size: var(--fs-display);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+
+    @include down($bp-xl) { flex: none; font-size: 48px; }
+    @include down($bp-md) { font-size: 34px; }
+  }
+  &__lead {
+    flex: 0 0 420px;
+    color: var(--text-secondary);
+    font-size: var(--fs-xl);
+    line-height: 31px;
+
+    @include down($bp-xl) { flex: none; font-size: var(--fs-md); line-height: 25px; }
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    scroll-margin-top: 96px;
+
+    // The section gap spaces the head (SectionHead's own margin is dropped).
+    .ds-section-head { margin-bottom: 0; }
+
+    @include down($bp-xl) {
+      gap: var(--space-8);
+      .ds-section-head__title { font-size: 28px; line-height: 30px; }
+    }
+    @include down($bp-md) { gap: var(--space-6); }
+  }
+  &__section + &__section {
+    margin-top: var(--space-16);
+    @include down($bp-xl) { margin-top: 56px; }
+    @include down($bp-md) { margin-top: var(--space-6); }
+  }
+  &__action { white-space: nowrap; }
+
+  // Sanatoriums: wide 3:2 card + 4:5 card pushed down by 128. Below 1200 both
+  // are 3:2 and stacked, the first with an end gap, the second a start gap.
+  &__pair {
+    display: grid;
+    grid-template-columns: minmax(0, 784fr) minmax(0, 520fr);
+    gap: var(--space-6);
+    align-items: start;
+
+    > div { display: flex; }
+
+    @include down($bp-xl) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-8);
+      .p-service-card--portrait .ds-media { aspect-ratio: 3 / 2 !important; border-radius: var(--radius-xl); }
+    }
+    @include down($bp-md) { gap: var(--space-6); }
+  }
+  &__pair-offset {
+    padding-top: 128px;
+    @include down($bp-xl) { padding-top: 0; padding-inline-start: var(--space-16); }
+    @include down($bp-md) { padding-inline-start: var(--space-8); }
+  }
+  &__pair-main {
+    @include down($bp-xl) { padding-inline-end: var(--space-16); }
+    @include down($bp-md) { padding-inline-end: var(--space-8); }
+  }
+
+  // Regional tours: masonry columns (24 gap); the second column starts lower.
+  &__masonry {
+    display: grid;
+    gap: var(--space-6);
+    align-items: start;
+
+    &--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    &--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    &--1 { grid-template-columns: minmax(0, 1fr); }
+  }
+  &__col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+
+    > li { display: flex; }
+  }
+  &__masonry--3 &__col:nth-child(2) { padding-top: var(--space-24); }
+  &__masonry--2 &__col:nth-child(2) { padding-top: var(--space-16); }
+
+  &__skel {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+
+    span {
+      aspect-ratio: 4 / 5;
+      border-radius: var(--radius-2xl);
+      background: var(--bg-subtle);
+      animation: wl-pulse 1.4s ease-in-out infinite;
+    }
+    @include down($bp-xl) { grid-template-columns: repeat(2, minmax(0, 1fr)); span:nth-child(3) { display: none; } }
+    @include down($bp-md) { grid-template-columns: minmax(0, 1fr); span:nth-child(2) { display: none; } }
+  }
+}
+
+@keyframes wl-pulse { 50% { opacity: 0.55; } }
+
+@media (prefers-reduced-motion: reduce) { .wl-v2__skel span { animation: none; } }

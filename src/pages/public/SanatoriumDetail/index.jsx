@@ -1,5 +1,5 @@
 import { useId, useMemo, useRef } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "../../../i18n/routing.jsx";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, BedDouble, Crown, HeartPulse, MapPin, Sofa } from "lucide-react";
 import {

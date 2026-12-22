@@ -7,8 +7,8 @@ const decodePayload = (token) => {
     try {
         const part = token.split(".")[1];
         if (!part) return null;
-        const json = atob(part.replace(/-/g, "+").replace(/_/g, "/"));
-        return JSON.parse(json);
+        const bytes = Uint8Array.from(atob(part.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+        return JSON.parse(new TextDecoder().decode(bytes));
     } catch {
         return null;
     }
@@ -25,6 +25,13 @@ export const isAuthenticated = () => {
     if (!token) return false;
     const exp = decodePayload(token)?.exp;
     return typeof exp === "number" ? exp * 1000 > Date.now() : false;
+};
+
+/** The signed-in admin's e-mail from the JWT claims ("email" or the .NET ".../emailaddress"), or null. */
+export const getAdminEmail = () => {
+    const payload = decodePayload(getToken() || "") ?? {};
+    const key = Object.keys(payload).find((k) => /(^|\/)email(address)?$/i.test(k));
+    return typeof payload[key] === "string" ? payload[key] : null;
 };
 
 /** Returns the token only when it is still valid, so expired tokens are never sent. */

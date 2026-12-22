@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../../../i18n/routing.jsx";
 import { ArrowRight, ImageOff } from "lucide-react";
 import "./index.scss";
 

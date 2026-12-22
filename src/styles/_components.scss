@@ -18,8 +18,8 @@
   background: var(--btn-bg);
   color: var(--btn-fg);
   font-size: var(--fs-md);
-  font-weight: 600;
-  line-height: 1;
+  font-weight: 500;
+  line-height: 1.5;
   white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
@@ -44,17 +44,23 @@
     transform: none;
   }
 
-  // Brand fill + white label: AA in both themes (light 11:1, dark 4.5:1+).
+  // Brand fill + white label (V2: flat, no shadow).
   &--primary {
-    box-shadow: var(--shadow-brand);
     &:hover { --btn-bg: var(--brand-hover); }
   }
+  // V2 "Button / Secondary": white with a 1px #e3e8ef outline.
   &--secondary {
     --btn-bg: var(--surface);
     --btn-fg: var(--text);
-    --btn-border: var(--border-strong);
-    box-shadow: var(--shadow-xs);
-    &:hover { --btn-bg: var(--bg-muted); }
+    --btn-border: var(--border);
+    &:hover { --btn-bg: var(--bg-subtle); --btn-border: var(--border-strong); }
+  }
+  // V2 "Button / WhatsApp": white, green outline, dark-green label.
+  &--whatsapp {
+    --btn-bg: #fff;
+    --btn-fg: var(--c-success-text);
+    --btn-border: var(--c-whatsapp);
+    &:hover { --btn-bg: var(--c-success-bg); }
   }
   // --link (not --brand) keeps the label readable on the dark page background.
   &--ghost {
@@ -74,8 +80,9 @@
     --btn-fg: var(--text-on-brand);
     &:hover { --btn-bg: color-mix(in srgb, var(--c-danger), var(--c-gray-900) 34%); }
   }
+  // V2 header CTA: 37px, 8/16 padding, 14px label.
   &--sm {
-    height: 40px;
+    height: 37px;
     padding: 0 var(--space-4);
     font-size: var(--fs-sm);
   }
@@ -85,6 +92,33 @@
     font-size: var(--fs-lg);
   }
   &--block { width: 100%; }
+}
+
+// V2 page frame (Figma: 1440 wide, 56 / 32 / 16 side padding) and section rhythm
+// (each section pads its top: 96 / 64 / 48).
+.wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 56px;
+
+  @include down($bp-xl) { padding-inline: 32px; }
+  @include down($bp-md) { padding-inline: var(--space-4); }
+}
+
+.v2-section {
+  padding-top: var(--space-24);
+  scroll-margin-top: var(--navbar-height);
+
+  @include down($bp-xl) { padding-top: var(--space-16); }
+  @include down($bp-md) { padding-top: var(--space-12); }
+
+  &--last {
+    padding-bottom: var(--space-24);
+
+    @include down($bp-xl) { padding-bottom: var(--space-16); }
+    @include down($bp-md) { padding-bottom: var(--space-12); }
+  }
 }
 
 .eyebrow {
@@ -111,13 +145,16 @@
     margin-inline: auto;
   }
 
+  // V2 "H2": 48 / 36 / 28, 108%, regular.
   h2 {
-    font-size: var(--fs-4xl);
-    line-height: var(--lh-tight);
-    font-weight: 700;
+    font-size: var(--fs-h2);
+    line-height: 1.08;
+    font-weight: 400;
+    letter-spacing: -0.015em;
   }
   p {
-    font-size: var(--fs-lg);
+    font-size: var(--fs-md);
+    line-height: 1.5;
     color: var(--text-secondary);
   }
 
@@ -162,6 +199,8 @@
 }
 
 .text-muted { color: var(--text-muted); }
+// Direction-aware icons (→ becomes ← in RTL).
+[dir='rtl'] .flip-rtl { transform: scaleX(-1); }
 .tabular { font-variant-numeric: tabular-nums; }
 .text-secondary { color: var(--text-secondary); }
 .visually-hidden {

@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams } from "../../../i18n/routing.jsx";
 import { useTranslation } from "react-i18next";
 import { Stethoscope } from "lucide-react";
 import { useGetServiceByIdQuery } from "../../../api/userApi.js";

@@ -1,0 +1,227 @@
+@use '../../../styles/mixins' as *;
+
+// V2 About (155:20116 · tablet 155:45862 · mobile 155:46294).
+// Frame 24 / 96 with 96px gaps (tablet 64, mobile 48; bottom 64).
+
+.ab-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-24);
+
+  @include down($bp-xl) { gap: var(--space-16); padding-bottom: var(--space-16); }
+  @include down($bp-md) { gap: var(--space-12); }
+
+  ul, ol { margin: 0; padding: 0; list-style: none; }
+  p, h1, h2, h3, dl, dd, address { margin: 0; }
+  address { font-style: normal; }
+
+  &__eyebrow {
+    color: var(--brand);
+    font-size: var(--fs-eyebrow);
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  // Hero: text (704) + team photo (560, 4:5), 64 apart; stacked below 1200 (photo 4:3).
+  &__hero {
+    display: grid;
+    grid-template-columns: minmax(0, 704px) minmax(0, 560px);
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-16);
+
+    &--text { grid-template-columns: minmax(0, 880px); }
+
+    @include down($bp-xl) { grid-template-columns: minmax(0, 1fr); gap: var(--space-10); }
+  }
+  &__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+  &__title {
+    color: var(--text);
+    font-size: var(--fs-display);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+
+    @include down($bp-xl) { font-size: 48px; }
+    @include down($bp-md) { font-size: 34px; }
+  }
+  &__lead {
+    max-width: 704px;
+    color: var(--text-secondary);
+    font-size: var(--fs-xl);
+    line-height: 31px;
+
+    @include down($bp-xl) { font-size: var(--fs-md); line-height: 25px; }
+  }
+  &__legal {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    align-self: stretch;
+    padding: var(--space-4) 0;
+    border-block: 1px solid var(--border);
+
+    dt { color: var(--text-secondary); font-size: var(--fs-eyebrow); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+    dd { color: var(--text); font-size: var(--fs-md); line-height: 24px; }
+  }
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+
+    @include down($bp-md) {
+      flex-direction: column;
+      align-self: stretch;
+      .btn { justify-content: center; }
+    }
+  }
+  &__photo {
+    border-radius: var(--radius-2xl);
+
+    @include down($bp-xl) { aspect-ratio: 4 / 3 !important; border-radius: var(--radius-xl); }
+  }
+
+  // Sections: Section Head + content, 40 apart (mobile 24).
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+
+    @include down($bp-md) { gap: var(--space-6); }
+    .ds-section-head { margin-bottom: 0; }
+  }
+  &__mission {
+    max-width: 1040px;
+    color: var(--text);
+    font-size: 48px;
+    line-height: 52px;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+
+    @include down($bp-xl) { font-size: 36px; line-height: 39px; }
+    @include down($bp-md) { font-size: 28px; line-height: 30px; }
+  }
+
+  // Principle cards 4 / 2 / 1.
+  &__principles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+
+    @include down($bp-xl) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @include down($bp-md) { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  }
+  &__principle,
+  &__office {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-8);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background: var(--bg-subtle);
+  }
+  &__index {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px var(--space-3);
+    border-radius: var(--radius-full);
+    background: #fff;
+    color: var(--brand);
+    font-size: var(--fs-tiny);
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+  &__card-title { color: var(--text); font-size: 17px; font-weight: 700; line-height: 21px; letter-spacing: -0.005em; }
+  &__card-text { color: var(--text-secondary); font-size: var(--fs-sm); line-height: 21px; }
+
+  // Team 4 / 2 / 2.
+  &__team {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+
+    @include down($bp-xl) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @include down($bp-md) { gap: var(--space-4); }
+  }
+  &__member {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+
+    .ds-media { margin-bottom: var(--space-3); border-radius: var(--radius-2xl); }
+  }
+
+  // Offices 2 / 1.
+  &__offices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+
+    @include down($bp-xl) { grid-template-columns: minmax(0, 1fr); }
+  }
+  &__office-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-xl);
+    background: var(--c-primary-50);
+    color: var(--brand);
+  }
+  &__office-title { color: var(--text); font-size: var(--fs-xl); font-weight: 700; line-height: 25px; }
+  &__office-address { color: var(--text-secondary); font-size: var(--fs-md); line-height: 24px; }
+
+  // Metrics panel: soft-blue, 4 white tiles (2 on tablet, 1 on mobile).
+  &__metrics {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    padding: var(--space-12);
+    border-radius: var(--radius-2xl);
+    background: var(--c-primary-50);
+
+    @include down($bp-md) { padding: var(--space-8) var(--space-6); }
+  }
+  &__metric-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+
+    @include down($bp-xl) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @include down($bp-md) { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  }
+  &__metric {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding: var(--space-8);
+    border-radius: var(--radius-2xl);
+    background: #fff;
+  }
+  &__metric-value {
+    color: var(--brand);
+    font-size: var(--fs-display);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+
+    @include down($bp-md) { font-size: 48px; }
+  }
+  &__metric-label { color: var(--text-secondary); font-size: var(--fs-sm); line-height: 21px; }
+  &__metric-pending { color: var(--c-gray-300); }
+}

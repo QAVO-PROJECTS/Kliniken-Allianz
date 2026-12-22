@@ -49,7 +49,16 @@
     "email": "klinikenallianz@gmail.com",
     "copyright": "© 2025 Kliniken Allianz. All rights reserved.",
     "createdBy": "Created by:",
-    "social": "Social media"
+    "social": "Social media",
+    "tagline": "End-to-end organisation of treatment in Germany, Turkey and Azerbaijan.",
+    "menu": "Menu",
+    "company": "Company",
+    "contact": "Contact",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use",
+    "rights": "© {{year}} Kliniken Allianz. All rights reserved.",
+    "whatsapp": "WhatsApp: {{phone}}",
+    "legal": "Legal"
   },
   "homeBanner": {
     "title": "Access the World’s Best Hospitals",
@@ -2029,7 +2038,10 @@
     "showMore": "Show more",
     "close": "Close",
     "skipToContent": "Skip to main content",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "breadcrumbs": "Breadcrumbs",
+    "readMore": "Read more",
+    "readLess": "Show less"
   },
   "errorPage": {
     "title": "Something went wrong",
@@ -2054,7 +2066,11 @@
     "close": "Close",
     "prev": "Previous photo",
     "next": "Next photo",
-    "photo": "Photo"
+    "photo": "Photo",
+    "title": "Photo gallery",
+    "show": "Show photo {{n}}",
+    "imageAlt": "{{name}}: photo {{n}} of {{count}}",
+    "count": "Photo gallery · {{count}}"
   },
   "video": {
     "play": "Play video"
@@ -2117,5 +2133,664 @@
   },
   "certificate": {
     "label": "Certificate"
+  },
+  "nav": {
+    "destinations": "Destinations",
+    "partnerHospitals": "Partner hospitals",
+    "services": "Our services",
+    "reviews": "Reviews",
+    "blog": "Blog",
+    "about": "About us",
+    "contact": "Contact",
+    "allDestinations": "All destinations",
+    "germany": "Germany",
+    "turkey": "Turkey",
+    "azerbaijan": "Azerbaijan",
+    "allServices": "All services",
+    "treatmentAzerbaijan": "Treatment in Azerbaijan",
+    "treatmentGermany": "Treatment in Germany",
+    "treatmentTurkey": "Treatment in Turkey",
+    "wellness": "Wellness tourism",
+    "additionalServices": "Additional services",
+    "consultation": "Consultation",
+    "consultationLong": "Request a consultation",
+    "whatsappCta": "Message us on WhatsApp",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "mainNav": "Main menu",
+    "language": "Language",
+    "chooseLanguage": "Choose language",
+    "search": "Search",
+    "home": "Home"
+  },
+  "whatsapp": {
+    "fab": "WhatsApp",
+    "fabAria": "Message us on WhatsApp (opens in a new window)"
+  },
+  "homeV2": {
+    "common": {
+      "whatsappCta": "Message us on WhatsApp",
+      "details": "View details",
+      "viewAll": "View all",
+      "prev": "Previous",
+      "next": "Next",
+      "routeBadge": "Germany · Turkey · Azerbaijan · ",
+      "readMinutes_one": "{{count}} min read",
+      "readMinutes_other": "{{count}} min read"
+    },
+    "hero": {
+      "tag": "Coordination of medical trips",
+      "title": "We organise your treatment in Germany, Turkey and Azerbaijan from start to finish.",
+      "lead": "From choosing the clinic to the visa, travel and accommodation, we plan every step — you focus only on your health.",
+      "choose": "Choose a country for treatment",
+      "germanyDesc": "University hospitals",
+      "turkeyDesc": "Multidisciplinary hospitals",
+      "azerbaijanDesc": "Sanatoriums and recovery centres",
+      "cardTitle": "One coordinator for the whole treatment journey",
+      "cardBody": "Documents, translation, transfers and support at the clinic — all handled by one person.",
+      "bannerAlt": "A doctor discusses the treatment plan with a patient"
+    },
+    "network": {
+      "eyebrow": "Our partner network",
+      "aside": "We choose the place of treatment together, based on your needs, time and budget.",
+      "line1": "A selected <b>partner</b>",
+      "line2": "<b>hospital</b> network",
+      "countries": "Countries: Germany · Turkey · Azerbaijan",
+      "hospitals": "Partner hospitals",
+      "sanatoriums": "Partner sanatoriums",
+      "goTo": "Explore destination"
+    },
+    "journey": {
+      "title": "How we <b>work</b>",
+      "aside": "Four clear stages: we are with you at every step, from the first request to support after you return home.",
+      "steps": "Stages",
+      "step": "Step",
+      "stepLabel": "Step {{n}} · {{title}}",
+      "pause": "Pause",
+      "play": "Play",
+      "s1": "Consultation",
+      "s1d": "You send your medical documents and questions. Your coordinator reviews your situation and clarifies what you need.",
+      "s2": "Planning",
+      "s2d": "We choose the clinic, doctor and dates together and prepare the visa, tickets and accommodation plan.",
+      "s3": "Travel and treatment",
+      "s3d": "We meet you at the airport and accompany you to the clinic. An interpreter and your coordinator stay with you throughout treatment.",
+      "s4": "Support",
+      "s4d": "We stay in touch after you return home, helping with follow-up checks and communication with your doctor."
+    },
+    "services": {
+      "title": "Our services",
+      "aside": "Treatment in three countries and wellness tourism for recovery — all with one coordinator.",
+      "c1": "Treatment in Azerbaijan",
+      "c1d": "Examination, treatment and recovery at partner clinics and sanatoriums in Azerbaijan.",
+      "c2": "From Azerbaijan to Germany",
+      "c2d": "Full coordination of treatment at partner hospitals in Germany.",
+      "c3": "From Azerbaijan to Turkey",
+      "c3d": "Support at partner hospitals in Turkey, from consultation to your return.",
+      "c4": "Wellness tourism and leisure",
+      "c4d": "Sanatorium stays, Naftalan tours and leisure trips to the regions.",
+      "pillProcess": "Process",
+      "pillSanatorium": "Sanatorium",
+      "pillNaftalan": "Naftalan",
+      "pillTours": "Tours"
+    },
+    "hospitals": {
+      "title": "Partner <b>hospitals</b>",
+      "aside": "Choose a country to meet the hospitals we work with there.",
+      "tabs": "Choose a country"
+    },
+    "reviews": {
+      "title": "Patient <b>reviews</b>",
+      "aside": "Patients who went through treatment with us share their experience."
+    },
+    "blog": {
+      "title": "Latest <b>articles</b>",
+      "aside": "Helpful guides on preparing for treatment, travel and recovery."
+    },
+    "contactBand": {
+      "tag": "Talk to a coordinator",
+      "title": "Have a question?<br/>Message us on WhatsApp",
+      "lead": "Describe your situation — our coordinator will reply on WhatsApp or through the inquiry form.",
+      "send": "Send an inquiry",
+      "call": "Call us",
+      "email": "Email",
+      "photoAlt": "A coordinator talks with a patient"
+    }
+  },
+  "specialties": {
+    "oncology": "Oncology",
+    "cardiology": "Cardiology and cardiovascular surgery",
+    "orthopedicsSpine": "Orthopedics and spine",
+    "neurologyNeurosurgery": "Neurology and neurosurgery",
+    "urology": "Urology",
+    "ophthalmology": "Eye diseases",
+    "dermatology": "Dermatology",
+    "plasticAesthetic": "Plastic and aesthetic surgery",
+    "checkup": "Check-up",
+    "secondOpinion": "Second opinion",
+    "dental": "Dental treatment",
+    "aesthetics": "Aesthetics",
+    "plasticSurgery": "Plastic surgery",
+    "neurology": "Neurology",
+    "orthopedicsTrauma": "Orthopedics and traumatology",
+    "cardiacSurgery": "Cardiovascular surgery",
+    "bariatric": "Bariatric surgery",
+    "ivf": "Infertility treatment (IVF)",
+    "hairTransplant": "Hair transplant",
+    "hepatology": "Hepatology",
+    "pediatrics": "Pediatrics",
+    "physiotherapy": "Physiotherapy",
+    "surgery": "Surgery",
+    "endocrinology": "Endocrinology"
+  },
+  "destinationsV2": {
+    "title": "Destinations",
+    "kicker": "Choose a country for treatment",
+    "intro": "See the specialties available in each destination — our coordinator will settle the country, timing and budget with you.",
+    "viewSpecialties": "View specialties",
+    "cards": {
+      "germany": "Full coordination of treatment at partner hospitals in Germany.",
+      "turkey": "Support from the first consultation to your return at partner hospitals in Turkey.",
+      "azerbaijan": "Check-ups and treatment at partner clinics in Azerbaijan, without travelling abroad."
+    },
+    "band": {
+      "tag": "Talk to a coordinator",
+      "title": "Which country is right?<br/>Let’s choose together",
+      "lead": "Send your documents on WhatsApp — our coordinator will suggest the right destination for your treatment."
+    },
+    "specialtiesTitle": "Choose a specialty",
+    "apply": "Send a request",
+    "country": {
+      "germany": {
+        "title": "Treatment in Germany",
+        "kicker": "Full coordination at partner hospitals",
+        "intro": "We organise your treatment at our partner hospitals in Germany, from the first consultation to follow-up support after you return home.",
+        "aside": "Choose the field you need — Germany and the selected specialty will be filled in on the request form automatically.",
+        "photoAlt": "Germany"
+      },
+      "turkey": {
+        "title": "Treatment in Turkey",
+        "kicker": "Full coordination at partner hospitals",
+        "intro": "We organise your treatment at our partner hospitals in Turkey, from the first consultation to follow-up support after you return home.",
+        "aside": "Choose the field you need — Turkey and the selected specialty will be filled in on the request form automatically.",
+        "photoAlt": "Turkey"
+      },
+      "azerbaijan": {
+        "title": "Treatment in Azerbaijan",
+        "kicker": "Coordination at clinics and sanatoriums",
+        "intro": "We organise your treatment and recovery programme at partner clinics and sanatoriums in Azerbaijan, from the first consultation to follow-up support.",
+        "aside": "Choose the area you need — Azerbaijan and the selected specialty will be filled in on the request form automatically.",
+        "photoAlt": "Azerbaijan"
+      }
+    },
+    "featured": {
+      "sanatoriums": {
+        "eyebrow": "Recovery and wellbeing",
+        "title": "Sanatoriums",
+        "description": "Browse our partner sanatoriums in Azerbaijan and choose the right one together with our coordinator.",
+        "cta": "View sanatoriums"
+      }
+    },
+    "other": {
+      "title": "Other",
+      "open": "Choose a specialty",
+      "close": "Close",
+      "panelTitle": "Other specialties",
+      "panelDesc": "Choose a specialty — Azerbaijan and the selected specialty will be filled in on the request form automatically."
+    }
+  },
+  "inquiry": {
+    "title": "Consultation request",
+    "subtitle": "Fill in the form — our coordinator will contact you shortly.",
+    "close": "Close",
+    "choose": "Select",
+    "optional": "Optional",
+    "prefillHint": "Your chosen destination is filled in automatically — you can change it.",
+    "fields": {
+      "destination": "Country",
+      "specialty": "Specialty",
+      "clinic": "Clinic",
+      "sanatorium": "Sanatorium",
+      "service": "Service",
+      "name": "First name",
+      "surname": "Last name",
+      "phone": "Phone (WhatsApp)",
+      "email": "Email",
+      "residence": "Country of residence",
+      "message": "Problem or question",
+      "contactMethod": "Contact method",
+      "step": "Step"
+    },
+    "methods": {
+      "whatsapp": "WhatsApp",
+      "call": "Call",
+      "email": "Email"
+    },
+    "files": {
+      "label": "Medical documents · optional",
+      "drop": "Drag files here or browse",
+      "hint": "PDF, JPG, PNG · up to 10 MB each · {{count}} files max",
+      "remove": "Remove {{name}}",
+      "typeError": "Only PDF, JPG or PNG files can be added.",
+      "sizeError": "Each file must be 10 MB or smaller.",
+      "countError": "You can add up to {{count}} files."
+    },
+    "consent": "I agree to my data being used to respond to this request",
+    "submit": "Send request",
+    "retry": "Send again",
+    "sending": "Sending…",
+    "errors": {
+      "destination": "Select a destination.",
+      "name": "Enter your first and last name.",
+      "phone": "Enter your phone number.",
+      "phoneInvalid": "Enter a valid phone number.",
+      "email": "Enter a valid email address.",
+      "residence": "Select your country of residence.",
+      "message": "Briefly describe your request.",
+      "consent": "Confirm your consent to continue.",
+      "summary_one": "Please check {{count}} field",
+      "summary_other": "Please check {{count}} fields"
+    },
+    "network": {
+      "title": "Request not sent",
+      "body": "A connection error occurred. Your details are saved — try again or",
+      "whatsapp": "message us on WhatsApp."
+    },
+    "success": {
+      "title": "Your request has been received",
+      "body": "Thank you, {{name}}. Our coordinator will contact you shortly on the number you provided."
+    }
+  },
+  "partnerHospitalsV2": {
+    "tabs": "Countries",
+    "search": "Search hospitals",
+    "clearSearch": "Clear search",
+    "results": "Results for “{{query}}”: {{count}}",
+    "listTitle": "Partner hospitals in {{country}}",
+    "intro": {
+      "all": "Choose our partner hospitals in Germany, Azerbaijan and Turkey by country and open a hospital page for details.",
+      "germany": "Meet our partner hospitals in Germany and open a hospital page for details.",
+      "azerbaijan": "Meet our partner hospitals in Azerbaijan and open a hospital page for details.",
+      "turkey": "Contact our coordinator for information about our partner hospitals in Turkey."
+    },
+    "clinics": {
+      "title": "Clinics",
+      "description": "Our partner clinics in Azerbaijan."
+    },
+    "sanatoriums": {
+      "title": "Sanatoriums",
+      "description": "Partner sanatoriums for recovery and wellbeing programmes.",
+      "all": "All sanatoriums"
+    },
+    "noResults": {
+      "title": "No results found",
+      "description": "No hospital matches “{{query}}”. Change your search or reset the filter.",
+      "reset": "Reset filter"
+    },
+    "pending": {
+      "title": "The clinic list is being prepared",
+      "description": "Partner clinics in {{country}} will be listed here once confirmed. For questions, message our coordinator on WhatsApp."
+    },
+    "error": {
+      "title": "Could not load the list",
+      "description": "The hospital list could not be loaded. Check your connection and try again.",
+      "retry": "Try again"
+    }
+  },
+  "clinicDetailV2": {
+    "tag": "Partner clinic · {{country}}",
+    "tagPlain": "Partner clinic",
+    "about": "About the clinic",
+    "facts": {
+      "country": "Country",
+      "city": "City"
+    },
+    "apply": "Send an inquiry",
+    "whatsapp": "Message on WhatsApp",
+    "note": "This clinic and country are filled in on the inquiry form for you.",
+    "services": {
+      "title": "Services",
+      "aside": "Approved medical services at this clinic. Choose one and it will be added to the inquiry form.",
+      "all": "All services · {{count}}",
+      "less": "Show fewer"
+    },
+    "notFound": {
+      "title": "Clinic not found",
+      "text": "This clinic is no longer listed or the link is wrong. Browse our partner hospitals instead."
+    }
+  },
+  "sanatoriumsV2": {
+    "title": "Sanatoriums",
+    "intro": "Explore our partner sanatoriums in Azerbaijan for rehabilitation and wellness programmes, and open a sanatorium page for details.",
+    "search": "Search sanatoriums",
+    "count_one": "{{count}} sanatorium",
+    "count_other": "{{count}} sanatoriums",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
+    "noResults": "No sanatorium matches “{{query}}”. Try another name or reset the filter.",
+    "all": "All sanatoriums"
+  },
+  "sanatoriumDetailV2": {
+    "tag": "Partner sanatorium · {{country}}",
+    "about": "About the sanatorium",
+    "note": "This sanatorium is filled in on the inquiry form for you.",
+    "rooms": {
+      "eyebrow": "Stay",
+      "title": "Rooms",
+      "aside": "Room types for your stay. Open a room type for details.",
+      "standard": "Standard room",
+      "comfort": "Comfort room",
+      "vip": "VIP room"
+    },
+    "services": {
+      "eyebrow": "Treatment",
+      "title": "Treatment services",
+      "aside": "Rehabilitation and wellness programmes. Choose a service and it will be noted on the inquiry form."
+    },
+    "video": "Video",
+    "others": {
+      "title": "Other sanatoriums",
+      "aside": "Other partner sanatoriums in Azerbaijan."
+    },
+    "notFound": {
+      "title": "Sanatorium not found",
+      "text": "This sanatorium is no longer listed or the link is wrong. Browse all sanatoriums instead."
+    }
+  },
+  "servicesV2": {
+    "lead": "Support at every stage of your treatment and travel",
+    "cards": {
+      "azerbaijan": {
+        "eyebrow": "Azerbaijan",
+        "title": "Treatment in Azerbaijan",
+        "description": "Check-ups, treatment and recovery at partner clinics and sanatoriums in Azerbaijan."
+      },
+      "germany": {
+        "eyebrow": "Germany",
+        "title": "Treatment in Germany from Azerbaijan",
+        "description": "Full coordination of your treatment at partner hospitals in Germany."
+      },
+      "turkey": {
+        "eyebrow": "Turkey",
+        "title": "Treatment in Turkey from Azerbaijan",
+        "description": "Support at partner hospitals in Turkey, from consultation to your return home."
+      },
+      "wellness": {
+        "eyebrow": "Sanatoriums",
+        "title": "Wellness tourism and leisure",
+        "description": "Round off your treatment with a recovery and leisure programme at a sanatorium."
+      },
+      "additional": {
+        "eyebrow": "Coordination",
+        "title": "Additional services",
+        "description": "From choosing a clinic to visas, travel and accommodation, we plan every step."
+      }
+    }
+  },
+  "processV2": {
+    "tag": "Treatment process",
+    "title": "Treatment process",
+    "step": "Step",
+    "stepLabel": "Step {{n}} · {{title}}",
+    "stepRange": "Steps 01–{{last}}",
+    "prev": "Previous step",
+    "next": "Next step",
+    "intro": {
+      "azerbaijan": "From choosing a clinic to visas, travel and accommodation, we plan every step — you focus only on your health.",
+      "germany": "Full coordination of your treatment at partner hospitals in Germany.",
+      "turkey": "Support at partner hospitals in Turkey, from consultation to your return home."
+    },
+    "steps": {
+      "application": "Application",
+      "documents": "Documents",
+      "offer": "Offer",
+      "visaInvitation": "Visa invitation",
+      "airportMeeting": "Airport meeting",
+      "transfer": "Transfer",
+      "stay": "Hotel or sanatorium",
+      "clinicInterpreter": "Clinic and interpreter",
+      "leisure": "Leisure programme",
+      "return": "Return",
+      "followUp": "Follow-up",
+      "translation": "Translation of medical records",
+      "clinicOpinion": "Clinic opinion and quote",
+      "schengenVisa": "Schengen medical visa",
+      "visaCheck": "Visa requirements check",
+      "ticket": "Tickets",
+      "meeting": "Meeting on arrival",
+      "interpreter": "Interpreter",
+      "treatment": "Treatment",
+      "control": "Check-up"
+    }
+  },
+  "wellnessV2": {
+    "lead": "Sanatorium stays, the Naftalan tour and leisure tours to the regions of Azerbaijan.",
+    "serviceShort": "Wellness tourism",
+    "sanatoriums": {
+      "title": "Sanatorium stays",
+      "aside": "Naftalan and other sanatoriums, SPA and wellness centres — based on our current sanatorium listings.",
+      "naftalan": {
+        "eyebrow": "Naftalan",
+        "title": "Naftalan sanatoriums",
+        "description": "We organise your stay at a Naftalan sanatorium."
+      },
+      "other": {
+        "eyebrow": "Sanatorium · SPA",
+        "title": "Other sanatoriums and SPA",
+        "description": "Stays at other sanatoriums and SPA/wellness centres in Azerbaijan."
+      }
+    },
+    "naftalanTour": {
+      "title": "Naftalan tour",
+      "aside": "A 1–3 day introductory and leisure trip without a treatment course.",
+      "eyebrow": "1–3 days · Treatment course not included",
+      "description": "A 1–3 day introductory trip to Naftalan."
+    },
+    "tours": {
+      "title": "Regional tours",
+      "aside": "Leisure tours from Baku to the regions of Azerbaijan.",
+      "eyebrow": "Azerbaijan",
+      "errorText": "We couldn’t load the tours. Check your connection and try again."
+    }
+  },
+  "tourDetailV2": {
+    "tag": "Leisure tour",
+    "about": "About the tour",
+    "included": "Included in the tour package",
+    "summary": "Tour summary",
+    "destination": "Destination",
+    "note": "“{{service}}” will be preselected in the inquiry form.",
+    "all": "All tours",
+    "notFound": {
+      "title": "Tour not found",
+      "text": "This tour is no longer available or the link is incorrect."
+    },
+    "errorText": "We couldn’t load this tour. Check your connection and try again."
+  },
+  "additionalV2": {
+    "lead": "Organisational support services that complete your treatment trip.",
+    "services": {
+      "visa": {
+        "title": "Visa support",
+        "description": "Help preparing the documents for your visa application."
+      },
+      "transfer": {
+        "title": "Airport meeting and transfer",
+        "description": "Meeting at the airport and transfer to the clinic and hotel."
+      },
+      "hotel": {
+        "title": "Hotel",
+        "description": "Choosing a hotel for your stay during treatment."
+      },
+      "interpreter": {
+        "title": "Interpreter",
+        "description": "Interpreter support at doctor appointments and during treatment."
+      },
+      "escort": {
+        "title": "Escort",
+        "description": "Escort service during your trip."
+      },
+      "translation": {
+        "title": "Translation of medical records",
+        "description": "Translation of your medical records for the clinic."
+      }
+    },
+    "hotels": {
+      "title": "Hotels",
+      "aside": "Partner hotels — mention the hotel you prefer in your inquiry.",
+      "eyebrow": "Hotel",
+      "errorText": "We couldn’t load the hotels. Check your connection and try again."
+    }
+  },
+  "reviewsV2": {
+    "title": "Patient reviews",
+    "intro": "Reviews from patients who made their treatment trip with us — published only with their consent.",
+    "errorText": "We couldn’t load the reviews. Check your connection and try again.",
+    "empty": {
+      "title": "No reviews yet",
+      "text": "Patient reviews will be published here once consent has been given."
+    },
+    "filters": {
+      "label": "Review filters",
+      "country": "Country",
+      "all": "All reviews",
+      "specialty": "Specialty",
+      "allSpecialties": "All specialties",
+      "reset": "Reset filters"
+    },
+    "count_one": "{{count}} review",
+    "count_other": "{{count}} reviews",
+    "noResults": {
+      "title": "No reviews match this filter",
+      "text": "Change the country or specialty, or reset the filters."
+    }
+  },
+  "blogV2": {
+    "categories": {
+      "news": "News",
+      "patientGuide": "Patient guide"
+    },
+    "kicker": "News and articles",
+    "intro": {
+      "all": "Kliniken Allianz news and useful information for patients.",
+      "news": "Verified news from Kliniken Allianz.",
+      "patientGuide": "Verified, useful information to help you prepare for your treatment trip."
+    },
+    "categoriesLabel": "Blog categories",
+    "latest": "Latest posts",
+    "readMore": "Read more",
+    "count_one": "{{count}} article",
+    "count_other": "{{count}} articles",
+    "errorText": "Blog posts could not be loaded. Check your internet connection and try again.",
+    "empty": {
+      "title": "No articles yet",
+      "news": "Verified news will appear here once published.",
+      "patientGuide": "Verified articles for patients will appear here once published.",
+      "toNews": "View news",
+      "toBlog": "Back to blog"
+    },
+    "published": "Published · {{date}}",
+    "notFound": {
+      "title": "Article not found",
+      "text": "This article was removed or its link changed. You can browse other posts on the blog."
+    },
+    "share": {
+      "title": "Share this article",
+      "whatsapp": "Share on WhatsApp",
+      "facebook": "Share on Facebook",
+      "email": "Send by email",
+      "copy": "Copy link",
+      "copied": "Link copied"
+    },
+    "inquiry": {
+      "eyebrow": "Inquiry",
+      "title": "Have a question about this topic?",
+      "text": "Our coordinator will handle your inquiry in the context of this article."
+    },
+    "related": {
+      "title": "Related posts",
+      "aside": "Verified articles from the same category."
+    }
+  },
+  "aboutV2": {
+    "metaTitle": "About us",
+    "legalName": "Legal name",
+    "inquiryContext": "About us · General inquiry",
+    "apply": "Send an inquiry",
+    "whatsapp": "Message us on WhatsApp",
+    "teamPhotoAlt": "The Kliniken Allianz team",
+    "mission": {
+      "title": "Our mission"
+    },
+    "principles": {
+      "title": "How we work",
+      "items": {}
+    },
+    "team": {
+      "title": "Our team"
+    },
+    "offices": {
+      "title": "Our offices",
+      "baku": "Baku office",
+      "germany": "Representative office in Germany"
+    },
+    "metrics": {
+      "title": "Verified figures",
+      "countries": "Countries: Germany · Turkey · Azerbaijan",
+      "hospitals": "Partner hospitals",
+      "sanatoriums": "Partner sanatoriums",
+      "languages": "Languages: Azerbaijani · English · Russian · Arabic"
+    }
+  },
+  "contactV2": {
+    "intro": "Have a question? Message us on WhatsApp — our coordinator will reply on WhatsApp or through the inquiry form.",
+    "channelsLabel": "Contact channels",
+    "items": {
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "hours": "Working hours"
+    },
+    "whatsapp": "Message us on WhatsApp",
+    "mapTitle": "Office location on the map",
+    "form": {
+      "title": "Write to us",
+      "text": "Fill in the form — our coordinator will get back to you shortly."
+    }
+  },
+  "privacyV2": {
+    "eyebrow": "Legal document",
+    "metaDescription": "How Kliniken Allianz collects, uses and protects personal and medical data.",
+    "effective": "Effective date: {{date}}",
+    "sectionsLabel": "Sections",
+    "back": "Go back",
+    "toTop": "Back to top",
+    "pending": {
+      "title": "The full text of the policy is being prepared.",
+      "text": "Until the approved text is published, you can send us any questions about how your data is used.",
+      "contact": "Contact us"
+    },
+    "sections": {
+      "personal": {
+        "title": "Personal data",
+        "scope": "Collection, use and storage of personal data (name, contact details, etc.)."
+      },
+      "medical": {
+        "title": "Medical data",
+        "scope": "Collection, transfer and storage of medical documents and health data."
+      },
+      "protection": {
+        "title": "Data protection",
+        "scope": "Data protection measures, retention periods and your rights."
+      }
+    }
+  },
+  "notFoundV2": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist or its address has changed.",
+    "home": "Back to home",
+    "destinations": "View destinations",
+    "whatsapp": "Message us on WhatsApp",
+    "countries": "Or choose a destination"
   }
 }

@@ -1,0 +1,883 @@
+@use '../../styles/mixins' as *;
+
+// V2 card patterns and the contact band (Figma component names in comments).
+
+/* Destination Card */
+.p-dest-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--text);
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+  }
+
+  &__text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+
+  &__name {
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    line-height: 25px;
+    letter-spacing: -0.005em;
+  }
+
+  &__sub { color: var(--text-secondary); font-size: var(--fs-sm); line-height: 21px; }
+
+  @include hover {
+    .ds-media img { transform: scale(1.03); }
+    .ds-arrow-dot { transform: translateX(3px); }
+  }
+  [dir='rtl'] & { @include hover { .ds-arrow-dot { transform: translateX(-3px); } } }
+  &:focus-visible { @include focus-ring; border-radius: var(--radius-xl); }
+}
+
+// Figma "Hospital Card · Ratio=Row": 104px 4:3 thumbnail beside the text.
+@mixin hospital-row-card {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-xl);
+  background: var(--bg-subtle);
+
+  .p-hospital-card__media { flex: 0 0 104px; }
+  .ds-media { aspect-ratio: 4 / 3 !important; border-radius: var(--radius-lg); }
+  .ds-media__fallback svg { width: 24px; height: 24px; }
+  .p-hospital-card__meta { flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; }
+}
+
+/* Hospital Card */
+.p-hospital-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+
+  &__media { display: block; border-radius: var(--radius-xl); }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  &__text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+
+  &__name {
+    margin: 0;
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    line-height: 25px;
+    letter-spacing: -0.005em;
+
+    a {
+      color: var(--text);
+      &:focus-visible { @include focus-ring; border-radius: var(--radius-xs); }
+    }
+  }
+
+  &__loc {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 21px;
+
+    svg { flex-shrink: 0; color: var(--brand); }
+  }
+
+  &__more { flex-shrink: 0; }
+
+  // Tablet: three narrow columns, so the link drops under the name.
+  @media (min-width: $bp-md) and (max-width: ($bp-xl - 0.02px)) {
+    &__meta { flex-direction: column; align-items: flex-start; gap: 0; }
+  }
+
+  @include hover { .ds-media img { transform: scale(1.03); } }
+
+  // Catalog cards below 1200: Figma "Ratio=Row" (104×78 thumbnail, #f6f8fb card).
+  &--catalog {
+    @include down($bp-xl) { @include hospital-row-card; }
+  }
+
+  // Sanatorium list (112:20461): stacked cards down to tablet (name and link
+  // side by side in the 2-column grid), the row card only on mobile.
+  &--list {
+    @media (min-width: $bp-md) and (max-width: ($bp-xl - 0.02px)) {
+      .p-hospital-card__meta { flex-direction: row; align-items: center; gap: var(--space-3); }
+    }
+    @include down($bp-md) { @include hospital-row-card; }
+  }
+}
+
+/* Blog Card */
+.p-blog-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+
+  &__media { display: block; width: 100%; border-radius: var(--radius-xl); }
+
+  &__title {
+    margin: 0;
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    line-height: 25px;
+    letter-spacing: -0.005em;
+    @include line-clamp(2);
+
+    a {
+      color: var(--text);
+      @include hover { color: var(--brand); }
+      &:focus-visible { @include focus-ring; border-radius: var(--radius-xs); }
+    }
+  }
+
+  &__meta { color: var(--text-secondary); font-size: var(--fs-tiny); line-height: 19px; }
+
+  @include hover { .ds-media img { transform: scale(1.03); } }
+}
+
+/* Review Card */
+.p-review-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-6);
+  min-height: 280px;
+  margin: 0;
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--bg-subtle);
+
+  &__quote {
+    margin: 0;
+
+    p {
+      margin: 0;
+      color: var(--text);
+      font-size: var(--fs-quote);
+      font-weight: 300;
+      line-height: 26px;
+      @include line-clamp(6);
+    }
+  }
+
+  &__author { display: flex; align-items: center; gap: var(--space-3); }
+
+  &__avatar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--c-primary-100);
+    color: var(--brand);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+  }
+
+  &__who { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  &__name { color: var(--text); font-size: var(--fs-h4); font-weight: 700; line-height: 21px; }
+  &__meta { color: var(--text-secondary); font-size: var(--fs-tiny); line-height: 19px; }
+
+  // Reviews page, Type=Text (139:17823): 32px padding (24 mobile), 32px
+  // radius, 64px brand quote mark, full quote at 20 / 31, divider foot row.
+  &--text {
+    justify-content: flex-start;
+    min-height: 0;
+    padding: var(--space-8);
+    border-radius: var(--radius-2xl);
+    background: #f6f8fb;
+
+    @include down($bp-md) { padding: var(--space-6); }
+
+    .p-review-card__quote p {
+      font-size: var(--fs-xl);
+      font-weight: 400;
+      line-height: 31px;
+      display: block;
+      -webkit-line-clamp: unset;
+      line-clamp: none;
+      overflow: visible;
+    }
+  }
+  &__mark {
+    height: 40px;
+    color: var(--brand);
+    font-size: var(--fs-display);
+    font-weight: 500;
+    line-height: 67px;
+    letter-spacing: -0.025em;
+  }
+  &__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+
+    .p-review-card__name { font-size: var(--fs-sm); }
+  }
+  &__pill {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-full);
+    background: #fff;
+    color: var(--text-secondary);
+    font-size: var(--fs-tiny);
+    font-weight: 500;
+    line-height: 19px;
+  }
+}
+
+/* Treatment Card / Wellness Card (360px tall, 24px padding) */
+.p-treat-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 360px;
+  padding: var(--space-6);
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--bg-subtle);
+  color: var(--text);
+  transition: background-color var(--duration) var(--ease-out);
+
+  &__top { display: flex; flex-direction: column; gap: var(--space-4); }
+  &__index { color: var(--text-secondary); font-size: var(--fs-sm); line-height: 21px; }
+
+  &__title {
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    line-height: 25px;
+    letter-spacing: -0.005em;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+
+  &__desc { color: var(--text-secondary); font-size: var(--fs-sm); line-height: 21px; }
+  &__pills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+  @include hover { background: var(--c-primary-50); }
+  &:focus-visible { @include focus-ring; }
+
+  &--wellness {
+    // Darker at both ends so the title (top) and the copy (bottom) stay readable.
+    background:
+      linear-gradient(180deg, rgba(0, 35, 80, 0.6) 0%, rgba(0, 35, 80, 0.15) 38%, rgba(0, 35, 80, 0.92) 100%),
+      var(--card-image) center / cover no-repeat;
+    color: #fff;
+
+    .p-treat-card__body { padding-top: 0; border-top: 0; gap: var(--space-3); }
+    .p-treat-card__desc { color: #fff; }
+
+    @include hover { background:
+      linear-gradient(180deg, rgba(0, 35, 80, 0.7) 0%, rgba(0, 35, 80, 0.25) 38%, rgba(0, 35, 80, 0.96) 100%),
+      var(--card-image) center / cover no-repeat; }
+  }
+
+  @include down($bp-md) { min-height: 0; }
+}
+
+/* Contact Band (navy, 32px radius, 16px inner padding) */
+.p-contact-band {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 500px;
+  padding: var(--space-4);
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  background: var(--brand);
+  color: #fff;
+
+  &__glow {
+    position: absolute;
+    inset-block-start: -180px;
+    inset-inline-start: -160px;
+    width: 560px;
+    height: 560px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(79, 128, 214, 0.45) 0%, rgba(79, 128, 214, 0) 70%);
+    pointer-events: none;
+  }
+
+  &__content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+    padding: var(--space-12) var(--space-12) var(--space-12) var(--space-10);
+  }
+
+  &__top { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-6); }
+
+  &__title {
+    margin: 0;
+    color: #fff;
+    font-size: var(--fs-h2);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+  }
+
+  &__lead {
+    max-width: 708px;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.76);
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+  }
+
+  &__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+  &__send {
+    height: 52px;
+    padding-inline-end: var(--space-3);
+  }
+
+  // Doubled class: page-level `.page ul { padding: 0 }` resets (0,1,1) must not drop the 24px above the divider.
+  &__contacts.p-contact-band__contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-10);
+    margin: 0;
+    padding: var(--space-6) 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+
+    a {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      color: #fff;
+      &:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: var(--radius-sm); }
+    }
+
+    a > span:last-child { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  &__label { color: rgba(255, 255, 255, 0.6); font-size: var(--fs-tiny); line-height: 19px; }
+  &__value { font-size: var(--fs-md); font-weight: 500; line-height: 24px; }
+  &__value--email { overflow-wrap: anywhere; }
+
+  &__visual {
+    position: relative;
+    min-height: 535px;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+
+    img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  &__badge {
+    position: absolute;
+    inset-block-start: var(--space-6);
+    inset-inline-start: var(--space-6);
+  }
+
+  &__chips {
+    position: absolute;
+    inset-inline: var(--space-6);
+    inset-block-end: var(--space-6);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  @include down($bp-xl) {
+    grid-template-columns: minmax(0, 1fr);
+
+    &__content { padding: var(--space-8) var(--space-6); }
+    // Tablet / mobile: the photo leads, as in the Figma responsive frames.
+    &__visual { order: -1; min-height: 0; aspect-ratio: 4 / 3; }
+  }
+
+  @include down($bp-md) {
+    padding: var(--space-3);
+
+    &__content { gap: var(--space-8); padding: var(--space-6) var(--space-3); }
+    &__lead { font-size: var(--fs-md); }
+    &__actions .btn { width: 100%; }
+    // Doubled class: ds.scss (.ds-route-badge) may load after this file.
+    &__badge.p-contact-band__badge { display: none; }
+  }
+}
+
+/* Inner page head: breadcrumbs · H1 + intro (Figma 24px top, 64px to content) */
+.p-page-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--brand);
+    font-size: var(--fs-display);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  &__intro {
+    display: flex;
+    flex: 0 0 420px;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-bottom: var(--space-4);
+  }
+
+  &__kicker {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    line-height: 25px;
+    letter-spacing: -0.005em;
+  }
+
+  &__text {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 21px;
+  }
+
+  [dir='rtl'] &__title { letter-spacing: 0; }
+
+  @include down($bp-xl) {
+    gap: var(--space-10);
+
+    &__row { flex-direction: column; align-items: flex-start; gap: var(--space-6); }
+    &__intro { flex: none; max-width: 420px; padding-bottom: 0; }
+  }
+  @include down($bp-md) {
+    &__intro { max-width: none; }
+  }
+}
+
+/* Destination Editorial Card (4:5 photo, index pill, body with top rule) */
+.p-dest-ed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  color: var(--text);
+  border-radius: var(--radius-2xl);
+
+  &__media { border-radius: var(--radius-2xl); }
+
+  &__index {
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-start: var(--space-3);
+    padding: 6px var(--space-3);
+    border-radius: var(--radius-full);
+    background: #fff;
+    color: var(--brand);
+    font-size: var(--fs-pill);
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+
+  &__name {
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    line-height: 25px;
+    letter-spacing: -0.005em;
+  }
+
+  &__desc { color: var(--text-secondary); font-size: var(--fs-md); line-height: 24px; }
+
+  &__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--brand);
+    font-size: var(--fs-md);
+    font-weight: 500;
+    line-height: 24px;
+  }
+
+  @include hover {
+    .ds-media img { transform: scale(1.03); }
+    .ds-arrow-dot { transform: translateX(3px); }
+  }
+  [dir='rtl'] & { @include hover { .ds-arrow-dot { transform: translateX(-3px); } } }
+  &:focus-visible { @include focus-ring; }
+}
+
+/* Specialty Card (#f6f8fb, 24px radius; mobile: 80px row) */
+.p-spec-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: 200px;
+  margin: 0;
+  padding: var(--space-6);
+  border: 1px solid transparent;
+  border-radius: var(--radius-xl);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease-out), border-color var(--duration) var(--ease-out);
+
+  &__top { display: flex; align-items: center; justify-content: space-between; }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+    background: var(--c-primary-100);
+    color: var(--brand);
+  }
+
+  &__index {
+    color: var(--text-secondary);
+    font-size: var(--fs-tiny);
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.12em;
+  }
+
+  &__body { display: flex; flex-direction: column; gap: var(--space-3); }
+
+  &__title {
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    line-height: 25px;
+    letter-spacing: -0.005em;
+  }
+
+  &__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--brand);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    line-height: 21px;
+  }
+
+  &.is-active {
+    border-color: var(--brand);
+    background: var(--bg-brand-soft);
+  }
+
+  @include hover {
+    background: var(--c-primary-50);
+    .ds-arrow-dot { transform: translateX(3px); }
+  }
+  [dir='rtl'] & { @include hover { .ds-arrow-dot { transform: translateX(-3px); } } }
+  &:focus-visible { @include focus-ring; }
+
+  @include down($bp-md) {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-4);
+    position: relative;
+    min-height: 80px;
+    padding: var(--space-4);
+    padding-inline-end: calc(var(--space-4) + 28px + var(--space-4));
+
+    &__top { display: contents; }
+    &__index { display: none; }
+    &__icon { width: 44px; height: 44px; }
+    &__body { flex: 1; gap: var(--space-1); min-width: 0; }
+    &__cta { display: contents; }
+    .ds-arrow-dot { position: absolute; inset-block: 0; inset-inline-end: var(--space-4); margin-block: auto; }
+  }
+}
+
+/* Specialty Option (white row inside the "Digər" panel) */
+.p-spec-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: #fff;
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 24px;
+  transition: border-color var(--duration) var(--ease-out);
+
+  @include hover {
+    border-color: var(--brand);
+    .ds-arrow-dot { transform: translateX(3px); }
+  }
+  [dir='rtl'] & { @include hover { .ds-arrow-dot { transform: translateX(-3px); } } }
+  &:focus-visible { @include focus-ring; }
+}
+
+/* Empty State (#f6f8fb, 24px radius, centred) */
+.p-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-8);
+  border-radius: var(--radius-xl);
+  background: var(--bg-subtle);
+  text-align: center;
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-full);
+    background: var(--c-primary-100);
+    color: var(--brand);
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--fs-modal);
+    font-weight: 700;
+    line-height: 30px;
+    letter-spacing: -0.005em;
+  }
+
+  &__desc {
+    max-width: 560px;
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 21px;
+  }
+
+  @include down($bp-md) { padding: var(--space-10) var(--space-5); }
+}
+
+/* Option Grid: rows of .p-spec-option (clinic / sanatorium services) */
+.p-option-grid-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+.p-option-grid {
+  display: grid;
+  width: 100%;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  &--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  > li { display: flex; }
+  .p-spec-option { flex: 1; width: 100%; text-align: start; cursor: pointer; font: inherit; font-weight: 500; }
+
+  @include down($bp-xl) {
+    gap: var(--space-3);
+    &--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @include down($bp-md) {
+    &--3, &--2 { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+
+/* Accordion (sanatorium rooms) */
+.p-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    padding: var(--space-6);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+  }
+  &__heading { margin: 0; font: inherit; }
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:focus-visible { @include focus-ring; border-radius: var(--radius-md); }
+    @include hover { .p-accordion__title { color: var(--brand); } }
+  }
+  &__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-full);
+    background: var(--c-primary-50);
+    color: var(--text);
+  }
+  &__title {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    line-height: 25px;
+    letter-spacing: -0.005em;
+    transition: color var(--duration-fast) ease;
+  }
+  &__chevron {
+    flex: none;
+    color: var(--text-secondary);
+    transition: transform var(--duration) var(--ease-out);
+  }
+  &__item.is-open &__chevron { transform: rotate(180deg); }
+
+  // Panel text lines up with the title (icon 44 + gap 16).
+  &__panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+    padding-inline-start: calc(44px + var(--space-4));
+
+    &[hidden] { display: none; }
+    p { margin: 0; color: var(--text-secondary); font-size: var(--fs-md); line-height: 24px; white-space: pre-line; }
+
+    @include down($bp-md) { padding-inline-start: 0; }
+  }
+}
+
+/* Small soft-brand action ("Müraciət et" inside an accordion): 37px, #dbe7fb */
+.p-soft-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 37px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--c-primary-100);
+  color: var(--brand);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 21px;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease;
+
+  @include hover { background: var(--c-primary-200); }
+  &:focus-visible { @include focus-ring; }
+}
+
+/* Video frame 16:9 with a 36px navy play disc */
+.p-video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-xl);
+  background: var(--c-gray-900, #121926);
+  overflow: hidden;
+
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+  &__poster {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--duration-slow, 280ms) var(--ease-out); }
+    @include hover {
+      img { transform: scale(1.02); }
+      .p-video__play { transform: translate(-50%, -50%) scale(1.12); }
+    }
+    &:focus-visible { outline: none; }
+  }
+  &:has(.p-video__poster:focus-visible) { @include focus-ring; }
+
+  &__play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full);
+    background: var(--c-primary-700);
+    color: #fff;
+    transform: translate(-50%, -50%);
+    transition: transform var(--duration) var(--ease-out);
+
+    svg { margin-left: 2px; } // optical centre of the triangle (not mirrored in RTL)
+  }
+}

@@ -1,0 +1,221 @@
+@use '../../../styles/mixins' as *;
+
+// V2 destinations: landing (62:4962) and the country "İxtisas seçimi" pages.
+
+.dest-v2 {
+  ul { margin: 0; padding: 0; list-style: none; }
+  p, h3 { margin: 0; }
+
+  /* Head + content block: 24px under the header, 96px bottom (64 below 768) */
+  &__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-24);
+
+    @include down($bp-xl) { gap: var(--space-10); }
+    @include down($bp-md) { padding-bottom: var(--space-16); }
+  }
+
+  /* Landing: three editorial cards, 2nd and 3rd stepped down 96 / 48px */
+  &__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  &__slot:nth-child(2) { padding-top: var(--space-24); }
+  &__slot:nth-child(3) { padding-top: var(--space-12); }
+
+  @include down($bp-xl) {
+    &__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-10) var(--space-6); }
+    &__slot:nth-child(n) { padding-top: 0; }
+
+    // Tablet: the first card runs full width, photo beside the text.
+    &__slot:first-child {
+      grid-column: 1 / -1;
+
+      .p-dest-ed {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: end;
+        gap: var(--space-6);
+      }
+      .p-dest-ed__body { padding-top: 0; border-top: 0; }
+    }
+  }
+
+  @include down($bp-md) {
+    &__cards { grid-template-columns: 1fr; gap: var(--space-10); }
+    &__slot:first-child .p-dest-ed { display: flex; }
+    &__slot:first-child .p-dest-ed__body { padding-top: var(--space-4); border-top: 1px solid var(--border); }
+  }
+
+  /* Country page: wide photo 440 / 320 / 220 */
+  &__wide {
+    height: 440px;
+    @include down($bp-xl) { height: 320px; }
+    @include down($bp-md) { height: 220px; }
+  }
+
+  &__specialties .ds-section-head {
+    @include down($bp-xl) {
+      .ds-section-head__title { font-size: 28px; line-height: 30px; }
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-4);
+
+    > li { display: flex; }
+
+    @include down($bp-xl) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @include down($bp-md) { grid-template-columns: 1fr; gap: var(--space-3); }
+  }
+
+  /* Azerbaijan: navy "Sanatoriyalar" card across the whole first row */
+  &__featured-slot,
+  &__panel-slot { grid-column: 1 / -1; }
+
+  &__featured {
+    display: grid;
+    grid-template-columns: minmax(0, 660fr) minmax(0, 620fr);
+    gap: var(--space-6);
+    width: 100%;
+    min-height: 360px;
+    padding: var(--space-3);
+    border-radius: var(--radius-xl);
+    background: var(--brand);
+    color: #fff;
+
+    @include hover {
+      .ds-media img { transform: scale(1.03); }
+      .ds-arrow-dot { transform: translateX(3px); }
+    }
+    &:focus-visible { @include focus-ring; }
+
+    @include down($bp-md) {
+      grid-template-columns: 1fr;
+      .dest-v2__featured-media { order: -1; height: 220px; min-height: 0; }
+    }
+  }
+
+  &__featured-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding: var(--space-8);
+
+    @include down($bp-md) { padding: var(--space-3) var(--space-3) var(--space-4); }
+  }
+
+  &__featured-top { display: flex; align-items: center; justify-content: space-between; }
+
+  &__featured-index {
+    color: rgba(255, 255, 255, 0.76);
+    font-size: var(--fs-tiny);
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.12em;
+  }
+
+  &__featured-body { display: flex; flex-direction: column; gap: var(--space-3); }
+
+  &__featured-eyebrow {
+    color: rgba(255, 255, 255, 0.76);
+    font-size: var(--fs-tiny);
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    [dir='rtl'] & { letter-spacing: 0; }
+  }
+
+  &__featured-title {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 41px;
+    letter-spacing: -0.01em;
+    @include down($bp-md) { font-size: 24px; line-height: 28px; }
+  }
+
+  &__featured-desc {
+    max-width: 480px;
+    color: rgba(255, 255, 255, 0.76);
+    font-size: var(--fs-md);
+    line-height: 24px;
+  }
+
+  &__featured-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    line-height: 21px;
+  }
+
+  &__featured-media {
+    height: 336px;
+    @include down($bp-xl) { height: 100%; min-height: 280px; }
+  }
+
+  /* "Digər ixtisaslar" panel */
+  &__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    width: 100%;
+    padding: var(--space-8);
+    border: 1px solid var(--brand);
+    border-radius: var(--radius-xl);
+    background: var(--bg-subtle);
+
+    @include down($bp-md) { padding: var(--space-6); }
+  }
+
+  &__panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-6);
+
+    @include down($bp-md) { flex-direction: column; }
+  }
+
+  &__panel-text { display: flex; flex-direction: column; gap: var(--space-2); }
+
+  &__panel-title {
+    color: var(--text);
+    font-size: var(--fs-modal);
+    font-weight: 700;
+    line-height: 30px;
+    letter-spacing: -0.005em;
+  }
+
+  &__panel-desc {
+    max-width: 640px;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 21px;
+  }
+
+  &__panel-close { flex-shrink: 0; }
+
+  &__options {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-3);
+
+    > li { display: flex; }
+    .p-spec-option { width: 100%; }
+
+    @include down($bp-xl) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @include down($bp-md) { grid-template-columns: 1fr; }
+  }
+}
