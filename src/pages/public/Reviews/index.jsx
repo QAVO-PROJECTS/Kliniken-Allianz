@@ -85,7 +85,7 @@ function Reviews() {
                         <div className="rv-v2__filters" role="group" aria-label={t('reviewsV2.filters.label')}>
                             <div className="rv-v2__filter">
                                 <span id={`${uid}-country`} className="rv-v2__filter-label">{t('reviewsV2.filters.country')}</span>
-                                <div className="ds-tabs ds-tabs--plain" role="tablist" aria-labelledby={`${uid}-country`}>
+                                <div className="ds-tabs" role="tablist" aria-labelledby={`${uid}-country`}>
                                     {[null, ...COUNTRY_KEYS].map((key) => (
                                         <button
                                             key={key ?? 'all'}

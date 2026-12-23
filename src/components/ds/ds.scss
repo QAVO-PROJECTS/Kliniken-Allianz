@@ -278,15 +278,6 @@
   }
 }
 
-// Plain tabs (Reviews "Ölkə", 139:17823): no track, 8px apart.
-.ds-tabs--plain {
-  gap: var(--space-2);
-  // Room for the selected tab's shadow inside the scroll box.
-  margin: -4px;
-  padding: 4px;
-  background: none;
-}
-
 /* Breadcrumbs */
 .ds-breadcrumbs {
   ol {
