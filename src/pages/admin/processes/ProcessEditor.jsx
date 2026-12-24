@@ -1,14 +1,18 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { usePostProcessStepMutation, usePutProcessStepMutation, useReorderProcessStepsMutation } from "../../../api/userApi.js";
 import CmsToggle from "../../../components/admin/cms/CmsToggle.jsx";
 import LangTabs from "../../../components/admin/cms/LangTabs.jsx";
 import LocaleBadges from "../../../components/admin/cms/LocaleBadges.jsx";
+import SavedAlert from "../../../components/admin/cms/SavedAlert.jsx";
 import UnsavedBar from "../../../components/admin/cms/UnsavedBar.jsx";
 import { moveItem, useSortable } from "../../../components/admin/cms/useSortable.js";
 import { AlertIcon, ArrowLeftIcon, EyeIcon, PenIcon, PlusIcon, ReorderIcon } from "../../../components/admin/CmsIcons.jsx";
+import { PROCESS_IMAGES } from "../../../config/mediaUrls.js";
 import { pad2 } from "../countries/catalogModel.js";
-import { PreviewAlert } from "./ProcessFeedback.jsx";
-import { BLOCKED_REASON, PROCESS_API_READY, newStep, processes, useProcesses } from "./processModel.js";
+import { LoadError, PreviewAlert } from "./ProcessFeedback.jsx";
+import StepPhoto from "./StepPhoto.jsx";
+import { newStep, processes, saveProcess, stepMeta, stepProblem, useProcess } from "./processModel.js";
 import "./processes.scss";
 
 const LABEL = { az: "AZ", ru: "RU", en: "EN", ar: "AR" };
@@ -16,16 +20,21 @@ const LABEL = { az: "AZ", ru: "RU", en: "EN", ar: "AR" };
 /** Figma "CMS — Proseslər · Addım redaktoru" (236:42512 · reorder 236:42958 · tablet 236:43705 · mobile 236:44144, 236:44387). */
 function ProcessEditor() {
     const { key } = useParams();
-    const { draft, dirty, change, ready } = useProcesses();
+    const [saving, setSaving] = useState(false);
+    const { process, dirty, change, ready, notFound, failed, retrying, refetch } = useProcess(key, { paused: saving });
     const [selected, setSelected] = useState(0);
     const [lng, setLng] = useState("az");
+    const [failure, setFailure] = useState("");
+    const [savedText, setSavedText] = useState("");
+    const [createStep] = usePostProcessStepMutation();
+    const [updateStep] = usePutProcessStepMutation();
+    const [reorderSteps] = useReorderProcessStepsMutation();
     const editorRef = useRef(null);
     const id = useId();
 
-    const process = draft?.find((p) => p.key === key);
     const step = process?.steps[selected];
 
-    const edit = (fn, msg) => processes.update((d) => { fn(d.find((p) => p.key === key)); return d; }, msg);
+    const edit = (fn, msg) => { setSavedText(""); processes.update(key, fn, msg); };
     const move = (from, to) => {
         if (!process || to < 0 || to >= process.steps.length) return;
         const title = process.steps[from].titles.az || "Addım";
@@ -47,7 +56,10 @@ function ProcessEditor() {
         return () => window.removeEventListener("beforeunload", onUnload);
     }, [dirty]);
 
-    if (!ready) return <div className="cms-page"><div className="cms-card cms-sort-skeleton" aria-busy="true" /></div>;
+    if (!ready) {
+        if (failed) return <div className="cms-page"><LoadError title="Prosesi yükləmək alınmadı" onRetry={refetch} busy={retrying} /></div>;
+        if (!notFound) return <div className="cms-page"><div className="cms-card cms-sort-skeleton" aria-busy="true" /></div>;
+    }
     if (!process) {
         return (
             <div className="cms-page">
@@ -69,7 +81,36 @@ function ProcessEditor() {
         requestAnimationFrame(() => editorRef.current?.querySelector("input")?.focus({ preventScroll: true }));
     };
     const setField = (field, value) => edit((p) => { p.steps[selected][field][lng] = value; }, `Addım ${pad2(selected + 1)} dəyişdirildi.`);
+    const setPhoto = (patch, msg) => edit((p) => { Object.assign(p.steps[selected], patch); }, msg);
     const titleError = step && !step.titles.az.trim() ? "Addım başlığını daxil edin" : "";
+
+    // Doc "Prosesi saxlamaq": new steps → changed steps → order → reload (processModel.js).
+    const save = async () => {
+        if (saving) return;
+        setFailure("");
+        setSavedText("");
+        if (!dirty) { setSavedText("Dəyişiklik yoxdur: hər şey artıq yadda saxlanılıb."); return; }
+        const bad = process.steps.findIndex((s) => stepProblem(s));
+        if (bad >= 0) {
+            const problem = stepProblem(process.steps[bad]);
+            setSelected(bad);
+            setLng(problem.lng);
+            setFailure(`Addım ${pad2(bad + 1)}: ${problem.message}.`);
+            return;
+        }
+        const text = change || "Dəyişikliklər yadda saxlanıldı.";
+        setSaving(true);
+        try {
+            await saveProcess(key, { createStep, updateStep, reorderSteps });
+            setSavedText(text);
+        } catch (error) {
+            setFailure(error.message);
+            const at = error.stepId ? process.steps.findIndex((s) => s.id === error.stepId) : -1;
+            if (at >= 0) setSelected(at);
+        } finally {
+            setSaving(false);
+        }
+    };
 
     return (
         <div className="cms-page">
@@ -77,7 +118,7 @@ function ProcessEditor() {
             <nav className="cms-crumbs" aria-label="Breadcrumb">
                 <ol>
                     <li><Link to="/admin/processes">Proseslər</Link></li>
-                    <li aria-current="page">{process.titles.az}</li>
+                    <li aria-current="page">{process.country || process.titles.az}</li>
                 </ol>
             </nav>
 
@@ -91,10 +132,14 @@ function ProcessEditor() {
                     <a href={`/az${process.path}`} target="_blank" rel="noopener noreferrer" className="cms-btn cms-btn--outline cms-btn--md">
                         <EyeIcon size={16} />Ortaq şablonu önizlə<span className="visually-hidden"> (yeni pəncərədə)</span>
                     </a>
+                    <button type="button" className="cms-btn cms-btn--primary cms-btn--md" onClick={save} aria-busy={saving || undefined}>
+                        {saving ? "Yadda saxlanılır…" : "Yadda saxla"}
+                    </button>
                 </div>
             </div>
 
             <PreviewAlert />
+            <SavedAlert text={savedText} />
 
             <div className="cms-process">
                 <section className="cms-card cms-panel" aria-labelledby={`${id}-steps`}>
@@ -111,7 +156,7 @@ function ProcessEditor() {
                                 <span className="cms-step__num" aria-hidden="true">{pad2(i + 1)}</span>
                                 <span className="cms-step__text">
                                     <strong>{s.titles.az || "Yeni addım"}</strong>
-                                    <span>{s.isNew ? "Yeni · yadda saxlanmayıb" : s.explanations.az ? "İzah var · müddət və tələblər təsdiq gözləyir" : "Müddət və tələblər təsdiq gözləyir"}</span>
+                                    <span>{stepMeta(s)}</span>
                                 </span>
                                 <CmsToggle
                                     checked={s.active}
@@ -185,11 +230,14 @@ function ProcessEditor() {
                                 </div>
                             </div>
                         </LangTabs>
-                        <div className="cms-input">
-                            <span className="cms-input__label">Foto</span>
-                            <img className="cms-step-photo" src={process.image} alt="" width="200" height="200" />
-                            <p className="cms-input__hint">Bu prosesin bütün addımlarında eyni foto göstərilir. Addıma ayrıca foto backend əlavə olunanda yüklənəcək.</p>
-                        </div>
+                        <StepPhoto
+                            key={step.id}
+                            image={step.image ? `${PROCESS_IMAGES}${step.image}` : ""}
+                            file={step.photo}
+                            removed={step.removePhoto}
+                            onPick={(file) => setPhoto({ photo: file, removePhoto: false }, `Addım ${pad2(selected + 1)}: yeni foto seçildi.`)}
+                            onRemove={() => setPhoto(step.photo ? { photo: null } : { removePhoto: true }, `Addım ${pad2(selected + 1)}: foto silindi.`)}
+                        />
                         <LocaleBadges values={step.titles} />
                     </section>
                 )}
@@ -197,11 +245,10 @@ function ProcessEditor() {
 
             {dirty && (
                 <UnsavedBar
-                    message={`${change || "Yadda saxlanmamış dəyişikliklər var."} Yadda saxlayın və ya ləğv edin.`}
-                    onCancel={() => { processes.reset(); setSelected(0); }}
-                    onSave={() => processes.commit()}
-                    canSave={PROCESS_API_READY}
-                    blockedReason={BLOCKED_REASON}
+                    message={failure || `${change || "Yadda saxlanmamış dəyişikliklər var."} Yadda saxlayın və ya ləğv edin.`}
+                    onCancel={() => { processes.reset(key); setSelected(0); setFailure(""); }}
+                    onSave={save}
+                    saving={saving}
                 />
             )}
         </div>

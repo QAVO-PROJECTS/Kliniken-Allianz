@@ -2,22 +2,23 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
-import { useGetAllCustomerViewQuery } from '../../../../api/userApi.js';
+import { useGetCustomerViewsByPagingQuery } from '../../../../api/userApi.js';
 import { getLocalizedText } from '../../../../i18n/getLocalizedText.js';
-import { noDash } from '../shared/text.js';
+import { reviewMeta, reviewQuote } from '../../Reviews/reviewDisplay.js';
 import ReviewCard from '../../../../components/patterns/ReviewCard.jsx';
 import RichText from '../../../../components/ds/RichText.jsx';
 import RoundButton from '../../../../components/ds/RoundButton.jsx';
 import SectionHead from '../../../../components/ds/SectionHead.jsx';
 
-/** Figma "Rəylər": horizontally scrolling review cards with prev / next controls. */
+/**
+ * Figma "Rəylər": horizontally scrolling review cards with prev / next controls.
+ * The six newest text reviews (pinned ones first), each with "country · direction"
+ * (older reviews: the patient's country).
+ */
 function HomeReviews() {
     const { t } = useTranslation();
-    const { data } = useGetAllCustomerViewQuery();
-    const reviews = useMemo(
-        () => (data?.data || []).filter((r) => getLocalizedText(r, 'reviewText')?.trim()),
-        [data],
-    );
+    const { data } = useGetCustomerViewsByPagingQuery({ type: 'Text', page: 1, pageSize: 6 });
+    const reviews = useMemo(() => (data?.data || []).filter((r) => reviewQuote(r)), [data]);
     const trackRef = useRef(null);
     const [edges, setEdges] = useState({ start: true, end: false });
 
@@ -63,9 +64,9 @@ function HomeReviews() {
                     {reviews.map((r) => (
                         <li key={r.id}>
                             <ReviewCard
-                                quote={noDash(getLocalizedText(r, 'reviewText')).trim()}
+                                quote={reviewQuote(r)}
                                 name={getLocalizedText(r, 'customerName')}
-                                meta={getLocalizedText(r, 'country')}
+                                meta={reviewMeta(r)}
                             />
                         </li>
                     ))}

@@ -9,10 +9,12 @@ import SearchBox from "../../../components/admin/cms/SearchBox.jsx";
 import { ChevronRightIcon, PenIcon, PlusIcon, SearchIcon } from "../../../components/admin/CmsIcons.jsx";
 import { COUNTRY_KEYS, countryName, toRow } from "./clinicModel.js";
 import SavedAlert from "../../../components/admin/cms/SavedAlert.jsx";
+import { PublishBadge, STATUS } from "../../../components/admin/cms/Publish.jsx";
 import "./clinics.scss";
 
 const PAGE_SIZE = 10;
 const OTHER = "other";
+const STATUS_OPTIONS = [{ value: STATUS.PUBLISHED, label: "Dərc olunub" }, { value: STATUS.DRAFT, label: "Qaralama" }];
 
 /** Figma "CMS — Klinikalar · Siyahı" (228:36285 · no results 228:36823 · tablet 228:37023 · mobile 228:37284). */
 function ClinicList() {
@@ -22,6 +24,8 @@ function ClinicList() {
 
     const rows = useMemo(() => (Array.isArray(data?.data) ? data.data.map(toRow) : []), [data]);
     const countries = params.get("country") ? params.get("country").split(",") : [];
+    const cities = params.get("city") ? params.get("city").split(",") : [];
+    const statuses = params.get("status") ? params.get("status").split(",") : [];
     const q = params.get("q") ?? "";
 
     const counts = useMemo(() => {
@@ -35,6 +39,8 @@ function ClinicList() {
         const needle = q.trim().toLocaleLowerCase("az");
         return rows.filter((r) =>
             (!countries.length || countries.includes(r.country ?? OTHER)) &&
+            (!cities.length || cities.includes(r.raw.cityId)) &&
+            (!statuses.length || statuses.includes(r.status)) &&
             (!needle || Object.values(r.names).some((n) => n.toLocaleLowerCase("az").includes(needle))));
     }, [rows, params.toString()]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -51,12 +57,20 @@ function ClinicList() {
     const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     const page = Math.min(pageCount, Math.max(1, Number(params.get("page")) || 1));
     const pageRows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-    const anyFilter = countries.length > 0 || q;
+    const anyFilter = countries.length > 0 || cities.length > 0 || statuses.length > 0 || q;
 
     const countryOptions = [
         ...COUNTRY_KEYS.map((k) => ({ value: k, label: countryName(k) })),
         ...(counts.other ? [{ value: OTHER, label: "Digər" }] : []),
     ];
+    // City choices: the cities the clinics are in (of the chosen countries), A–Z.
+    const cityOptions = useMemo(() => {
+        const seen = new Map();
+        rows.forEach((r) => {
+            if (r.raw.cityId && r.city && (!countries.length || countries.includes(r.country ?? OTHER))) seen.set(r.raw.cityId, r.city);
+        });
+        return [...seen].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label, "az"));
+    }, [rows, params.get("country")]); // eslint-disable-line react-hooks/exhaustive-deps
     const subtitle = isLoading ? "Yüklənir…" : [
         `${rows.length} klinika`,
         ...COUNTRY_KEYS.map((k) => `${countryName(k)} ${counts.by[k]}`),
@@ -85,9 +99,8 @@ function ClinicList() {
                 <div className="cms-filters__row">
                     <span className="cms-filters__title cms-filters__title--always">Filtrlər</span>
                     <FilterSelect label="Ölkə" options={countryOptions} value={countries} onChange={(v) => update({ country: v })} />
-                    {/* The API has no city or publish status yet: both lists stay empty / single. */}
-                    <FilterSelect label="Şəhər" options={[]} value={[]} onChange={() => {}} />
-                    <FilterSelect label="Status" options={[{ value: "published", label: "Dərc olunub" }]} value={[]} onChange={() => {}} />
+                    <FilterSelect label="Şəhər" options={cityOptions} value={cities} onChange={(v) => update({ city: v })} />
+                    <FilterSelect label="Status" options={STATUS_OPTIONS} value={statuses} onChange={(v) => update({ status: v })} />
                 </div>
             </section>
 
@@ -129,15 +142,15 @@ function ClinicList() {
                                         <span className="cms-cell-title">{row.name}</span>
                                         <span className="cms-cell-sub" title={row.path}>{row.path}</span>
                                         <span className="cms-cell-meta">
-                                            {[row.country ? countryName(row.country) : row.location, row.services !== null ? `${row.services} xidmət` : ""].filter(Boolean).join(" · ")}
+                                            {[row.country ? countryName(row.country) : row.location, row.city, row.services !== null ? `${row.services} xidmət` : ""].filter(Boolean).join(" · ")}
                                         </span>
                                     </td>
                                     <td className="cms-col-country">{row.country ? countryName(row.country) : row.location || <span className="cms-missing">—</span>}</td>
-                                    <td className="cms-col-wide"><span className="cms-missing" title="Backend-də şəhər sahəsi yoxdur">—</span></td>
+                                    <td className="cms-col-wide">{row.city || <span className="cms-missing">—</span>}</td>
                                     <td className="cms-col-wide">{row.services ? `${row.services} xidmət` : <span className="cms-missing">—</span>}</td>
                                     <td className="cms-col-wide"><LocaleBadges values={row.names} /></td>
-                                    <td className="cms-col-wide"><span className="cms-missing" title="Backend-də sıra sahəsi yoxdur">—</span></td>
-                                    <td className="cms-col-status"><span className="cms-publish">Dərc olunub</span></td>
+                                    <td className="cms-col-wide">{row.sortOrder ?? <span className="cms-missing">—</span>}</td>
+                                    <td className="cms-col-status"><PublishBadge status={row.status} /></td>
                                     <td className="cms-col-action">
                                         <Link to={`/admin/clinics/${row.id}`} className="cms-more" aria-label={`${row.name}: redaktə et`}>
                                             <span className="cms-more__label">Redaktə et</span>

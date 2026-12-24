@@ -15,6 +15,7 @@ import OptionGrid from '../../../components/patterns/OptionGrid.jsx';
 import { DetailHead, DetailHero } from '../../../components/patterns/DetailHero.jsx';
 import DetailSkeleton from '../../../components/patterns/DetailSkeleton.jsx';
 import { uniqueByName } from '../../../components/patterns/detailData.js';
+import { useWhatsAppTemplate } from '../../../features/whatsapp/whatsappLink.js';
 
 const BASE = '/partner-hospitals';
 
@@ -23,8 +24,8 @@ const BASE = '/partner-hospitals';
  * One template for every partner clinic; only approved API data is shown and
  * empty fields are hidden (design note 112:20453). Certificates, prices,
  * videos, doctors and hotels stay hidden: they are absent from the design.
- * The API has no city field, so the "Şəhər" row and the city in the location
- * line are hidden until it exists.
+ * Location line "Şəhər · Ölkə" and the "Şəhər" fact appear when the clinic has a city.
+ * Photos: the main photo, then galleryItems[] in their order, each with its alt text.
  *
  * "Müraciət et" and the service rows open the inquiry modal with the
  * destination and clinic (and the chosen service) filled in.
@@ -82,17 +83,30 @@ function ClinicView({ clinic, country }) {
 
     const name = getLocalizedText(clinic, 'name');
     const description = getLocalizedText(clinic, 'description').trim();
+    useWhatsAppTemplate('clinic', { klinika: name });
     const countryName = country ? t(`nav.${country.key}`) : getLocalizedText(clinic, 'location');
+    const city = getLocalizedText(clinic, 'city');
 
-    const images = useMemo(() => [...new Set([
-        clinic.clinicCardImage && CLINIC_CARD_IMAGES + clinic.clinicCardImage,
-        ...(clinic.clinicImages || []).map((img) => CLINIC_IMAGES + img),
-    ].filter(Boolean))], [clinic]);
+    // Older answers have only clinicImages (names, no alt).
+    const gallery = Array.isArray(clinic.galleryItems) && clinic.galleryItems.length
+        ? [...clinic.galleryItems].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+            .map((g) => ({ src: CLINIC_IMAGES + g.name, alt: getLocalizedText(g, 'alt') }))
+        : (clinic.clinicImages || []).map((img) => ({ src: CLINIC_IMAGES + img, alt: '' }));
+    const photos = [
+        ...(clinic.clinicCardImage ? [{ src: CLINIC_CARD_IMAGES + clinic.clinicCardImage, alt: getLocalizedText(clinic, 'cardImageAlt') }] : []),
+        ...gallery,
+    ].filter((photo, i, all) => all.findIndex((x) => x.src === photo.src) === i);
 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- names follow the language
     const services = useMemo(() => uniqueByName(clinic.services), [clinic, i18n.resolvedLanguage]);
 
-    const inquire = (service) => openInquiry({ destination: country?.key, clinic: name, service });
+    // Names fill the form; the ids go to the API (only while the visitor keeps the name).
+    const inquire = (service) => openInquiry({
+        destination: country?.key,
+        clinic: name,
+        clinicId: clinic.id,
+        ...(service ? { service: service.name, serviceId: service.id } : {}),
+    });
 
     const crumbs = [
         { label: t('nav.home'), to: '/' },
@@ -111,16 +125,19 @@ function ClinicView({ clinic, country }) {
             <DetailHead
                 tag={countryName ? t('clinicDetailV2.tag', { country: countryName }) : t('clinicDetailV2.tagPlain')}
                 title={name}
-                location={countryName}
+                location={[city, countryName].filter(Boolean).join(' · ')}
             />
 
             <DetailHero
-                images={images}
+                images={photos.map((photo) => photo.src)}
+                alts={photos.map((photo) => photo.alt)}
                 name={name}
                 eyebrow={t('clinicDetailV2.about')}
                 description={description}
-                // City row: hidden until the API has a city field (Figma "Fact · Şəhər").
-                facts={countryName ? [{ label: t('clinicDetailV2.facts.country'), value: countryName }] : []}
+                facts={[
+                    ...(countryName ? [{ label: t('clinicDetailV2.facts.country'), value: countryName }] : []),
+                    ...(city ? [{ label: t('clinicDetailV2.facts.city'), value: city }] : []),
+                ]}
                 onApply={() => inquire()}
                 applyLabel={t('clinicDetailV2.apply')}
                 whatsappLabel={t('clinicDetailV2.whatsapp')}
@@ -132,7 +149,7 @@ function ClinicView({ clinic, country }) {
                     <SectionHead id="pc-services" title={t('clinicDetailV2.services.title')} aside={t('clinicDetailV2.services.aside')} />
                     <OptionGrid
                         items={services}
-                        onPick={(s) => inquire(s.name)}
+                        onPick={(s) => inquire(s)}
                         allLabel={t('clinicDetailV2.services.all', { count: services.length })}
                         lessLabel={t('clinicDetailV2.services.less')}
                     />

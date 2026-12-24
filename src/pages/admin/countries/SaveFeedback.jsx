@@ -16,3 +16,15 @@ export function PreviewAlert() {
         </div>
     );
 }
+
+/** The catalog could not be loaded (GET /Catalog/get-countries failed). `card`: a page of its own. */
+export function LoadError({ card = false, onRetry, busy = false }) {
+    const Heading = card ? "h1" : "h2";
+    return (
+        <div className={`${card ? "cms-card " : ""}cms-empty`} role="alert">
+            <Heading>Ölkələri yükləmək alınmadı</Heading>
+            <p>Server cavab vermədi. Bir az sonra yenidən cəhd edin.</p>
+            <button type="button" className="cms-btn cms-btn--outline" onClick={() => onRetry()} disabled={busy}>Yenidən yüklə</button>
+        </div>
+    );
+}

@@ -103,8 +103,27 @@
 
 .cms-panel > fieldset.cms-type-pick { display: grid; flex-direction: initial; }
 
-// Pages section.
-.cms-page-hero { width: 100%; max-width: 560px; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); object-fit: cover; }
+// Blog list (238:46223) and reviews (241:48187): nine columns. As in the design the category wraps and the path takes
+// up to two lines, so the table fits at 1440 with the AR badge; narrower desktops scroll sideways (above). A two-word
+// heading ("Təsdiqli reytinq") may take two lines over its short values.
+.cms-clinic-table.cms-wrap-table {
+  @include up($bp-xl) {
+    thead th { white-space: normal; }
+    td:nth-child(2) { min-width: 180px; }
+    td.cms-col-country { width: 120px; white-space: normal; }
+    .cms-cell-sub { display: -webkit-box; max-width: none; overflow: hidden; overflow-wrap: anywhere; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  }
+}
+
+// Blog "Əlaqəli məqalələr": the other boxes once three are ticked.
+.cms-check.is-disabled { cursor: not-allowed; opacity: 0.55; @include hover { background: none; } }
+
+// Pages section. The home hero photo keeps its 560px 16:9 preview inside the media field.
+.cms-page-media .cms-media__grid.is-single { grid-template-columns: minmax(0, 560px); }
+// Settings › SEO: the 1200×630 OG frame fills the editor card (Figma 245:53153).
+.cms-seo-og .cms-media__grid.is-single { grid-template-columns: minmax(0, 1fr); }
+// "Qaralamanı at" under the Dərc radios: a text button, not a full-width row.
+.cms-discard { align-self: flex-start; }
 .cms-map { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius-lg); background: var(--c-gray-100); }
 @include down($bp-md) {
   .cms-table.cms-clinic-table.no-thumb tr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name action" "status action"; }

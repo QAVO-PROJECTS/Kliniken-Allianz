@@ -7,6 +7,8 @@ import HomeHospitals from './sections/HomeHospitals.jsx';
 import HomeReviews from './sections/HomeReviews.jsx';
 import HomeBlog from './sections/HomeBlog.jsx';
 import ContactBand from '../../../components/patterns/ContactBand.jsx';
+import { usePage } from '../../../features/site/pageContent.js';
+import SeoTags from '../../../features/site/SeoTags.jsx';
 
 // V1 home sections, replaced by the V2 design. Kept in the repo, not rendered.
 // HomeAbout, HomeTour and HomeSurvey are not in the Figma home page at all.
@@ -26,18 +28,23 @@ import ContactBand from '../../../components/patterns/ContactBand.jsx';
  * V2 home page (Figma "Ana səhifə — Desktop 1440"):
  * hero · partner network + metrics · process · services · partner hospitals ·
  * reviews · latest posts · contact band.
+ * The CMS page "home" switches the sections: one it leaves out (hidden) is not shown.
+ * Title and description come from the SEO row of "/".
  */
 function Home() {
+    const { shows } = usePage('home');
     return (
         <div className="home-v2">
-            <HomeHero />
-            <HomeNetwork />
-            <HomeJourney />
-            <HomeServices />
-            <HomeHospitals />
-            <HomeReviews />
-            <HomeBlog />
-            <ContactBand />
+            {/* index.html carries the same brand title until the CMS row arrives. */}
+            <SeoTags title="Kliniken Allianz" />
+            {shows('hero') && <HomeHero />}
+            {shows('network') && <HomeNetwork />}
+            {shows('journey') && <HomeJourney />}
+            {shows('services') && <HomeServices />}
+            {shows('hospitals') && <HomeHospitals />}
+            {shows('reviews') && <HomeReviews />}
+            {shows('blog') && <HomeBlog />}
+            {shows('contactBand') && <ContactBand />}
         </div>
     );
 }

@@ -6,7 +6,8 @@ import { BadgeCheck, CloudOff, MapPinned } from 'lucide-react';
 
 import { useGetToursByIdQuery } from '../../../api/userApi.js';
 import { TOUR_CARD_IMG, TOUR_IMAGES } from '../../../config/mediaUrls.js';
-import { TOUR_DESTINATION, WELLNESS_PATH, WELLNESS_SECTIONS, tourPath } from '../../../config/tours.js';
+import { recordSlug } from '../../../config/recordSlug.js';
+import { TOUR_DESTINATION, WELLNESS_PATH, WELLNESS_SECTIONS, tourPath, tourTypeKey } from '../../../config/tours.js';
 import { getLocalizedText } from '../../../i18n/getLocalizedText.js';
 import { useInquiry } from '../../../features/inquiry/inquiryContext.js';
 import Breadcrumbs from '../../../components/ds/Breadcrumbs.jsx';
@@ -16,16 +17,19 @@ import { DetailActions, DetailFacts, DetailGallery, DetailHead } from '../../../
 import { uniqueByName } from '../../../components/patterns/detailData.js';
 
 const TOURS = `${WELLNESS_PATH}#${WELLNESS_SECTIONS.tours}`;
+const bySortOrder = (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
 
 /**
  * V2 tour detail (Figma 133:14810 · tablet 134:33123 · mobile 134:33379),
- * one template for every tour from the API. Head, landscape gallery, then
- * "Tur haqqında" + "Tur paketinə daxildir" beside a sticky summary card
- * (stacked below 1200: about → summary → included).
- * Hidden until the API has them: duration ("Müddət"), city, route; price is
- * never shown. "Müraciət et" opens the inquiry with
- * destination = Azerbaijan and service = "Sağlamlıq turizmi · <tour>".
- * Legacy /tours/:id links land here and move to the canonical URL.
+ * one template for every tour from the API. Head (hero tag = the tour's type,
+ * "City · Country"), landscape gallery (the main photo, then the gallery in the
+ * admin's order, each with its alt text), then "Tur haqqında" + "Tur paketinə
+ * daxildir" beside a sticky summary card (stacked below 1200: about → summary →
+ * included) with "Müddət" (when set) and "İstiqamət". Price and cars are never
+ * shown. "Müraciət et" opens the inquiry with destination = Azerbaijan,
+ * service = "Sağlamlıq turizmi · <tour>" and the tour's id.
+ * The URL uses the English slug (tourPath): an id, another language's slug and
+ * legacy /tours/:id links move to it.
  */
 function TourPage() {
     const { id } = useParams();
@@ -74,7 +78,7 @@ function TourPage() {
         );
     }
 
-    if (pathname !== tourPath(tour)) return <Navigate to={tourPath(tour)} replace />;
+    if (!pathname.startsWith(`${WELLNESS_PATH}/`) || id !== recordSlug(tour)) return <Navigate to={tourPath(tour)} replace />;
 
     return <TourView key={tour.id} tour={tour} />;
 }
@@ -87,14 +91,27 @@ function TourView({ tour }) {
     const description = getLocalizedText(tour, 'description').trim();
     const paragraphs = description.split(/\r?\n\s*\r?\n/).map((p) => p.trim()).filter(Boolean);
     const country = t('nav.azerbaijan');
+    // Figma: "Şəki · Azərbaycan" under the title, "Şəki, Azərbaycan" in the facts.
+    const place = [...new Set([getLocalizedText(tour, 'location').trim(), country].filter(Boolean))];
+    const duration = getLocalizedText(tour, 'duration').trim();
+    const typeKey = tourTypeKey(tour.type);
     const service = `${t('wellnessV2.serviceShort')} · ${name}`;
 
-    const images = useMemo(() => [...new Set([
-        tour.cardImage && TOUR_CARD_IMG + tour.cardImage,
-        ...(tour.tourImages || []).map((img) => TOUR_IMAGES + img),
-    ].filter(Boolean))], [tour]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- names follow the language
-    const included = useMemo(() => uniqueByName(tour.services), [tour, i18n.resolvedLanguage]);
+    /* eslint-disable react-hooks/exhaustive-deps -- texts follow the language */
+    // The main photo, then galleryItems[] in their order, each with its alt text
+    // (older answers have only tourImages[]: names, no alt).
+    const photos = useMemo(() => {
+        const gallery = Array.isArray(tour.galleryItems) && tour.galleryItems.length
+            ? [...tour.galleryItems].sort(bySortOrder).map((g) => ({ src: TOUR_IMAGES + g.name, alt: getLocalizedText(g, 'alt') }))
+            : (tour.tourImages || []).map((img) => ({ src: TOUR_IMAGES + img, alt: '' }));
+        return [
+            ...(tour.cardImage ? [{ src: TOUR_CARD_IMG + tour.cardImage, alt: getLocalizedText(tour, 'cardImageAlt') }] : []),
+            ...gallery,
+        ].filter((photo, i, all) => all.findIndex((x) => x.src === photo.src) === i);
+    }, [tour, i18n.resolvedLanguage]);
+    // One entry per visible name, in the admin's order.
+    const included = useMemo(() => uniqueByName([...(tour.services || [])].sort(bySortOrder)), [tour, i18n.resolvedLanguage]);
+    /* eslint-enable react-hooks/exhaustive-deps */
 
     return (
         <div className="p-detail p-detail--page tr-v2 wrap">
@@ -110,9 +127,9 @@ function TourView({ tour }) {
                 ]}
             />
 
-            <DetailHead tag={t('tourDetailV2.tag')} title={name} location={country} />
+            <DetailHead tag={typeKey ? t(typeKey) : t('tourDetailV2.tag')} title={name} location={place.join(' · ')} />
 
-            <DetailGallery images={images} name={name} variant="landscape" />
+            <DetailGallery images={photos.map((photo) => photo.src)} alts={photos.map((photo) => photo.alt)} name={name} variant="landscape" />
 
             <div className="tr-v2__body">
                 {paragraphs.length > 0 && (
@@ -141,10 +158,14 @@ function TourView({ tour }) {
                         <h2 id="tr-summary" className="p-detail__eyebrow">{t('tourDetailV2.summary')}</h2>
                         <p className="tr-v2__summary-name">{name}</p>
                     </div>
-                    {/* "Müddət" row: hidden until the API has an approved duration. */}
-                    <DetailFacts facts={[{ label: t('tourDetailV2.destination'), value: country }]} />
+                    <DetailFacts
+                        facts={[
+                            ...(duration ? [{ label: t('tourDetailV2.duration'), value: duration }] : []),
+                            { label: t('tourDetailV2.destination'), value: place.join(', ') },
+                        ]}
+                    />
                     <DetailActions
-                        onApply={() => openInquiry({ destination: TOUR_DESTINATION, service })}
+                        onApply={() => openInquiry({ destination: TOUR_DESTINATION, service, tourId: tour.id })}
                         applyLabel={t('clinicDetailV2.apply')}
                         whatsappLabel={t('clinicDetailV2.whatsapp')}
                         note={t('tourDetailV2.note', { service })}

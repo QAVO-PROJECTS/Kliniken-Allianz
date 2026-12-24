@@ -4,15 +4,15 @@ import { useGetAllContactQuery } from "../../../api/userApi.js";
 /**
  * Inquiries as the V2 CMS shows them (Figma "03 · Müraciətlər").
  *
- * `/Contact/get-all-contacts` returns today only name, surname, email, phoneNumber,
- * description and the tour/service/clinic name. Everything else is read from the
- * fields the backend is expected to add (several likely names are accepted), and
- * V2 site forms already write "İstiqamət: …", "İxtisas: …" lines at the top of
- * `description` (features/inquiry/submitInquiry.js), which are parsed here.
+ * `/Contact/get-all-contacts` and `/Contact/get-contact-by-id/{id}` (Kliniken-API.md,
+ * Bölmə 1) return the inquiry with its own fields: number, status, country, specialty,
+ * residence country, contact method, language, source page; the detail adds documents,
+ * status history and notifications. Older inquiries carry some of this only as
+ * "İstiqamət: …", "Klinika: …" lines at the top of `description`, which are still parsed.
  */
 
-/** Flip once the backend has the status endpoint (see updateContactStatus in api/userApi.js). */
-export const STATUS_API_READY = false;
+/** The status endpoint (PUT /Contact/update-contact-status) is live. */
+export const STATUS_API_READY = true;
 
 export const STATUSES = [
     { value: "new", label: "Yeni" },
@@ -33,6 +33,17 @@ const STATUS_ALIASES = {
 const toStatus = (raw) => STATUS_ALIASES[String(raw ?? "").toLowerCase().replace(/[\s_-]+/g, "")] ?? null;
 
 export const LANGUAGES = { az: "Azərbaycanca", en: "İngiliscə", ru: "Rusca", ar: "Ərəbcə" };
+
+/** preferredContactMethod → label; older inquiries already hold the label (parsed from the description). */
+const CONTACT_METHODS = { whatsapp: "WhatsApp", call: "Zəng", email: "E-poçt" };
+const CHANNELS = { WebForm: "Sayt forması" };
+
+/** Notification type → title (GET /Contact/get-contact-by-id/{id} → notifications[]). */
+const NOTIFICATION_TITLES = {
+    CoordinatorEmail: "Koordinatora e-poçt",
+    ApplicantConfirmation: "Müraciətçiyə avtomatik təsdiq",
+    WhatsApp: "WhatsApp bildirişi",
+};
 
 export const DATE_RANGES = [
     { value: "all", label: "Hamısı" },
@@ -94,15 +105,17 @@ const toNumber = (raw) => {
     return /^\d+$/.test(id) ? `MR-${id}` : `MR-${id.slice(0, 6).toUpperCase()}`;
 };
 
+/** documents[]: the id is what the download endpoint takes (the file is not at a public URL). */
 const toFiles = (raw) => {
-    const list = pick(raw, ["files", "attachments", "documents"]);
+    const list = pick(raw, ["documents", "files", "attachments"]);
     if (!Array.isArray(list)) return [];
     return list.map((file) => {
-        if (typeof file === "string") return { name: decodeURIComponent(file.split("/").pop() || file), url: file };
+        if (typeof file === "string") return { name: decodeURIComponent(file.split("/").pop() || file), id: null };
         return {
-            name: pick(file, ["name", "fileName", "originalName"]) ?? "fayl",
-            url: pick(file, ["url", "fileUrl", "path", "downloadUrl"]),
+            id: file.id ?? null,
+            name: pick(file, ["fileName", "name", "originalName"]) ?? "fayl",
             size: pick(file, ["size", "fileSize", "length"]),
+            contentType: file.contentType ?? "",
         };
     });
 };
@@ -118,16 +131,21 @@ const toHistory = (raw) => {
     }));
 };
 
+/** notifications[]: { type, state: Pending | Sent | Failed | Disabled, sentAt, error }. */
 const toNotifications = (raw) => {
     const list = pick(raw, ["notifications", "deliveries"]);
     if (!Array.isArray(list)) return [];
-    return list.map((n) => ({
-        channel: /whats|wa/i.test(pick(n, ["channel", "type"]) ?? "") ? "whatsapp" : "email",
-        title: pick(n, ["title", "name"]) ?? "Bildiriş",
-        state: String(pick(n, ["status", "state"]) ?? "").toLowerCase(),
-        date: toDate(pick(n, ["date", "sentAt", "createdDate"])),
-        note: pick(n, ["note", "error", "description"]),
-    }));
+    return list.map((n) => {
+        const type = pick(n, ["type", "channel"]) ?? "";
+        return {
+            channel: /whats|wa/i.test(type) ? "whatsapp" : "email",
+            title: NOTIFICATION_TITLES[type] ?? pick(n, ["title", "name"]) ?? "Bildiriş",
+            state: String(pick(n, ["state", "status"]) ?? "").toLowerCase(),
+            date: toDate(pick(n, ["sentAt", "date", "createdDate"])),
+            // Technical text from the mail server: shown as the reason of a failed (or retried) delivery.
+            note: pick(n, ["error", "note", "description"]),
+        };
+    });
 };
 
 /** One API record → the shape the CMS screens use. Missing values stay empty. */
@@ -145,19 +163,24 @@ export const toInquiry = (raw, index = 0) => {
         specialty: pick(raw, ["specialty", "specialtyName"]) ?? fields.specialty ?? "",
         source: pick(raw, ["sourcePage", "source", "pageUrl", "sourceUrl", "referrer"]) ?? "",
         language,
-        channel: pick(raw, ["channel"]) ?? "Sayt forması",
+        channel: CHANNELS[raw.channel] ?? pick(raw, ["channel"]) ?? "Sayt forması",
         name: [raw.name, raw.surname].filter(Boolean).join(" "),
         phone: raw.phoneNumber ?? raw.phone ?? "",
         email: raw.email ?? "",
-        contactMethod: pick(raw, ["contactMethod", "preferredContact"]) ?? fields.contactMethod ?? "",
-        // Context the V1 forms send (tour/clinic/service pages) and V2 extras.
+        contactMethod: CONTACT_METHODS[raw.preferredContactMethod]
+            ?? pick(raw, ["preferredContactMethod", "contactMethod"]) ?? fields.contactMethod ?? "",
+        // What the inquiry is about: names from the API (always Azerbaijani), or the description lines.
         topics: [
             ["Klinika", raw.clinicName ?? fields.clinic],
             ["Sanatoriya", raw.sanatoriumName ?? fields.sanatorium],
             ["Tur", raw.tourName],
+            ["Otel", raw.otelName],
+            ["Proses", raw.processName],
+            ["Əlavə xidmət", raw.additionalServiceName],
+            ["Məqalə", raw.newspaperTitle],
             ["Xidmət", raw.serviceName ?? fields.service],
             ["Addım", fields.step],
-            ["Yaşadığı ölkə", fields.residence],
+            ["Yaşadığı ölkə", raw.residenceCountry ?? fields.residence],
         ].filter(([, value]) => value),
         message,
         files: toFiles(raw),

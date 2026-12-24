@@ -1,6 +1,6 @@
 import { PROCESS_API_READY } from "./processModel.js";
 
-/** Same "preview only" notice as the countries section. */
+/** Same "preview only" notice as the countries section (hidden now that the API is wired). */
 export function PreviewAlert() {
     if (PROCESS_API_READY) return null;
     return (
@@ -13,6 +13,17 @@ export function PreviewAlert() {
                 <strong>Yalnız önizləmə</strong>
                 <p>Backend-də proseslərin API-si hələ yoxdur. Addımlar saytın hazırkı məzmunundan götürülüb; dəyişiklikləri sınaya bilərsiniz, amma onlar yadda saxlanmır.</p>
             </div>
+        </div>
+    );
+}
+
+/** get-all-processes / get-process-by-id failed: a card of its own with a retry. */
+export function LoadError({ title, onRetry, busy = false }) {
+    return (
+        <div className="cms-card cms-empty" role="alert">
+            <h2>{title}</h2>
+            <p>Bağlantını yoxlayın və yenidən cəhd edin.</p>
+            <button type="button" className="cms-btn cms-btn--outline" onClick={() => onRetry()} disabled={busy}>Yenidən yüklə</button>
         </div>
     );
 }

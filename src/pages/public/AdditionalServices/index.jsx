@@ -1,9 +1,9 @@
 import './additionalServices.scss';
 import '../../../components/patterns/patterns.scss';
 import { useTranslation } from 'react-i18next';
-import { CloudOff, FileText, HeartHandshake, Hotel, Languages, PlaneLanding, Stamp } from 'lucide-react';
+import { CloudOff, ConciergeBell, FileText, HeartHandshake, Hotel, Languages, PlaneLanding, Stamp } from 'lucide-react';
 
-import { useGetAllOtelsQuery } from '../../../api/userApi.js';
+import { useGetAllAdditionalServicesQuery, useGetAllOtelsQuery } from '../../../api/userApi.js';
 import { OTEL_CARD_IMAGES } from '../../../config/mediaUrls.js';
 import { getLocalizedText } from '../../../i18n/getLocalizedText.js';
 import { useInquiry } from '../../../features/inquiry/inquiryContext.js';
@@ -11,8 +11,10 @@ import Breadcrumbs from '../../../components/ds/Breadcrumbs.jsx';
 import SectionHead from '../../../components/ds/SectionHead.jsx';
 import TourCard from '../../../components/patterns/TourCard.jsx';
 import EmptyState from '../../../components/patterns/EmptyState.jsx';
+import SeoTags from '../../../features/site/SeoTags.jsx';
 
-// Figma: exactly six service groups, in this order (Solar icons → lucide).
+// Figma: six service groups, in this order (Solar icons → lucide). Shown while the API
+// answers and when it fails; the API's `key` picks the same icons.
 const SERVICES = [
     { key: 'visa', icon: Stamp },
     { key: 'transfer', icon: PlaneLanding },
@@ -21,12 +23,21 @@ const SERVICES = [
     { key: 'escort', icon: HeartHandshake },
     { key: 'translation', icon: FileText },
 ];
+const ICONS = Object.fromEntries(SERVICES.map(({ key, icon }) => [key, icon]));
+/** A service the design does not know (a new key) gets a generic icon. */
+const DEFAULT_ICON = ConciergeBell;
+
+const LAST = Number.MAX_SAFE_INTEGER;
+const bySortOrder = (a, b) => (a.sortOrder ?? LAST) - (b.sortOrder ?? LAST);
 
 /**
  * V2 "Əlavə xidmətlər" (Figma 136:16075 · tablet 136:35387 · mobile 136:36020):
  * six Additional Service Cards (icon, index, title, short text, "Müraciət et")
  * in a 3 / 2 / 1 grid, then the partner hotels (Tour Card · Wide; 4 columns
  * on desktop, a horizontal scroller below 1200).
+ * The cards come from GET /AdditionalService/get-all-additional-services (published
+ * ones, in their order; text in the page's language). Until it answers, and if it
+ * fails, the six cards of the design stay (texts from the translations).
  * Every "Müraciət et" opens the inquiry with its own service
  * ("Əlavə xidmətlər · Viza dəstəyi", "… · Otel · <hotel>"). Hotel and
  * transfer pages do not exist: per the design note, cards never link to a
@@ -36,12 +47,29 @@ function AdditionalServices() {
     const { t } = useTranslation();
     const { openInquiry } = useInquiry();
     const title = t('servicesV2.cards.additional.title');
-    const inquire = (...parts) => openInquiry({ service: [title, ...parts].join(' · ') });
+    // additionalServiceId takes the service key (visa, transfer, hotel, …); a picked hotel adds its otelId.
+    const inquire = (ids, ...parts) => openInquiry({ service: [title, ...parts].join(' · '), ...ids });
+    const { data } = useGetAllAdditionalServicesQuery();
+    const fromApi = Array.isArray(data?.data) ? [...data.data].sort(bySortOrder) : null;
+    const services = fromApi
+        ? fromApi.map((service) => ({
+            key: service.key || service.id,
+            icon: ICONS[service.key] || DEFAULT_ICON,
+            name: getLocalizedText(service, 'name').trim(),
+            description: getLocalizedText(service, 'description').trim(),
+        }))
+        : SERVICES.map(({ key, icon }) => ({
+            key,
+            icon,
+            name: t(`additionalV2.services.${key}.title`),
+            description: t(`additionalV2.services.${key}.description`),
+        }));
+    const hotelService = fromApi?.find((service) => service.key === 'hotel');
+    const hotelName = (hotelService && getLocalizedText(hotelService, 'name').trim()) || t('additionalV2.services.hotel.title');
 
     return (
         <div className="ad-v2 wrap">
-            <title>{`${title} | Kliniken Allianz`}</title>
-            <meta name="description" content={t('additionalV2.lead')} />
+            <SeoTags title={`${title} | Kliniken Allianz`} description={t('additionalV2.lead')} />
 
             <Breadcrumbs
                 items={[
@@ -56,9 +84,8 @@ function AdditionalServices() {
                 <p className="ad-v2__lead">{t('additionalV2.lead')}</p>
             </header>
 
-            <ul className="ad-v2__services" aria-label={title}>
-                {SERVICES.map(({ key, icon: Icon }, i) => {
-                    const name = t(`additionalV2.services.${key}.title`);
+            {services.length > 0 && <ul className="ad-v2__services" aria-label={title}>
+                {services.map(({ key, icon: Icon, name, description }, i) => {
                     return (
                         <li key={key} className="ad-v2__card">
                             <div className="ad-v2__card-top">
@@ -67,22 +94,22 @@ function AdditionalServices() {
                             </div>
                             <div className="ad-v2__card-text">
                                 <h2 className="ad-v2__card-title">{name}</h2>
-                                <p className="ad-v2__card-desc">{t(`additionalV2.services.${key}.description`)}</p>
+                                {description && <p className="ad-v2__card-desc">{description}</p>}
                             </div>
                             <button
                                 type="button"
                                 className="p-soft-action ad-v2__card-cta"
                                 aria-label={`${t('clinicDetailV2.apply')}: ${name}`}
-                                onClick={() => inquire(name)}
+                                onClick={() => inquire({ additionalServiceId: key }, name)}
                             >
                                 {t('clinicDetailV2.apply')}
                             </button>
                         </li>
                     );
                 })}
-            </ul>
+            </ul>}
 
-            <Hotels onPick={(hotel) => inquire(t('additionalV2.services.hotel.title'), hotel)} />
+            <Hotels onPick={(hotel, name) => inquire({ additionalServiceId: 'hotel', otelId: hotel.id }, hotelName, name)} />
         </div>
     );
 }
@@ -130,7 +157,7 @@ function Hotels({ onPick }) {
                                     eyebrow={t('additionalV2.hotels.eyebrow')}
                                     title={name}
                                     ctaLabel={t('clinicDetailV2.apply')}
-                                    onClick={() => onPick(name)}
+                                    onClick={() => onPick(hotel, name)}
                                 />
                             </li>
                         );

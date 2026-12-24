@@ -4,32 +4,42 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
 
 import bannerImg from '../../../../assets/v2/home/hero-banner.jpg';
-import { COUNTRIES } from '../../../../config/countries.js';
+import { useCountries } from '../../../../features/site/countryOrder.js';
 import { findNavItem } from '../../../../config/navigation.js';
-import { SOCIAL_LINKS } from '../../../../components/layout/contactInfo.js';
+import { pageImage, usePage } from '../../../../features/site/pageContent.js';
+import { useWhatsAppHref } from '../../../../features/whatsapp/whatsappLink.js';
+import { homeSteps } from './homeSteps.js';
 import DotChip from '../../../../components/ds/DotChip.jsx';
 import HeroTag from '../../../../components/ds/HeroTag.jsx';
 import RouteBadge from '../../../../components/ds/RouteBadge.jsx';
 
-const STEP_CHIPS = ['s1', 's2', 's3', 's4'];
-
-/** Figma "Hero": H1 + country chooser, then a wide photo banner with an overlay card. */
+/**
+ * Figma "Hero": H1 + country chooser, then a wide photo banner with an overlay card.
+ * Tag, title, lead, WhatsApp button and banner come from the CMS page "home" (intro*,
+ * title*, subtitle*, buttonText*, coverImage); the chips are its "Necə işləyirik" steps.
+ */
 function HomeHero() {
     const { t } = useTranslation();
+    const countries = useCountries();
+    const { page, lng, text } = usePage('home');
+    const whatsapp = useWhatsAppHref();
+    // The tag is optional in the CMS: an emptied one is not shown.
+    const tag = page ? text('intro') : t('homeV2.hero.tag');
+    const chips = homeSteps(page, lng, t);
     return (
         <section className="h-hero" aria-labelledby="home-title">
             <div className="wrap">
                 <div className="h-hero__top">
                     <div className="h-hero__lede">
-                        <HeroTag>{t('homeV2.hero.tag')}</HeroTag>
-                        <h1 id="home-title" className="h-hero__title">{t('homeV2.hero.title')}</h1>
+                        {tag && <HeroTag>{tag}</HeroTag>}
+                        <h1 id="home-title" className="h-hero__title">{text('title', t('homeV2.hero.title'))}</h1>
                     </div>
 
                     <div className="h-hero__choose">
-                        <p className="h-hero__lead">{t('homeV2.hero.lead')}</p>
+                        <p className="h-hero__lead">{text('subtitle', t('homeV2.hero.lead'))}</p>
                         <p className="h-hero__label" id="home-choose">{t('homeV2.hero.choose')}</p>
                         <ul className="h-hero__countries" aria-labelledby="home-choose">
-                            {COUNTRIES.map((c) => (
+                            {countries.map((c) => (
                                 <li key={c.key}>
                                     <Link to={c.to} className="h-country">
                                         <span className="h-country__text">
@@ -43,17 +53,17 @@ function HomeHero() {
                                 </li>
                             ))}
                         </ul>
-                        <a href={SOCIAL_LINKS.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--secondary btn--block h-hero__wa">
+                        <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--secondary btn--block h-hero__wa">
                             <FaWhatsapp size={20} aria-hidden="true" />
-                            {t('homeV2.common.whatsappCta')}
+                            {text('buttonText', t('homeV2.common.whatsappCta'))}
                         </a>
                     </div>
                 </div>
 
                 <div className="h-hero__banner">
                     <img
-                        src={bannerImg}
-                        alt={t('homeV2.hero.bannerAlt')}
+                        src={pageImage(page?.coverImage, bannerImg)}
+                        alt={(page?.coverImage && text('coverImageAlt')) || t('homeV2.hero.bannerAlt')}
                         className="h-hero__img"
                         width="1328"
                         height="520"
@@ -69,8 +79,8 @@ function HomeHero() {
                     </div>
                     <div className="h-hero__banner-bottom">
                         <div className="h-hero__chips">
-                            {STEP_CHIPS.map((key) => (
-                                <DotChip key={key}>{t(`homeV2.journey.${key}`)}</DotChip>
+                            {chips.map((s) => (
+                                <DotChip key={s.key}>{s.title}</DotChip>
                             ))}
                         </div>
                         <Link to={findNavItem('partnerHospitals')?.to || '/'} className="btn btn--secondary btn--lg h-hero__partners">

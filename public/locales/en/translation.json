@@ -20,6 +20,7 @@
     },
     "searchPlaceholder": "Search…",
     "noResults": "No results found",
+    "searchFailed": "Search failed",
     "clinic": "Clinic",
     "doctor": "Doctor",
     "sanatorium": "Sanatorium",
@@ -2373,7 +2374,9 @@
       "remove": "Remove {{name}}",
       "typeError": "Only PDF, JPG or PNG files can be added.",
       "sizeError": "Each file must be 10 MB or smaller.",
-      "countError": "You can add up to {{count}} files."
+      "countError": "You can add up to {{count}} files.",
+      "uploadError": "{{name}} could not be uploaded. Add the file again.",
+      "expired": "The documents expired; uploading them again…"
     },
     "consent": "I agree to my data being used to respond to this request",
     "submit": "Send request",
@@ -2389,7 +2392,10 @@
       "message": "Briefly describe your request.",
       "consent": "Confirm your consent to continue.",
       "summary_one": "Please check {{count}} field",
-      "summary_other": "Please check {{count}} fields"
+      "summary_other": "Please check {{count}} fields",
+      "emailRequired": "Enter your email address to be contacted by email.",
+      "specialty": "The selected specialty does not belong to this destination.",
+      "contactMethod": "Select a contact method."
     },
     "network": {
       "title": "Request not sent",
@@ -2399,6 +2405,10 @@
     "success": {
       "title": "Your request has been received",
       "body": "Thank you, {{name}}. Our coordinator will contact you shortly on the number you provided."
+    },
+    "rateLimit": {
+      "title": "Too many requests",
+      "body": "Please try again in a moment or"
     }
   },
   "partnerHospitalsV2": {
@@ -2599,6 +2609,13 @@
     "included": "Included in the tour package",
     "summary": "Tour summary",
     "destination": "Destination",
+    "duration": "Duration",
+    "types": {
+      "SanatoriumTrip": "Sanatorium trip",
+      "NaftalanTour": "Naftalan tour",
+      "CityTour": "City tour",
+      "RegionTour": "Regional tour"
+    },
     "note": "“{{service}}” will be preselected in the inquiry form.",
     "all": "All tours",
     "notFound": {
@@ -2663,6 +2680,11 @@
     "noResults": {
       "title": "No reviews match this filter",
       "text": "Change the country or specialty, or reset the filters."
+    },
+    "video": {
+      "tag": "Video review",
+      "play": "Play the video review: {{title}}",
+      "transcript": "Transcript"
     }
   },
   "blogV2": {

@@ -1,45 +1,48 @@
 import './reviews.scss';
-import { useId, useMemo } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, CloudOff, MessageSquareQuote, Search } from 'lucide-react';
 
 import { useGetAllCustomerViewQuery } from '../../../api/userApi.js';
 import { useSearchParams } from '../../../i18n/routing.jsx';
 import { getLocalizedText } from '../../../i18n/getLocalizedText.js';
-import { noDash } from '../Home/shared/text.js';
 import Breadcrumbs from '../../../components/ds/Breadcrumbs.jsx';
 import ReviewCard from '../../../components/patterns/ReviewCard.jsx';
+import VideoReviewDialog from '../../../components/patterns/VideoReviewDialog.jsx';
 import ContactBand from '../../../components/patterns/ContactBand.jsx';
 import EmptyState from '../../../components/patterns/EmptyState.jsx';
 import { toColumns, useColumnCount } from '../../../components/patterns/useColumnCount.js';
 import { COUNTRY_KEYS, reviewCountry, reviewSpecialty, specialtyOptions } from './reviewFilters.js';
+import { orderCountries, useCountryOrder } from '../../../features/site/countryOrder.js';
+import { isShowable, isVideoReview, reviewPills, reviewPoster, reviewQuote, reviewVideo } from './reviewDisplay.js';
+import SeoTags from '../../../features/site/SeoTags.jsx';
 
 /**
  * V2 "Pasiyent rəyləri" (Figma 139:17823 · tablet 139:40152 · mobile 139:40699):
- * head (H1 + kicker + intro), Review Cards (Type=Text) in a masonry
- * (3 / 2 / 1 columns, second column 48px lower on desktop), Contact Band.
+ * head (H1 + kicker + intro), Review Cards in a masonry (3 / 2 / 1 columns,
+ * second column 48px lower on desktop), Contact Band. A text review shows its
+ * quote, a video review its poster and title; both carry the treatment country
+ * and direction pills (older reviews: the name and the patient's country).
+ * The video plays in a dialog with its transcript (139:18988).
  *
  * Filters (139:18259, no results 139:18660): "Ölkə" tabs, "İstiqamət" select,
- * result count and "Filtri sıfırla", kept in the URL (?country=germany&specialty=…).
- * They match the review's treatment country and specialty — fields the backend
- * still has to add (see reviewFilters.js); until then a country shows no results.
- *
- * Not built yet, because the API (/CustomerView) has no data for it:
- *  - video reviews (Type=Video + preview dialog, 139:18988): no video field.
- * Ratings are never shown (design note). Name and country are shown as on the
- * home page; the card's country / specialty pills wait for those fields.
+ * result count and "Filtri sıfırla", kept in the URL (?country=germany&specialty=…),
+ * on the review's treatment country and specialty (see reviewFilters.js).
+ * Ratings are never shown (design note).
  */
 function Reviews() {
     const { t } = useTranslation();
     const title = t('reviewsV2.title');
     const { data, isLoading, isError, isFetching, refetch } = useGetAllCustomerViewQuery();
     const reviews = useMemo(
-        () => (data?.data || []).filter((r) => getLocalizedText(r, 'reviewText')?.trim()),
+        () => (data?.data || []).filter(isShowable),
         [data],
     );
+    const [playing, setPlaying] = useState(null);
     const columns = useColumnCount();
     const uid = useId();
     const [params, setParams] = useSearchParams();
+    const countryOrder = useCountryOrder();
 
     const country = COUNTRY_KEYS.includes(params.get('country')) ? params.get('country') : null;
     const options = specialtyOptions(country);
@@ -66,8 +69,7 @@ function Reviews() {
 
     return (
         <div className="rv-v2">
-            <title>{`${title} | Kliniken Allianz`}</title>
-            <meta name="description" content={t('reviewsV2.intro')} />
+            <SeoTags title={`${title} | Kliniken Allianz`} description={t('reviewsV2.intro')} />
 
             <div className="rv-v2__page wrap">
                 <Breadcrumbs items={[{ label: t('nav.home'), to: '/' }, { label: t('nav.reviews') }]} />
@@ -86,7 +88,7 @@ function Reviews() {
                             <div className="rv-v2__filter">
                                 <span id={`${uid}-country`} className="rv-v2__filter-label">{t('reviewsV2.filters.country')}</span>
                                 <div className="ds-tabs" role="tablist" aria-labelledby={`${uid}-country`}>
-                                    {[null, ...COUNTRY_KEYS].map((key) => (
+                                    {[null, ...orderCountries(COUNTRY_KEYS, countryOrder, { keyOf: (key) => key })].map((key) => (
                                         <button
                                             key={key ?? 'all'}
                                             type="button"
@@ -158,16 +160,33 @@ function Reviews() {
                         <div id={`${uid}-results`} className={`rv-v2__masonry rv-v2__masonry--${columns}`}>
                             {toColumns(filtered, columns).map((col, c) => (
                                 <ul key={c} className="rv-v2__col">
-                                    {col.map((r) => (
-                                        <li key={r.id}>
-                                            <ReviewCard
-                                                variant="text"
-                                                quote={noDash(getLocalizedText(r, 'reviewText')).trim()}
-                                                name={getLocalizedText(r, 'customerName').trim()}
-                                                meta={getLocalizedText(r, 'country').trim()}
-                                            />
-                                        </li>
-                                    ))}
+                                    {col.map((r) => {
+                                        const caption = getLocalizedText(r, 'title').trim();
+                                        return (
+                                            <li key={r.id}>
+                                                {isVideoReview(r) ? (
+                                                    <ReviewCard
+                                                        variant="video"
+                                                        title={caption}
+                                                        pills={reviewPills(r)}
+                                                        poster={reviewPoster(r)}
+                                                        video={reviewVideo(r)?.src}
+                                                        tag={t('reviewsV2.video.tag')}
+                                                        playLabel={t('reviewsV2.video.play', { title: caption || r.customerName })}
+                                                        onPlay={() => setPlaying(r)}
+                                                    />
+                                                ) : (
+                                                    <ReviewCard
+                                                        variant="text"
+                                                        quote={reviewQuote(r)}
+                                                        pills={reviewPills(r)}
+                                                        name={getLocalizedText(r, 'customerName').trim()}
+                                                        meta={getLocalizedText(r, 'country').trim()}
+                                                    />
+                                                )}
+                                            </li>
+                                        );
+                                    })}
                                 </ul>
                             ))}
                         </div>
@@ -176,6 +195,16 @@ function Reviews() {
             </div>
 
             <ContactBand id="rv-band" />
+
+            {playing && (
+                <VideoReviewDialog
+                    {...reviewVideo(playing)}
+                    poster={reviewPoster(playing)}
+                    title={getLocalizedText(playing, 'title').trim()}
+                    transcript={getLocalizedText(playing, 'transcript').trim()}
+                    onClose={() => setPlaying(null)}
+                />
+            )}
         </div>
     );
 }

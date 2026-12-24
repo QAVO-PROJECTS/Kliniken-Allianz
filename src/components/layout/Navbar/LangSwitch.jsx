@@ -1,12 +1,16 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, Globe } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { localizePath, stripLang } from '../../../i18n/routing.jsx';
+import { SUPPORTED_LANGUAGES } from '../../../i18n/index.js';
+import { useGetAllLanguagesQuery } from '../../../api/userApi.js';
 
 // V2 "Language Switch": globe + code + chevron, opening a list of languages.
 // Figma lists AZ / RU / EN; AR is added by product decision.
+// The list, its order and names come from the CMS (GET /Language/get-all-languages);
+// this one is used while it loads, when it fails or returns nothing.
 const LANGUAGES = [
     { code: 'az', name: 'Azərbaycan' },
     { code: 'ru', name: 'Русский' },
@@ -15,6 +19,21 @@ const LANGUAGES = [
 ];
 
 const currentLanguage = (lng) => LANGUAGES.find((l) => lng?.startsWith(l.code)) || LANGUAGES[0];
+
+/**
+ * Languages for the switcher: visitors get the active ones shown in the switcher,
+ * in the CMS order. Codes the site has no translations for are left out.
+ */
+function useSwitcherLanguages() {
+    const { data } = useGetAllLanguagesQuery();
+    return useMemo(() => {
+        const list = (Array.isArray(data?.data) ? data.data : [])
+            .filter((l) => SUPPORTED_LANGUAGES.includes(l?.code) && l.isActive !== false && l.showInSwitcher !== false)
+            .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+            .map((l) => ({ code: l.code, name: l.name?.trim() || currentLanguage(l.code).name }));
+        return list.length ? list : LANGUAGES;
+    }, [data]);
+}
 
 /**
  * @param {'down'|'up'} [placement] Where the list opens (up inside the mobile menu footer).
@@ -27,7 +46,9 @@ function LangSwitch({ placement = 'down', className = '' }) {
     const rootRef = useRef(null);
     const buttonRef = useRef(null);
     const listId = useId();
-    const current = currentLanguage(i18n.language);
+    const languages = useSwitcherLanguages();
+    // The button shows the page language even when the CMS hides it from the list.
+    const current = languages.find((l) => i18n.language?.startsWith(l.code)) || currentLanguage(i18n.language);
 
     useEffect(() => {
         if (!open) return undefined;
@@ -82,7 +103,7 @@ function LangSwitch({ placement = 'down', className = '' }) {
                 <ChevronDown className="lang-switch__caret" size={12} strokeWidth={2} aria-hidden="true" />
             </button>
             <ul id={listId} className="lang-switch__menu" role="listbox" aria-label={t('nav.chooseLanguage')} hidden={!open}>
-                {LANGUAGES.map((lang) => {
+                {languages.map((lang) => {
                     const selected = lang.code === current.code;
                     return (
                         <li key={lang.code} role="none">

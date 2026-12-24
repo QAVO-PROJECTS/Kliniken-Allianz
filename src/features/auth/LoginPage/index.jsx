@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import logo from "../../../assets/Logo.png";
 import { usePostAdminLoginMutation } from "../../../api/userApi.js";
+import { API_ERROR_KIND, parseApiError } from "../../../api/apiError.js";
 import { AlertIcon, EyeClosedIcon, EyeIcon } from "../../../components/admin/CmsIcons.jsx";
 import { ADMIN_HOME } from "../../../components/admin/shared/navItems.js";
 import { setToken } from "../authStorage.js";
@@ -12,6 +13,16 @@ const REJECTED = { title: "Giriş alınmadı", text: "E-poçt və ya şifrə yan
 const UNREACHABLE = { title: "Serverlə əlaqə yoxdur", text: "İnternet bağlantısını yoxlayın və bir azdan yenidən cəhd edin." };
 const isUnreachable = (err) =>
     ["FETCH_ERROR", "TIMEOUT_ERROR"].includes(err?.status) || [502, 503, 504].includes(err?.originalStatus ?? err?.status);
+
+/**
+ * Too many attempts from this IP (429), or the account is locked for 15 minutes after
+ * 5 wrong passwords (400 whose text says "bloklanıb"): show the server's own text.
+ */
+const lockedMessage = (err) => {
+    const { kind, status, message, serverMessage } = parseApiError(err);
+    const locked = kind === API_ERROR_KIND.RATE_LIMIT || (status === 400 && /bloklan/i.test(serverMessage));
+    return locked ? { title: REJECTED.title, text: message } : null;
+};
 
 /** Where the guard sent the user from; anything outside the CMS falls back to its home. */
 const returnPath = (from) => {
@@ -66,7 +77,7 @@ function AdminLogin() {
             setToken(token, response.data.expireDate);
             navigate(returnPath(state?.from), { replace: true });
         } catch (err) {
-            reject(isUnreachable(err) ? UNREACHABLE : REJECTED);
+            reject(isUnreachable(err) ? UNREACHABLE : lockedMessage(err) ?? REJECTED);
         }
     };
 

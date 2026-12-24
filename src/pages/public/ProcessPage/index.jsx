@@ -9,6 +9,7 @@ import HeroTag from '../../../components/ds/HeroTag.jsx';
 import Media from '../../../components/ds/Media.jsx';
 import ProcessJourney from '../../../components/patterns/ProcessJourney.jsx';
 import NotFound from '../NotFound/index.jsx';
+import SeoTags from '../../../features/site/SeoTags.jsx';
 
 /**
  * V2 treatment process page (Figma "Prosess şablonu"): Azerbaijan 124:11973,
@@ -40,12 +41,14 @@ function ProcessPage() {
     const apply = (step, n) => openInquiry({
         destination: process.key,
         service: title,
+        // The API takes the process slug here (not the country key); the step stays an "Addım: …" line.
+        processId: process.slug,
         step: step ? t('processV2.stepLabel', { n: String(n).padStart(2, '0'), title: step.title }) : undefined,
     });
 
     return (
         <div className="pr-v2 wrap">
-            <title>{`${title} | Kliniken Allianz`}</title>
+            <SeoTags title={`${title} | Kliniken Allianz`} />
 
             <Breadcrumbs
                 items={[

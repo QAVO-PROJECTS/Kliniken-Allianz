@@ -6,8 +6,9 @@ import { FaWhatsapp } from 'react-icons/fa';
 
 import logo from '../../../assets/Logo.png';
 import { NAV_ITEMS, isNavItemActive, navCurrent } from '../../../config/navigation.js';
+import { orderCountries, useCountryOrder } from '../../../features/site/countryOrder.js';
 import { useInquiry } from '../../../features/inquiry/inquiryContext.js';
-import { SOCIAL_LINKS } from '../contactInfo.js';
+import { useWhatsAppHref } from '../../../features/whatsapp/whatsappLink.js';
 import LangSwitch from './LangSwitch.jsx';
 
 /**
@@ -17,7 +18,9 @@ import LangSwitch from './LangSwitch.jsx';
  */
 function MobileMenu({ open, onClose, pathname }) {
     const { t } = useTranslation();
+    const whatsapp = useWhatsAppHref();
     const { openInquiry } = useInquiry();
+    const countryOrder = useCountryOrder();
     const closeRef = useRef(null);
     const menuRef = useRef(null);
     // Open accordion: null = default (the current section's), undefined = all
@@ -115,7 +118,7 @@ function MobileMenu({ open, onClose, pathname }) {
                                             <ChevronDown className="nb-menu__caret" size={16} strokeWidth={1.75} aria-hidden="true" />
                                         </button>
                                         <ul id={panelId} className="nb-menu__sub" hidden={!isOpen}>
-                                            {item.children.map((child) => (
+                                            {(item.key === 'destinations' ? orderCountries(item.children, countryOrder) : item.children).map((child) => (
                                                 <li key={child.key}>
                                                     <Link
                                                         to={child.to}
@@ -148,7 +151,7 @@ function MobileMenu({ open, onClose, pathname }) {
                     >
                         {t('nav.consultationLong')}
                     </button>
-                    <a href={SOCIAL_LINKS.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--whatsapp btn--block">
+                    <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--whatsapp btn--block">
                         <FaWhatsapp size={20} aria-hidden="true" />
                         {t('nav.whatsappCta')}
                     </a>

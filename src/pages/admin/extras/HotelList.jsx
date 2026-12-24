@@ -4,15 +4,18 @@ import { useGetAllOtelsQuery } from "../../../api/userApi.js";
 import { OTEL_CARD_IMAGES } from "../../../config/mediaUrls.js";
 import LocaleBadges from "../../../components/admin/cms/LocaleBadges.jsx";
 import Pagination from "../../../components/admin/cms/Pagination.jsx";
+import { PublishBadge } from "../../../components/admin/cms/Publish.jsx";
 import SavedAlert from "../../../components/admin/cms/SavedAlert.jsx";
 import SearchBox from "../../../components/admin/cms/SearchBox.jsx";
 import { ChevronRightIcon, PenIcon, PlusIcon, SearchIcon } from "../../../components/admin/CmsIcons.jsx";
 import ExtrasTabs from "./ExtrasTabs.jsx";
-import { texts } from "./hotelModel.js";
+import { linkState, toRow } from "./hotelModel.js";
 import "../clinics/clinics.scss";
 import "./extras.scss";
 
 const PAGE_SIZE = 10;
+/** Figma "Media": the main photo and the 3 gallery frames. */
+const MEDIA_SLOTS = 4;
 
 /** Figma "CMS — Əlavə xidmətlər · Otellər" (237:44668 · mobile 237:46547). */
 function HotelList() {
@@ -21,14 +24,7 @@ function HotelList() {
     const { state } = useLocation();
     const q = params.get("q") ?? "";
 
-    const rows = useMemo(() => (Array.isArray(data?.data) ? data.data : []).map((raw) => ({
-        id: raw.id,
-        name: raw.name || raw.nameEng || "—",
-        names: texts(raw, "name"),
-        image: raw.cardImage,
-        link: raw.otelLink,
-        rating: Number(raw.raiting) || 0,
-    })), [data]);
+    const rows = useMemo(() => (Array.isArray(data?.data) ? data.data.map(toRow) : []), [data]);
     const filtered = useMemo(() => {
         const needle = q.trim().toLocaleLowerCase("az");
         return rows.filter((r) => !needle || Object.values(r.names).some((n) => n.toLocaleLowerCase("az").includes(needle)));
@@ -75,7 +71,9 @@ function HotelList() {
                                 <th scope="col">Otel</th>
                                 <th scope="col">Şəhər</th>
                                 <th scope="col" className="cms-col-wide">Xarici keçid</th>
-                                <th scope="col" className="cms-col-wide">Ulduz</th>
+                                <th scope="col" className="cms-col-wide">Media</th>
+                                {/* "Ulduz": not in the Figma list (237:44668); the column is hidden with the form field.
+                                <th scope="col" className="cms-col-wide">Ulduz</th> */}
                                 <th scope="col" className="cms-col-wide">Tərcümələr</th>
                                 <th scope="col" className="cms-col-wide">Sıra</th>
                                 <th scope="col">Status</th>
@@ -93,14 +91,18 @@ function HotelList() {
                                     </td>
                                     <td>
                                         <span className="cms-cell-title">{row.name}</span>
-                                        <span className="cms-cell-meta">{[row.link ? "Xarici keçid var" : "Keçid yoxdur", row.rating ? `${row.rating}★` : ""].filter(Boolean).join(" · ")}</span>
+                                        {row.slug && <span className="cms-cell-sub" title={`/${row.slug}`}>/{row.slug}</span>}
+                                        {/* Figma mobile meta: "Xarici keçid: yoxlanılıb · Sıra 01". */}
+                                        <span className="cms-cell-meta">
+                                            {[`Xarici keçid: ${linkState(row).toLocaleLowerCase("az")}`, row.sortOrder ? `Sıra ${String(row.sortOrder).padStart(2, "0")}` : ""].filter(Boolean).join(" · ")}
+                                        </span>
                                     </td>
-                                    <td className="cms-col-country"><span className="cms-missing" title="Backend-də şəhər sahəsi yoxdur">—</span></td>
-                                    <td className="cms-col-wide">{row.link ? <a href={row.link} target="_blank" rel="noopener noreferrer" className="cms-ext-link">Var<span className="visually-hidden"> (yeni pəncərədə)</span></a> : "Yoxdur"}</td>
-                                    <td className="cms-col-wide">{row.rating ? `${row.rating} ulduz` : <span className="cms-missing">—</span>}</td>
+                                    <td className="cms-col-country">{row.city || <span className="cms-missing">—</span>}</td>
+                                    <td className="cms-col-wide">{row.link ? <a href={row.link} target="_blank" rel="noopener noreferrer" className="cms-ext-link">{linkState(row)}<span className="visually-hidden"> (yeni pəncərədə)</span></a> : linkState(row)}</td>
+                                    <td className="cms-col-wide">{`${row.media} / ${MEDIA_SLOTS}`}</td>
                                     <td className="cms-col-wide"><LocaleBadges values={row.names} /></td>
-                                    <td className="cms-col-wide"><span className="cms-missing" title="Backend-də sıra sahəsi yoxdur">—</span></td>
-                                    <td className="cms-col-status"><span className="cms-publish">Dərc olunub</span></td>
+                                    <td className="cms-col-wide">{row.sortOrder ?? <span className="cms-missing">—</span>}</td>
+                                    <td className="cms-col-status"><PublishBadge status={row.status} /></td>
                                     <td className="cms-col-action">
                                         <Link to={`/admin/hotels/${row.id}`} className="cms-more" aria-label={`${row.name}: redaktə et`}>
                                             <span className="cms-more__label">Redaktə et</span>

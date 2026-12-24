@@ -1,92 +1,106 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from '../../../i18n/routing.jsx';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLang } from '../../../i18n/routing.jsx';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Building2, Search, X } from 'lucide-react';
+import { ArrowRight, Building2, FileText, MapPin, Route, Search, Stethoscope, X } from 'lucide-react';
 
-import { getLocalizedText } from '../../../i18n/getLocalizedText.js';
-import {
-    useGetAllClinicQuery,
-    useGetAllSanatoriumQuery,
-    // V2: tours, doctors and the category / service detail pages are not in the
-    // Figma design, so their search groups are hidden.
-    // useGetAllToursQuery,
-    // useGetAllDoctorsQuery,
-    // useGetAllCategoryQuery,
-    // useGetAllServiceQuery,
-} from '../../../api/userApi.js';
-import { CLINIC_CARD_IMAGES, SANATORIUM_CARD_IMAGES } from '../../../config/mediaUrls.js';
+import { useSearchQuery } from '../../../api/userApi.js';
+import { useInquiry } from '../../../features/inquiry/inquiryContext.js';
+import { useDebouncedValue } from '../../../utils/useDebouncedValue.js';
 import { findNavItem } from '../../../config/navigation.js';
+import { orderCountries, useCountryOrder } from '../../../features/site/countryOrder.js';
 import { clinicPath } from '../../../config/countries.js';
+import { sanatoriumPath } from '../../../config/recordSlug.js';
+import { tourPath } from '../../../config/tours.js';
+import { articlePath } from '../../../config/blog.js';
 
+// GET /Search/search (Kliniken-API.md): 2–100 characters, sent once the text
+// has stayed the same for 300 ms.
 const MIN_QUERY = 2;
-const matches = (text, query) => (text || '').toLowerCase().includes(query);
+const MAX_QUERY = 100;
+const DEBOUNCE_MS = 300;
 
-/** Result thumbnail; falls back to an icon when the image is missing. */
-function ResultThumb({ src }) {
-    const [failed, setFailed] = useState(false);
-    return (
-        <span className="site-search__thumb" aria-hidden="true">
-            {src && !failed ? (
-                <img src={src} alt="" width="40" height="40" loading="lazy" decoding="async" onError={() => setFailed(true)} />
-            ) : (
-                <Building2 size={16} strokeWidth={1.75} />
-            )}
-        </span>
-    );
+/** Group headings; the API returns the groups in this order and leaves out empty ones. */
+const GROUP_TITLES = {
+    Destination: 'nav.destinations',
+    Clinic: 'navbar.clinics',
+    Sanatorium: 'navbar.sanatoriums',
+    Tour: 'navbar.tours',
+    Newspaper: 'navbar.blogSingular',
+};
+
+/** The API returns no images: one icon per result type. */
+const TYPE_ICONS = {
+    Country: MapPin,
+    Specialty: Stethoscope,
+    Clinic: Building2,
+    Sanatorium: Building2,
+    Tour: Route,
+    Newspaper: FileText,
+};
+
+/**
+ * Where a result leads, by its type (Kliniken-API.md, "Kliklə hara getmək"):
+ * `{ to }` for a page, `{ inquiry }` for a specialty that is booked through the
+ * inquiry form. Detail pages redirect an id or an old slug to the English slug.
+ */
+function resultTarget(item) {
+    const record = { slug: item.slug, id: item.id };
+    switch (item.type) {
+        case 'Country':
+            return item.slug || item.key ? { to: `/destinations/${item.slug || item.key}` } : null;
+        case 'Specialty':
+            return item.linkType === 'Sanatoriums'
+                ? { to: '/sanatoriums' }
+                : { inquiry: { destination: item.countrySlug, specialty: item.key } };
+        case 'Clinic':
+            // /partner-hospitals/{countrySlug}/{slug}; without a known country /clinics/{slug}.
+            return { to: clinicPath({ ...record, countryKey: item.countrySlug }) };
+        case 'Sanatorium':
+            return { to: sanatoriumPath(record) };
+        case 'Tour':
+            return { to: tourPath(record) };
+        case 'Newspaper':
+            return { to: articlePath({ ...record, categorySlug: item.categorySlug }) };
+        default:
+            return null;
+    }
 }
 
 /**
  * Header search: a round 44px trigger that opens a panel under the header.
- * The catalog queries only run once the panel has been opened.
+ * Searches on the server once the panel is open and at least two characters are typed.
  */
 function SiteSearch({ open, onOpen, onClose }) {
     const { t } = useTranslation();
+    const lang = useLang();
+    const { openInquiry } = useInquiry();
+    const countryOrder = useCountryOrder();
     const [query, setQuery] = useState('');
-    const [requested, setRequested] = useState(false);
     const rootRef = useRef(null);
     const toggleRef = useRef(null);
 
-    const skip = { skip: !requested };
-    const { data: clinicsData, isLoading: clinicsLoading, isError: clinicsError } = useGetAllClinicQuery(undefined, skip);
-    const { data: sanatoriumsData, isLoading: sanatoriumsLoading, isError: sanatoriumsError } = useGetAllSanatoriumQuery(undefined, skip);
+    const trimmed = query.trim();
+    const hasQuery = trimmed.length >= MIN_QUERY;
+    const term = useDebouncedValue(trimmed, DEBOUNCE_MS);
+    const { currentData, data, isError, isFetching } = useSearchQuery(
+        { query: term, lang },
+        { skip: !open || !hasQuery || term.length < MIN_QUERY },
+    );
 
-    const q = query.trim().toLowerCase();
-    const hasQuery = q.length >= MIN_QUERY;
-
-    const results = useMemo(() => {
-        if (!hasQuery) return null;
-        const byName = (list) => (list || []).filter((item) => matches(getLocalizedText(item, 'name'), q));
-        return [
-            {
-                key: 'clinics',
-                title: t('nav.partnerHospitals'),
-                items: byName(clinicsData?.data).map((item) => ({
-                    id: item.id,
-                    to: clinicPath(item),
-                    name: getLocalizedText(item, 'name'),
-                    img: item.clinicCardImage && CLINIC_CARD_IMAGES + item.clinicCardImage,
-                })),
-            },
-            {
-                key: 'sanatoriums',
-                title: t('nav.wellness'),
-                items: byName(sanatoriumsData?.data).map((item) => ({
-                    id: item.id,
-                    to: `/sanatoriums/${item.id}`,
-                    name: getLocalizedText(item, 'name'),
-                    img: item.sanatoriumCardImage && SANATORIUM_CARD_IMAGES + item.sanatoriumCardImage,
-                })),
-            },
-        ].filter((group) => group.items.length > 0);
-    }, [hasQuery, q, clinicsData, sanatoriumsData, t]);
-
-    // Loading only while a request is in flight and nothing has arrived yet; when
-    // both catalogs failed the panel says so instead of spinning forever.
-    const isLoading = (clinicsLoading || sanatoriumsLoading) && !clinicsData && !sanatoriumsData;
-    const failed = clinicsError && sanatoriumsError;
+    // A failed search (429 after 60 a minute, or no connection) keeps the last
+    // results under the error, as the API notes ask.
+    const failed = hasQuery && isError && !isFetching;
+    const result = currentData?.data ?? (failed ? data?.data : undefined);
+    const groups = hasQuery
+        ? (Array.isArray(result?.groups) ? result.groups : [])
+            .filter((group) => GROUP_TITLES[group?.type] && Array.isArray(group.items) && group.items.length)
+        : [];
+    // Skeleton until the results for the typed text arrive.
+    const pending = hasQuery && !currentData && !failed;
+    const empty = hasQuery && Boolean(currentData) && groups.length === 0;
     // Quick links while nothing is typed: the destination and service shortcuts.
     const quickLinks = [
-        ...(findNavItem('destinations')?.children?.slice(1) || []),
+        ...orderCountries(findNavItem('destinations')?.children?.slice(1) || [], countryOrder),
         ...(findNavItem('services')?.children?.slice(1) || []),
     ];
 
@@ -108,6 +122,43 @@ function SiteSearch({ open, onOpen, onClose }) {
         return () => document.removeEventListener('pointerdown', handler);
     }, [open, onClose]);
 
+    const renderItem = (item) => {
+        const target = resultTarget(item);
+        if (!target) return null;
+        const Icon = TYPE_ICONS[item.type] ?? Search;
+        const body = (
+            <>
+                <span className="site-search__thumb" aria-hidden="true">
+                    <Icon size={16} strokeWidth={1.75} />
+                </span>
+                <span className="site-search__name">
+                    {item.title}
+                    {/* City · country, or the country of a specialty: tells same-name rows apart. */}
+                    {item.subtitle && <span className="site-search__meta"> · {item.subtitle}</span>}
+                </span>
+                <ArrowRight className="site-search__arrow flip-rtl" size={16} strokeWidth={1.75} aria-hidden="true" />
+            </>
+        );
+        return (
+            <li key={`${item.type}-${item.id}`}>
+                {target.to ? (
+                    <Link to={target.to} className="site-search__result" onClick={close}>{body}</Link>
+                ) : (
+                    <button
+                        type="button"
+                        className="site-search__result"
+                        onClick={() => {
+                            close();
+                            openInquiry(target.inquiry);
+                        }}
+                    >
+                        {body}
+                    </button>
+                )}
+            </li>
+        );
+    };
+
     return (
         <div
             ref={rootRef}
@@ -127,14 +178,7 @@ function SiteSearch({ open, onOpen, onClose }) {
                 className="nb-round-btn"
                 aria-label={t('nav.search')}
                 aria-expanded={open}
-                onClick={() => {
-                    if (open) {
-                        close();
-                    } else {
-                        setRequested(true);
-                        onOpen();
-                    }
-                }}
+                onClick={() => (open ? close() : onOpen())}
             >
                 {open
                     ? <X size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -151,6 +195,7 @@ function SiteSearch({ open, onOpen, onClose }) {
                             inputMode="search"
                             autoComplete="off"
                             spellCheck={false}
+                            maxLength={MAX_QUERY}
                             // Opened on demand: typing is the expected next step.
                             autoFocus
                             placeholder={t('navbar.searchPlaceholder')}
@@ -161,32 +206,18 @@ function SiteSearch({ open, onOpen, onClose }) {
                     </div>
 
                     <div className="site-search__results" aria-live="polite">
-                        {hasQuery && isLoading && (
+                        {pending && (
                             <div className="site-search__skeleton" aria-hidden="true"><span /><span /><span /></div>
                         )}
 
-                        {hasQuery && !isLoading && failed && (
-                            <p className="site-search__empty">{t('partnerHospitalsV2.error.title')}</p>
-                        )}
+                        {failed && <p className="site-search__empty">{t('navbar.searchFailed')}</p>}
 
-                        {hasQuery && !isLoading && !failed && results?.length === 0 && (
-                            <p className="site-search__empty">{t('navbar.noResults')}</p>
-                        )}
+                        {empty && <p className="site-search__empty">{t('navbar.noResults')}</p>}
 
-                        {results?.map((group) => (
-                            <div key={group.key} className="site-search__group">
-                                <p className="site-search__title">{group.title}</p>
-                                <ul>
-                                    {group.items.map((item) => (
-                                        <li key={item.id}>
-                                            <Link to={item.to} className="site-search__result" onClick={close}>
-                                                <ResultThumb src={item.img} />
-                                                <span className="site-search__name">{item.name}</span>
-                                                <ArrowRight className="site-search__arrow flip-rtl" size={16} strokeWidth={1.75} aria-hidden="true" />
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
+                        {groups.map((group) => (
+                            <div key={group.type} className="site-search__group">
+                                <p className="site-search__title">{t(GROUP_TITLES[group.type])}</p>
+                                <ul>{group.items.map(renderItem)}</ul>
                             </div>
                         ))}
 

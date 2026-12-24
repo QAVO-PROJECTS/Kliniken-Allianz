@@ -3,24 +3,31 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import {
     useDeleteSanatoriumMutation, useGetSanatoriumByIdQuery, usePostSanatoriumMutation, usePutSanatoriumMutation,
 } from "../../../api/userApi.js";
-import i18n from "../../../i18n/index.js";
 import { SANATORIUM_CARD_IMAGES, SANATORIUM_IMAGES } from "../../../config/mediaUrls.js";
+import { sanatoriumPath } from "../../../config/recordSlug.js";
 import ConfirmDialog from "../../../components/admin/ConfirmDialog/index.jsx";
+import CitySelect from "../../../components/admin/cms/CitySelect.jsx";
 import LangTabs from "../../../components/admin/cms/LangTabs.jsx";
 import LocaleBadges from "../../../components/admin/cms/LocaleBadges.jsx";
 import MediaField from "../../../components/admin/cms/MediaField.jsx";
+import { PublishBadge, PublishFields, STATUS } from "../../../components/admin/cms/Publish.jsx";
 import RepeaterList from "../../../components/admin/cms/RepeaterList.jsx";
 import UnsavedBar from "../../../components/admin/cms/UnsavedBar.jsx";
-import { CMS_LOCALES, missingLocales } from "../../../components/admin/cms/locales.js";
+import { altFieldErrors, altPatch } from "../../../components/admin/cms/apiForm.js";
+import { missingLocales } from "../../../components/admin/cms/locales.js";
 import { youtubeId } from "../../../components/admin/cms/media.js";
-import { AlertIcon, ArrowLeftIcon, ChevronDownIcon, CloseIcon, PlusIcon } from "../../../components/admin/CmsIcons.jsx";
-import TextDrawer from "./TextDrawer.jsx";
+import { serverErrors } from "../../../components/admin/cms/serverErrors.js";
+import { moveItem } from "../../../components/admin/cms/useSortable.js";
+import { AlertIcon, ArrowLeftIcon, CloseIcon, PlusIcon } from "../../../components/admin/CmsIcons.jsx";
+import ItemDrawer from "./ItemDrawer.jsx";
 import {
-    ROOM_TYPES, activeRooms, changeSummary, createForm, emptyTexts, readRooms, readServices, texts, updateForm, validateSanatorium,
+    GALLERY_MAX, SERVER_FIELDS, changeSummary, createForm, emptyTexts, readRooms, readServices, sanatoriumGallery, texts, updateForm, validateSanatorium,
 } from "./sanatoriumModel.js";
 import "../clinics/clinics.scss";
 
 const LABEL = { az: "AZ", ru: "RU", en: "EN", ar: "AR" };
+/** API: a video link is at most 300 characters. */
+const VIDEO_MAX = 300;
 const snippet = (t) => (t.length > 90 ? `${t.slice(0, 90).trim()}…` : t);
 
 function SanatoriumFormPage() {
@@ -45,13 +52,21 @@ function SanatoriumFormPage() {
 }
 
 const initialValues = (item) => ({
+    city: item?.cityId ?? "",
+    // The site's URLs use the English slug (recordSlug); older sanatoriums may only have the AZ one.
+    slug: item ? item.slugEng || item.slug || "" : "",
+    status: item ? item.status || STATUS.PUBLISHED : STATUS.DRAFT,
+    order: item?.sortOrder ? String(item.sortOrder) : "",
     names: item ? texts(item, "name") : emptyTexts(),
     descriptions: item ? texts(item, "description") : emptyTexts(),
-    rooms: item ? readRooms(item) : Object.fromEntries(ROOM_TYPES.map((r) => [r.key, emptyTexts()])),
-    services: item ? readServices(item) : [],
+    mainAlt: item ? texts(item, "cardImageAlt") : emptyTexts(),
+    rooms: readRooms(item),
+    services: readServices(item),
     videos: item?.videos ?? [],
     mainFile: null,
+    gallery: sanatoriumGallery(item),
     newImages: [],
+    newAlts: [],
     removedImages: [],
 });
 
@@ -69,8 +84,11 @@ function SanatoriumForm({ item }) {
     const [values, setValues] = useState(start);
     const [lng, setLng] = useState("az");
     const [errors, setErrors] = useState({});
-    const [submitted, setSubmitted] = useState(false);
+    // The rules of the last save attempt ("draft" | "publish" | "keep"); fields re-check with them.
+    const [submitted, setSubmitted] = useState(null);
     const [failure, setFailure] = useState("");
+    // Which header button saves: "draft" (Qaralama kimi saxla / Qaralamaya keçir) or "primary".
+    const [busyButton, setBusyButton] = useState(null);
     const [drawer, setDrawer] = useState(null);
     const [videoUrl, setVideoUrl] = useState("");
     const [videoError, setVideoError] = useState("");
@@ -78,7 +96,6 @@ function SanatoriumForm({ item }) {
     const saving = creating || updating;
     const dirty = JSON.stringify(values) !== JSON.stringify(start) || values.mainFile !== null || values.newImages.length > 0;
 
-    useEffect(() => { i18n.loadLanguages(CMS_LOCALES); }, []);
     useEffect(() => {
         if (!dirty) return undefined;
         const onUnload = (e) => { e.preventDefault(); e.returnValue = ""; };
@@ -86,40 +103,56 @@ function SanatoriumForm({ item }) {
         return () => window.removeEventListener("beforeunload", onUnload);
     }, [dirty]);
 
+    const hasMainOf = (v) => Boolean(v.mainFile || item?.sanatoriumCardImage);
     const set = (patch) => setValues((v) => {
         const next = { ...v, ...patch };
-        if (submitted) setErrors(validateSanatorium(next, { isNew }));
+        if (submitted) setErrors(validateSanatorium(next, { isNew, mode: submitted, hasMain: hasMainOf(next) }));
         return next;
     });
     const setText = (field, value) => set({ [field]: { ...values[field], [lng]: value } });
 
     const name = values.names.az.trim() || item?.name || "Yeni sanatoriya";
-    const gallery = (item?.images ?? []).filter((f) => !values.removedImages.includes(f)).map((f) => ({ file: f, url: SANATORIUM_IMAGES + f }));
-    const roomKeys = activeRooms(values.rooms);
-    const freeRooms = ROOM_TYPES.filter((r) => !roomKeys.includes(r.key));
-    const beforeRooms = item ? activeRooms(readRooms(item)) : [];
+    const gallery = values.gallery.map((g) => ({ file: g.name, url: SANATORIUM_IMAGES + g.name, alt: g.alt }));
+    const savedPath = item ? `/az${sanatoriumPath(item)}` : "";
+    const slugPath = `/az/sanatoriums/${values.slug.trim() || "{slug}"}`;
 
-    const submit = async (e) => {
-        e?.preventDefault();
+    /**
+     * `as`: the status of the button pressed (new sanatorium, or "Qaralamaya keçir"), else
+     * the radio's. `button` says which header button shows the busy label.
+     */
+    const submit = async (e, as, button = "primary") => {
+        e?.preventDefault?.();
         if (saving) return;
-        setSubmitted(true);
+        const status = as ?? values.status;
+        const statusToSend = isNew || status !== start.status ? status : null;
+        const mode = status === STATUS.DRAFT ? "draft" : statusToSend ? "publish" : "keep";
+        setSubmitted(mode);
         setFailure("");
-        const found = validateSanatorium(values, { isNew });
+        const found = validateSanatorium(values, { isNew, mode, hasMain: hasMainOf(values) });
         setErrors(found);
         if (Object.keys(found).length) {
             if (found.name) setLng("az");
             requestAnimationFrame(() => summaryRef.current?.focus());
             return;
         }
+        setBusyButton(button);
         try {
-            await i18n.loadLanguages(CMS_LOCALES);
-            if (isNew) await postSanatorium(createForm(values)).unwrap();
-            else await putSanatorium(updateForm(values, item)).unwrap();
+            if (isNew) await postSanatorium(createForm(values, status)).unwrap();
+            else await putSanatorium(updateForm(values, item, statusToSend)).unwrap();
             setValues(start); // no unload prompt on the way out
-            navigate("/admin/sanatoriums", { state: { flash: isNew ? `${name} əlavə edildi və saytda dərc olundu.` : `${name} yadda saxlanıldı.` } });
-        } catch {
-            setFailure("Server dəyişikliyi qəbul etmədi. Bir az sonra yenidən cəhd edin; daxil etdiyiniz məlumat silinməyib.");
+            const flash = isNew
+                ? status === STATUS.PUBLISHED ? `${name} əlavə edildi və saytda dərc olundu.` : `${name} qaralama kimi saxlanıldı.`
+                : statusToSend === STATUS.DRAFT ? `${name} qaralamaya keçirildi: saytda görünmür.`
+                    : statusToSend === STATUS.PUBLISHED ? `${name} saytda dərc olundu.` : `${name} yadda saxlanıldı.`;
+            navigate("/admin/sanatoriums", { state: { flash } });
+        } catch (error) {
+            const { fields, failure: text } = serverErrors(error, SERVER_FIELDS);
+            setErrors(fields);
+            setFailure(text);
+            if (fields.name) setLng("az");
             requestAnimationFrame(() => summaryRef.current?.focus());
+        } finally {
+            setBusyButton(null);
         }
     };
 
@@ -133,25 +166,29 @@ function SanatoriumForm({ item }) {
         setVideoError("");
     };
 
-    const saveDrawer = (text, type) => {
-        if (drawer.kind === "room") {
-            const rooms = { ...values.rooms };
-            if (drawer.key && drawer.key !== type) rooms[drawer.key] = emptyTexts();
-            rooms[type] = text;
-            set({ rooms });
-        } else if (drawer.index === null) {
-            set({ services: [...values.services, { id: null, names: text, nameAlm: "", key: `new-${Date.now()}` }] });
-        } else {
-            set({ services: values.services.map((s, i) => (i === drawer.index ? { ...s, names: text } : s)) });
-        }
+    const listOf = (kind) => (kind === "room" ? "rooms" : "services");
+    const saveDrawer = ({ names, descriptions }) => {
+        const field = listOf(drawer.kind);
+        const list = values[field];
+        set({
+            [field]: drawer.index === null
+                ? [...list, { id: null, key: `new-${Date.now()}`, names, descriptions }]
+                : list.map((x, i) => (i === drawer.index ? { ...x, names, descriptions } : x)),
+        });
         setDrawer(null);
     };
 
     const errorList = Object.values(errors);
-    const roomType = (key) => ROOM_TYPES.find((r) => r.key === key);
+    const err = (key) => errors[key] && <p className="cms-field-error" id={`${id}-${key}-err`}><AlertIcon size={16} />{errors[key]}</p>;
+    const desc = (key, hint) => (errors[key] ? `${id}-${key}-err` : hint);
+    const publishing = submitted === "publish";
+    const draftButton = isNew ? "Qaralama kimi saxla" : start.status === STATUS.PUBLISHED ? "Qaralamaya keçir" : "";
+    const draftBusy = saving && busyButton === "draft";
+    const primaryBusy = saving && !draftBusy;
+    const room = drawer?.kind === "room";
 
     return (
-        <form className="cms-page cms-clinic-form" onSubmit={submit} noValidate>
+        <form className="cms-page cms-clinic-form" onSubmit={(e) => submit(e, isNew ? STATUS.PUBLISHED : undefined)} noValidate>
             <title>{`${isNew ? "Yeni sanatoriya" : name} | Sanatoriyalar | Kliniken Allianz CMS`}</title>
             <nav className="cms-crumbs" aria-label="Breadcrumb">
                 <ol>
@@ -164,15 +201,20 @@ function SanatoriumForm({ item }) {
                 <div className="cms-head__text">
                     <div className="cms-head__title">
                         <h1>{isNew ? "Yeni sanatoriya" : name}</h1>
-                        {!isNew && <span className="cms-publish">Dərc olunub</span>}
+                        {!isNew && <PublishBadge status={start.status} />}
                     </div>
-                    <p>{isNew ? "Yeni sanatoriya · məcburi sahələr * ilə işarələnib" : `Redaktə et · /az/sanatoriums/${item.id}`}</p>
+                    <p>{isNew ? "Yeni sanatoriya · məcburi sahələr * ilə işarələnib" : `Redaktə et · ${savedPath}`}</p>
                 </div>
                 <div className="cms-head__tools">
                     <Link to="/admin/sanatoriums" className="cms-text-btn cms-text-btn--icon"><ArrowLeftIcon size={20} />Siyahıya qayıt</Link>
-                    {/* "Qaralamaya keçir": hidden until the API has a publish status. */}
-                    <button type="submit" className="cms-btn cms-btn--primary cms-btn--md" aria-busy={saving || undefined}>
-                        {saving ? "Yadda saxlanılır…" : isNew ? "Dərc et" : "Yadda saxla"}
+                    {draftButton && (
+                        <button type="button" className="cms-btn cms-btn--outline cms-btn--md" onClick={() => submit(null, STATUS.DRAFT, "draft")}
+                            aria-busy={draftBusy || undefined}>
+                            {draftBusy ? "Yadda saxlanılır…" : draftButton}
+                        </button>
+                    )}
+                    <button type="submit" className="cms-btn cms-btn--primary cms-btn--md" aria-busy={primaryBusy || undefined}>
+                        {primaryBusy ? "Yadda saxlanılır…" : isNew ? "Dərc et" : "Yadda saxla"}
                     </button>
                 </div>
             </div>
@@ -181,7 +223,7 @@ function SanatoriumForm({ item }) {
                 <div className="cms-alert cms-alert--danger" role="alert" tabIndex={-1} ref={summaryRef}>
                     <AlertIcon size={18} />
                     <div>
-                        <strong>{failure ? "Yadda saxlamaq alınmadı" : `Yadda saxlamaq mümkün olmadı — ${errorList.length} xəta`}</strong>
+                        <strong>{failure ? "Yadda saxlamaq alınmadı" : `${publishing ? "Dərc etmək" : "Yadda saxlamaq"} mümkün olmadı — ${errorList.length} xəta`}</strong>
                         <p>{failure || `${errorList.join(", ")}. Daxil etdiyiniz məlumat silinməyib.`}</p>
                     </div>
                 </div>
@@ -199,8 +241,8 @@ function SanatoriumForm({ item }) {
                                         <input id={`${id}-name-${lng}`} value={values.names[lng]} onChange={(e) => setText("names", e.target.value)}
                                             dir={lng === "ar" ? "rtl" : undefined} aria-required={lng === "az" || undefined}
                                             aria-invalid={lng === "az" && errors.name ? true : undefined}
-                                            aria-describedby={lng === "az" && errors.name ? `${id}-name-err` : undefined} />
-                                        {lng === "az" && errors.name && <p className="cms-field-error" id={`${id}-name-err`}><AlertIcon size={16} />{errors.name}</p>}
+                                            aria-describedby={lng === "az" ? desc("name") : undefined} />
+                                        {lng === "az" && err("name")}
                                     </div>
                                     <div className="cms-input">
                                         <label htmlFor={`${id}-desc-${lng}`}>Təsvir ({LABEL[lng]})</label>
@@ -210,43 +252,68 @@ function SanatoriumForm({ item }) {
                                     </div>
                                 </div>
                             </LangTabs>
+                            {/* Every sanatorium is in Azerbaijan: only the city is chosen (GET /City/get-all-cities?countryId=azerbaijan). */}
                             <div className="cms-input">
-                                <label htmlFor={`${id}-place`}>Yer (ölkə · şəhər)</label>
-                                <span className="cms-select">
-                                    <select id={`${id}-place`} disabled aria-describedby={`${id}-place-hint`}>
-                                        <option>Azərbaycan · Şəhər (təsdiq gözləyir)</option>
-                                    </select>
-                                    <ChevronDownIcon size={16} />
-                                </span>
-                                <p className="cms-input__hint" id={`${id}-place-hint`}>Ölkə: Azərbaycan (sabit). Şəhər backend-də sahə əlavə olunanda seçiləcək.</p>
+                                <label htmlFor={`${id}-city`}>Yer (ölkə · şəhər) <span className="cms-req" aria-hidden="true">*</span></label>
+                                <CitySelect id={`${id}-city`} countryId="azerbaijan" value={values.city} onChange={(city) => set({ city })}
+                                    current={item?.cityId && item.cityId === values.city ? item.city : ""}
+                                    optionLabel={(city) => `Azərbaycan · ${city}`}
+                                    required invalid={Boolean(errors.city)} describedBy={desc("city", `${id}-place-hint`)} />
+                                {err("city")}
+                                <p className="cms-input__hint" id={`${id}-place-hint`}>Ölkə: Azərbaycan (sabit)</p>
+                            </div>
+                            {/* One slug for every language: the site's URLs use it under each /az|ru|en|ar/ prefix. */}
+                            <div className="cms-input">
+                                <label htmlFor={`${id}-slug`}>Slug <span className="cms-req" aria-hidden="true">*</span></label>
+                                <input id={`${id}-slug`} value={values.slug} onChange={(e) => set({ slug: e.target.value })}
+                                    placeholder="avtomatik yaradılır" dir="ltr" maxLength={200} spellCheck={false} autoCapitalize="off" autoComplete="off"
+                                    aria-invalid={errors.slug ? true : undefined} aria-describedby={desc("slug", `${id}-url`)} />
+                                {err("slug")}
+                                <p className="cms-input__hint" id={`${id}-url`}>URL: {slugPath} · unikal</p>
                             </div>
                         </div>
                     </section>
 
                     <section className="cms-card cms-panel" aria-labelledby={`${id}-media`}>
                         <h2 id={`${id}-media`}>Media</h2>
-                        <p className="cms-panel__hint">Əsas foto, qalereya və istəyə bağlı YouTube videoları.</p>
+                        <p className="cms-panel__hint">Əsas foto, qalereya ({GALLERY_MAX}) və istəyə bağlı YouTube videoları. Alt mətn məcburidir.</p>
                         <MediaField
                             mainUrl={item?.sanatoriumCardImage ? SANATORIUM_CARD_IMAGES + item.sanatoriumCardImage : ""}
                             mainFile={values.mainFile}
                             onMain={(file) => set({ mainFile: file })}
                             gallery={gallery}
                             newImages={values.newImages}
-                            onAdd={(files) => set({ newImages: [...values.newImages, ...files] })}
-                            onRemoveExisting={(file) => set({ removedImages: [...values.removedImages, file] })}
-                            onRemoveNew={(i) => set({ newImages: values.newImages.filter((_, j) => j !== i) })}
+                            onAdd={(files) => set({ newImages: [...values.newImages, ...files], newAlts: [...values.newAlts, ...files.map(emptyTexts)] })}
+                            onRemoveExisting={(file) => set({
+                                gallery: values.gallery.filter((g) => g.name !== file),
+                                removedImages: [...values.removedImages, file],
+                            })}
+                            onRemoveNew={(i) => set({
+                                newImages: values.newImages.filter((_, j) => j !== i),
+                                newAlts: values.newAlts.filter((_, j) => j !== i),
+                            })}
                             error={errors.image}
+                            max={GALLERY_MAX}
+                            onMove={(from, to) => set({ gallery: moveItem(values.gallery, from, to) })}
+                            alts={{
+                                main: values.mainAlt, fresh: values.newAlts, required: true,
+                                onChange: (key, altLng, value) => set(altPatch(values, key, altLng, value)),
+                                errors: altFieldErrors(errors, values),
+                            }}
                         />
+                        {err("gallery")}
                         <div className="cms-input">
                             <label htmlFor={`${id}-video`}>Video · istəyə bağlı</label>
                             <div className="cms-inline-add">
-                                <input id={`${id}-video`} type="url" inputMode="url" placeholder="https://youtu.be/…" value={videoUrl}
+                                <input id={`${id}-video`} type="url" inputMode="url" placeholder="https://youtu.be/…" value={videoUrl} maxLength={VIDEO_MAX}
                                     onChange={(e) => { setVideoUrl(e.target.value); setVideoError(""); }}
                                     onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addVideo(); } }}
-                                    aria-invalid={videoError ? true : undefined} aria-describedby={videoError ? `${id}-video-err` : undefined} />
+                                    aria-invalid={videoError || errors.videos ? true : undefined}
+                                    aria-describedby={videoError ? `${id}-video-err` : desc("videos")} />
                                 <button type="button" className="cms-btn cms-btn--outline" onClick={addVideo}><PlusIcon size={20} />Əlavə et</button>
                             </div>
                             {videoError && <p className="cms-field-error" id={`${id}-video-err`}><AlertIcon size={16} />{videoError}</p>}
+                            {!videoError && err("videos")}
                         </div>
                         {values.videos.length > 0 && (
                             <ul className="cms-videos">
@@ -269,20 +336,19 @@ function SanatoriumForm({ item }) {
                             <p className="cms-panel__hint">Otaq tipləri · əlavə edin, redaktə edin və ya silin</p>
                         </div>
                         <RepeaterList
-                            items={roomKeys.map((key) => ({
-                                key,
-                                title: `${roomType(key).label}${beforeRooms.includes(key) ? "" : " · yeni"}`,
-                                subtitle: beforeRooms.includes(key) ? snippet(values.rooms[key].az) : "Yadda saxlanmayıb",
-                                isNew: !beforeRooms.includes(key),
+                            items={values.rooms.map((r, i) => ({
+                                key: r.id ?? r.key ?? `room-${i}`,
+                                title: `${r.names.az || "—"}${r.id ? "" : " · yeni"}`,
+                                subtitle: r.id ? snippet(r.descriptions.az) : "Yadda saxlanmayıb",
+                                isNew: !r.id,
                             }))}
-                            onEdit={(i) => setDrawer({ kind: "room", key: roomKeys[i] })}
-                            onRemove={(i) => set({ rooms: { ...values.rooms, [roomKeys[i]]: emptyTexts() } })}
-                            onAdd={() => setDrawer({ kind: "room", key: null })}
+                            onEdit={(i) => setDrawer({ kind: "room", index: i })}
+                            onRemove={(i) => set({ rooms: values.rooms.filter((_, j) => j !== i) })}
+                            onAdd={() => setDrawer({ kind: "room", index: null })}
                             addLabel="Otaq əlavə et"
-                            addDisabled={!freeRooms.length}
-                            addHint="Üç otaq tipinin hamısı əlavə olunub."
                             emptyText="Hələ otaq əlavə olunmayıb."
                         />
+                        {err("rooms")}
                     </section>
 
                     <section className="cms-card cms-panel" aria-labelledby={`${id}-services`}>
@@ -303,31 +369,23 @@ function SanatoriumForm({ item }) {
                             addLabel="Xidmət əlavə et"
                             emptyText="Hələ xidmət əlavə olunmayıb."
                         />
+                        {err("services")}
                     </section>
                 </div>
 
                 <aside className="cms-detail__side" aria-label="Dərc, səhifələr və tərcümələr">
                     <section className="cms-card cms-panel" aria-labelledby={`${id}-publish`}>
                         <h2 id={`${id}-publish`}>Dərc vəziyyəti</h2>
-                        <fieldset disabled aria-describedby={`${id}-publish-hint`}>
-                            <legend className="visually-hidden">Dərc vəziyyəti</legend>
-                            <div className="cms-radios">
-                                <label className="cms-radio"><input type="radio" name={`${id}-pub`} readOnly /><span className="cms-radio__dot" aria-hidden="true" />Qaralama</label>
-                                <label className="cms-radio is-checked"><input type="radio" name={`${id}-pub`} checked readOnly /><span className="cms-radio__dot" aria-hidden="true" />Dərc olunub</label>
-                            </div>
-                            <div className="cms-input">
-                                <label htmlFor={`${id}-order`}>Sıra</label>
-                                <input id={`${id}-order`} placeholder="—" />
-                            </div>
-                        </fieldset>
-                        <p className="cms-panel__hint" id={`${id}-publish-hint`}>Saxlanan sanatoriya saytda dərhal görünür. Qaralama və sıra backend-də bu sahələr əlavə olunanda aktiv olacaq.</p>
+                        <PublishFields id={id} status={values.status} onStatus={(status) => set({ status })}
+                            order={values.order} onOrder={(order) => set({ order })}
+                            orderHint="Siyahıdakı mövqe" orderError={errors.sortOrder} />
                     </section>
 
                     <section className="cms-card cms-panel" aria-labelledby={`${id}-pages`}>
                         <h2 id={`${id}-pages`}>Göstərildiyi səhifələr</h2>
                         <p className="cms-panel__hint">Bir məzmun qeydi bütün ictimai səhifələrdə istifadə olunur — dəyişiklik hər yerdə eyni anda görünür.</p>
                         <dl className="cms-pages-list">
-                            <div><dt>Detal səhifəsi</dt><dd>/az/sanatoriums/{item?.id ?? "{id}"}</dd></div>
+                            <div><dt>Detal səhifəsi</dt><dd>{savedPath || slugPath}</dd></div>
                             <div><dt>Siyahı</dt><dd>/az/sanatoriums</dd></div>
                             <div><dt>İstiqamət</dt><dd>Azərbaycan → Bərpa və sağlamlıq → Sanatoriyalar</dd></div>
                             <div><dt>Sağlamlıq turizmi</dt><dd>/az/services/wellness → Sanatoriyalara səfər</dd></div>
@@ -358,31 +416,20 @@ function SanatoriumForm({ item }) {
             {dirty && (
                 <UnsavedBar
                     message={changeSummary(values, item)}
-                    onCancel={() => { setValues(start); setErrors({}); setSubmitted(false); }}
+                    onCancel={() => { setValues(start); setErrors({}); setSubmitted(null); setFailure(""); }}
                     onSave={() => submit()}
                     saving={saving}
                 />
             )}
 
-            {drawer?.kind === "room" && (
-                <TextDrawer
-                    title={drawer.key ? "Otağı redaktə et" : "Otaq əlavə et"}
-                    subtitle={`${name} · otaq təsviri`}
-                    fieldLabel="Otaq təsviri"
-                    multiline
-                    initial={drawer.key ? values.rooms[drawer.key] : emptyTexts()}
-                    types={(drawer.key ? [roomType(drawer.key), ...freeRooms] : freeRooms).map((r) => ({ value: r.key, label: r.label }))}
-                    initialType={drawer.key ?? freeRooms[0]?.key}
-                    onSave={saveDrawer}
-                    onClose={() => setDrawer(null)}
-                />
-            )}
-            {drawer?.kind === "service" && (
-                <TextDrawer
-                    title={drawer.index === null ? "Xidmət əlavə et" : "Xidməti redaktə et"}
-                    subtitle={`${name} · müalicə xidməti`}
-                    fieldLabel="Xidmət adı"
-                    initial={drawer.index === null ? emptyTexts() : values.services[drawer.index].names}
+            {drawer && (
+                <ItemDrawer
+                    key={`${drawer.kind}-${drawer.index}`}
+                    title={drawer.index === null ? (room ? "Otaq əlavə et" : "Xidmət əlavə et") : (room ? "Otağı redaktə et" : "Xidməti redaktə et")}
+                    subtitle={`${name} · ${room ? "otaq" : "müalicə xidməti"}`}
+                    nameLabel={room ? "Otaq adı" : "Xidmət adı"}
+                    descriptionLabel={room ? "Otaq təsviri" : "Xidmət təsviri"}
+                    initial={drawer.index === null ? { names: emptyTexts(), descriptions: emptyTexts() } : values[listOf(drawer.kind)][drawer.index]}
                     onSave={saveDrawer}
                     onClose={() => setDrawer(null)}
                 />

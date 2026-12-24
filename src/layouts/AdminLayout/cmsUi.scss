@@ -1198,7 +1198,43 @@
   span { overflow: hidden; color: var(--text-secondary); font-size: 13px; line-height: 19px; text-overflow: ellipsis; white-space: nowrap; }
 }
 .cms-repeater__add { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); .cms-btn:disabled { opacity: 0.5; cursor: not-allowed; } }
+// Alt text per image (Figma "Field · Alt mətn", one per photo) and the order handles.
+.cms-media__alts { display: flex; flex-direction: column; gap: var(--space-3); }
+.cms-media__alts-title { font-size: 16px; font-weight: 500; line-height: 24px; }
+.cms-media__alt-list.cms-media__alt-list { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.cms-media__alt {
+  border-radius: var(--radius-md);
+  &.is-dragging { position: relative; z-index: 1; background: var(--c-primary-50); box-shadow: 0 8px 24px -8px rgba(12, 17, 29, 0.25); }
+}
+.cms-media__alt-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  input { flex: 1; min-width: 0; }
+}
+.cms-media__alt-thumb { flex: none; width: 75px; height: 50px; border-radius: var(--radius-sm); background: var(--c-gray-100); object-fit: cover; }
+.cms-media__alt-gap { flex: none; width: 20px; }
+.cms-publish--draft { background: #fffaeb; color: #b54708; }
+.cms-publish--off { background: var(--bg-subtle); color: var(--text-secondary); }
+// Review poster (4:5; not in the admin frames): 240px wide like the hotel's main photo (237:45448), so it stays compact.
+.cms-poster .cms-media__grid.is-single { grid-template-columns: minmax(0, 240px); }
+// Review video (Figma 241:49290): one 16:9 frame across the card; a portrait video sits inside it.
+.cms-media__main.is-video {
+  aspect-ratio: 16 / 9;
+  video { display: block; width: 100%; height: 100%; background: #0c111d; object-fit: contain; }
+}
 .cms-media__grid.is-single { grid-template-columns: minmax(0, 360px); }
 .cms-media__grid.is-gallery { grid-template-columns: minmax(0, 1fr); .cms-media__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cms-media__tile.is-invalid { outline: 1px solid var(--c-danger); } }
+// Figma hotel (237:45448 · tablet 237:46195): the main photo (240) and 3 frames (112) in one row;
+// mobile (237:46660) keeps the shared layout: the photo, then the frames two by two.
+.cms-media__grid.is-row {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  .cms-media__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; }
+  @include down($bp-md) {
+    grid-template-columns: minmax(0, 1fr);
+    .cms-media__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}
 .cms-table .cms-locales { flex-wrap: nowrap; }
 @include down($bp-md) { .cms-table .cms-hide-sm { display: none; } }

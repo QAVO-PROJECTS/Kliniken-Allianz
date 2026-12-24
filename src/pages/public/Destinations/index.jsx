@@ -1,10 +1,11 @@
 import './destinations.scss';
 import { useTranslation } from 'react-i18next';
 
-import { COUNTRIES } from '../../../config/countries.js';
+import { useCountries } from '../../../features/site/countryOrder.js';
 import PageHead from '../../../components/patterns/PageHead.jsx';
 import DestinationEditorialCard from '../../../components/patterns/DestinationEditorialCard.jsx';
 import ContactBand from '../../../components/patterns/ContactBand.jsx';
+import SeoTags from '../../../features/site/SeoTags.jsx';
 
 /**
  * V2 "İstiqamətlər" landing (Figma 62:4962): page head, three editorial
@@ -12,11 +13,12 @@ import ContactBand from '../../../components/patterns/ContactBand.jsx';
  */
 function Destinations() {
     const { t } = useTranslation();
+    const countries = useCountries();
     const title = t('destinationsV2.title');
 
     return (
         <div className="dest-v2">
-            <title>{`${title} | Kliniken Allianz`}</title>
+            <SeoTags title={`${title} | Kliniken Allianz`} />
 
             <section className="dest-v2__intro wrap" aria-labelledby="destinations-title">
                 <PageHead
@@ -28,7 +30,7 @@ function Destinations() {
                 />
 
                 <ul className="dest-v2__cards">
-                    {COUNTRIES.map((country, i) => (
+                    {countries.map((country, i) => (
                         <li key={country.key} className="dest-v2__slot">
                             <DestinationEditorialCard
                                 to={country.to}

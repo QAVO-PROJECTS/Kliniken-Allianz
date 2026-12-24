@@ -10,7 +10,7 @@ import {
 } from "../../../api/userApi.js";
 import { CATEGORY_IMAGES } from "../../../config/mediaUrls.js";
 import { getLocalizedText } from "../../../i18n/getLocalizedText.js";
-import { CONTACT } from "../../../components/layout/contactInfo.js";
+import { useContactDetails } from "../../../features/site/contactDetails.js";
 import PageHeader from "../../../components/ui/PageHeader/index.jsx";
 import ClinicGridCard from "../../../components/cards/ClinicGridCard/index.jsx";
 import InquiryForm from "../Clinics/shared/InquiryForm.jsx";
@@ -35,6 +35,7 @@ function CategoryMark({ file }) {
  */
 function ServiceView({ service }) {
     const { t } = useTranslation();
+    const contact = useContactDetails();
     const [showAll, setShowAll] = useState(false);
     const [postServiceContact] = usePostContactServiceMutation();
 
@@ -187,7 +188,7 @@ function ServiceView({ service }) {
                             </li>
                             <li>
                                 <Mail size={18} strokeWidth={1.75} className="md-facts__icon" aria-hidden="true" />
-                                <a href={`mailto:${CONTACT.email}`} translate="no">{CONTACT.email}</a>
+                                <a href={`mailto:${contact.email}`} translate="no">{contact.email}</a>
                             </li>
                         </ul>
                     </div>

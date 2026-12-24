@@ -5,15 +5,22 @@ import {
 } from "../../../api/userApi.js";
 import i18n from "../../../i18n/index.js";
 import { CLINIC_CARD_IMAGES, CLINIC_IMAGES } from "../../../config/mediaUrls.js";
-import { clinicCountry } from "../../../config/countries.js";
+import { clinicCountry, clinicPath } from "../../../config/countries.js";
 import ConfirmDialog from "../../../components/admin/ConfirmDialog/index.jsx";
+import CitySelect from "../../../components/admin/cms/CitySelect.jsx";
 import LangTabs from "../../../components/admin/cms/LangTabs.jsx";
 import LocaleBadges from "../../../components/admin/cms/LocaleBadges.jsx";
 import { CMS_LOCALES, missingLocales } from "../../../components/admin/cms/locales.js";
 import { AlertIcon, ArrowLeftIcon, ChevronDownIcon } from "../../../components/admin/CmsIcons.jsx";
 import MediaField from "../../../components/admin/cms/MediaField.jsx";
+import { PublishBadge, PublishFields, STATUS } from "../../../components/admin/cms/Publish.jsx";
+import { serverErrors } from "../../../components/admin/cms/serverErrors.js";
 import UnsavedBar from "../../../components/admin/cms/UnsavedBar.jsx";
-import { COUNTRY_KEYS, countryName, createForm, texts, updateForm, validateClinic } from "./clinicModel.js";
+import { moveItem } from "../../../components/admin/cms/useSortable.js";
+import { altFieldErrors, altPatch } from "../../../components/admin/cms/apiForm.js";
+import {
+    COUNTRY_KEYS, GALLERY_MAX, SERVER_FIELDS, clinicGallery, countryName, createForm, texts, updateForm, validateClinic,
+} from "./clinicModel.js";
 import "./clinics.scss";
 
 const LABEL = { az: "AZ", ru: "RU", en: "EN", ar: "AR" };
@@ -54,23 +61,33 @@ function ClinicForm({ clinic }) {
 
     const start = useMemo(() => ({
         country: clinic ? clinicCountry(clinic) ?? "" : "",
+        city: clinic?.cityId ?? "",
+        // The site's URLs use the English slug (recordSlug); older clinics may only have the AZ one.
+        slug: clinic ? clinic.slugEng || clinic.slug || "" : "",
+        status: clinic ? clinic.status || STATUS.PUBLISHED : STATUS.DRAFT,
+        order: clinic?.sortOrder ? String(clinic.sortOrder) : "",
         names: clinic ? texts(clinic, "name") : empty(),
         descriptions: clinic ? texts(clinic, "description") : empty(),
+        mainAlt: clinic ? texts(clinic, "cardImageAlt") : empty(),
         services: (clinic?.services ?? []).map((s) => s.id),
         mainFile: null,
+        gallery: clinicGallery(clinic),
         newImages: [],
+        newAlts: [],
         removedImages: [],
     }), [clinic]);
     const [values, setValues] = useState(start);
     const [lng, setLng] = useState("az");
     const [errors, setErrors] = useState({});
-    const [submitted, setSubmitted] = useState(false);
+    // The rules of the last save attempt ("draft" | "publish" | "keep"); fields re-check with them.
+    const [submitted, setSubmitted] = useState(null);
     const [failure, setFailure] = useState("");
     const [touched, setTouched] = useState(false);
+    const [savingAs, setSavingAs] = useState(null);
     const [confirmDelete, setConfirmDelete] = useState(false);
     const saving = creating || updating;
 
-    // Country names in every language are written to the location fields on save.
+    // Country names (the select) come from the translation files.
     useEffect(() => { i18n.loadLanguages(CMS_LOCALES); }, []);
     useEffect(() => {
         if (!touched) return undefined;
@@ -79,43 +96,60 @@ function ClinicForm({ clinic }) {
         return () => window.removeEventListener("beforeunload", onUnload);
     }, [touched]);
 
+    const hasMainOf = (v) => Boolean(v.mainFile || clinic?.clinicCardImage);
     const set = (patch) => {
         setTouched(true);
         setValues((v) => {
             const next = { ...v, ...patch };
-            if (submitted) setErrors(validateClinic(next, { isNew }));
+            if (submitted) setErrors(validateClinic(next, { isNew, mode: submitted, hasMain: hasMainOf(next) }));
             return next;
         });
     };
     const setText = (field, value) => set({ [field]: { ...values[field], [lng]: value } });
 
+
     const services = useMemo(() => (Array.isArray(servicesData?.data) ? servicesData.data : []), [servicesData]);
     const legacyCountry = clinic && !clinicCountry(clinic) ? clinic.location : "";
-    const gallery = (clinic?.clinicImages ?? []).filter((f) => !values.removedImages.includes(f)).map((f) => ({ file: f, url: CLINIC_IMAGES + f }));
+    const gallery = values.gallery.map((g) => ({ file: g.name, url: CLINIC_IMAGES + g.name, alt: g.alt }));
     const name = values.names.az.trim() || clinic?.name || "Yeni klinika";
-    const urlPath = values.country ? `/az/partner-hospitals/${values.country}/${clinic?.id ?? "{id}"}` : "";
+    const savedPath = clinic ? `/az${clinicPath(clinic)}` : "";
+    const slugPath = `/az/partner-hospitals/${values.country || "{ölkə}"}/${values.slug.trim() || "{slug}"}`;
 
-    const submit = async (e) => {
-        e?.preventDefault();
+
+    /** `as`: the status of the button pressed (new clinic), or the radio's (edit). */
+    const submit = async (e, as) => {
+        e?.preventDefault?.();
         if (saving) return;
-        setSubmitted(true);
+        const status = as ?? values.status;
+        const statusToSend = isNew || status !== start.status ? status : null;
+        const mode = status === STATUS.DRAFT ? "draft" : statusToSend ? "publish" : "keep";
+        setSubmitted(mode);
         setFailure("");
-        const found = validateClinic(values, { isNew });
+        const found = validateClinic(values, { isNew, mode, hasMain: hasMainOf(values) });
         setErrors(found);
         if (Object.keys(found).length) {
             if (found.name) setLng("az");
             requestAnimationFrame(() => summaryRef.current?.focus());
             return;
         }
+        setSavingAs(status);
         try {
-            await i18n.loadLanguages(CMS_LOCALES);
-            if (isNew) await postClinic(createForm(values)).unwrap();
-            else await putClinic(updateForm(values, clinic)).unwrap();
+            if (isNew) await postClinic(createForm(values, status)).unwrap();
+            else await putClinic(updateForm(values, clinic, statusToSend)).unwrap();
             setTouched(false);
-            navigate("/admin/clinics", { state: { flash: isNew ? `${name} əlavə edildi və saytda dərc olundu.` : `${name} yadda saxlanıldı.` } });
-        } catch {
-            setFailure("Server dəyişikliyi qəbul etmədi. Bir az sonra yenidən cəhd edin; daxil etdiyiniz məlumat silinməyib.");
+            const flash = isNew
+                ? status === STATUS.PUBLISHED ? `${name} əlavə edildi və saytda dərc olundu.` : `${name} qaralama kimi saxlanıldı.`
+                : statusToSend === STATUS.DRAFT ? `${name} qaralamaya keçirildi: saytda görünmür.`
+                    : statusToSend === STATUS.PUBLISHED ? `${name} saytda dərc olundu.` : `${name} yadda saxlanıldı.`;
+            navigate("/admin/clinics", { state: { flash } });
+        } catch (error) {
+            const { fields, failure: text } = serverErrors(error, SERVER_FIELDS);
+            setErrors(fields);
+            setFailure(text);
+            if (fields.name) setLng("az");
             requestAnimationFrame(() => summaryRef.current?.focus());
+        } finally {
+            setSavingAs(null);
         }
     };
 
@@ -133,9 +167,12 @@ function ClinicForm({ clinic }) {
     const errorList = Object.values(errors);
     const err = (key) => errors[key] && <p className="cms-field-error" id={`${id}-${key}-err`}><AlertIcon size={16} />{errors[key]}</p>;
     const desc = (key, hint) => (errors[key] ? `${id}-${key}-err` : hint);
+    const publishing = submitted === "publish";
+    const draftBusy = isNew && saving && savingAs === STATUS.DRAFT;
+    const primaryBusy = saving && !draftBusy;
 
     return (
-        <form className="cms-page cms-clinic-form" onSubmit={submit} noValidate>
+        <form className="cms-page cms-clinic-form" onSubmit={(e) => submit(e, isNew ? STATUS.PUBLISHED : undefined)} noValidate>
             <title>{`${isNew ? "Yeni klinika" : name} | Klinikalar | Kliniken Allianz CMS`}</title>
             <nav className="cms-crumbs" aria-label="Breadcrumb">
                 <ol>
@@ -148,15 +185,20 @@ function ClinicForm({ clinic }) {
                 <div className="cms-head__text">
                     <div className="cms-head__title">
                         <h1>{isNew ? "Yeni klinika" : name}</h1>
-                        {!isNew && <span className="cms-publish">Dərc olunub</span>}
+                        {!isNew && <PublishBadge status={start.status} />}
                     </div>
-                    <p>{isNew ? "Yeni klinika · məcburi sahələr * ilə işarələnib" : `Redaktə et${urlPath ? ` · ${urlPath}` : ""}`}</p>
+                    <p>{isNew ? "Yeni klinika · məcburi sahələr * ilə işarələnib" : `Redaktə et${savedPath ? ` · ${savedPath}` : ""}`}</p>
                 </div>
                 <div className="cms-head__tools">
                     <Link to="/admin/clinics" className="cms-text-btn cms-text-btn--icon"><ArrowLeftIcon size={20} />Siyahıya qayıt</Link>
-                    {/* "Qaralama kimi saxla": hidden until the API has a publish status. */}
-                    <button type="submit" className="cms-btn cms-btn--primary cms-btn--md" aria-busy={saving || undefined}>
-                        {saving ? "Yadda saxlanılır…" : isNew ? "Dərc et" : "Yadda saxla"}
+                    {isNew && (
+                        <button type="button" className="cms-btn cms-btn--outline cms-btn--md" onClick={() => submit(null, STATUS.DRAFT)}
+                            aria-busy={draftBusy || undefined}>
+                            {draftBusy ? "Yadda saxlanılır…" : "Qaralama kimi saxla"}
+                        </button>
+                    )}
+                    <button type="submit" className="cms-btn cms-btn--primary cms-btn--md" aria-busy={primaryBusy || undefined}>
+                        {primaryBusy ? "Yadda saxlanılır…" : isNew ? "Dərc et" : "Yadda saxla"}
                     </button>
                 </div>
             </div>
@@ -165,7 +207,7 @@ function ClinicForm({ clinic }) {
                 <div className="cms-alert cms-alert--danger" role="alert" tabIndex={-1} ref={summaryRef}>
                     <AlertIcon size={18} />
                     <div>
-                        <strong>{failure ? "Yadda saxlamaq alınmadı" : `${isNew ? "Dərc etmək" : "Yadda saxlamaq"} mümkün olmadı — ${errorList.length} xəta`}</strong>
+                        <strong>{failure ? "Yadda saxlamaq alınmadı" : `${publishing ? "Dərc etmək" : "Yadda saxlamaq"} mümkün olmadı — ${errorList.length} xəta`}</strong>
                         <p>{failure || `${errorList.join(", ")}. Daxil etdiyiniz məlumat silinməyib.`}</p>
                     </div>
                 </div>
@@ -180,7 +222,8 @@ function ClinicForm({ clinic }) {
                                 <div className="cms-input">
                                     <label htmlFor={`${id}-country`}>Ölkə <span className="cms-req" aria-hidden="true">*</span></label>
                                     <span className="cms-select">
-                                        <select id={`${id}-country`} value={values.country} onChange={(e) => set({ country: e.target.value })}
+                                        {/* A new country has other cities: the city choice starts again. */}
+                                        <select id={`${id}-country`} value={values.country} onChange={(e) => set({ country: e.target.value, city: "" })}
                                             aria-required aria-invalid={errors.country ? true : undefined} aria-describedby={desc("country")}>
                                             <option value="">{legacyCountry ? `${legacyCountry} (köhnə qeyd)` : "Ölkə seçin"}</option>
                                             {COUNTRY_KEYS.map((k) => <option key={k} value={k}>{countryName(k)}</option>)}
@@ -190,14 +233,11 @@ function ClinicForm({ clinic }) {
                                     {err("country")}
                                 </div>
                                 <div className="cms-input">
-                                    <label htmlFor={`${id}-city`}>Şəhər</label>
-                                    <span className="cms-select">
-                                        <select id={`${id}-city`} disabled aria-describedby={`${id}-city-hint`}>
-                                            <option>Şəhər (təsdiq gözləyir)</option>
-                                        </select>
-                                        <ChevronDownIcon size={16} />
-                                    </span>
-                                    <p className="cms-input__hint" id={`${id}-city-hint`}>Backend-də şəhər sahəsi əlavə olunanda seçiləcək</p>
+                                    <label htmlFor={`${id}-city`}>Şəhər <span className="cms-req" aria-hidden="true">*</span></label>
+                                    <CitySelect id={`${id}-city`} countryId={values.country} value={values.city} onChange={(city) => set({ city })}
+                                        current={clinic?.cityId && clinic.cityId === values.city ? clinic.city : ""}
+                                        required invalid={Boolean(errors.city)} describedBy={desc("city")} />
+                                    {err("city")}
                                 </div>
                             </div>
 
@@ -210,11 +250,17 @@ function ClinicForm({ clinic }) {
                                         <input id={`${id}-name-${lng}`} value={values.names[lng]} onChange={(e) => setText("names", e.target.value)}
                                             dir={lng === "ar" ? "rtl" : undefined} aria-required={lng === "az" || undefined}
                                             aria-invalid={lng === "az" && errors.name ? true : undefined}
-                                            aria-describedby={lng === "az" ? desc("name", `${id}-url`) : `${id}-url`} />
+                                            aria-describedby={lng === "az" ? desc("name") : undefined} />
                                         {lng === "az" && err("name")}
-                                        <p className="cms-input__hint" id={`${id}-url`}>
-                                            URL: {urlPath || "/az/partner-hospitals/{ölkə}/{id}"} · slug sahəsi backend-də əlavə olunanda ünvan addan qurulacaq
-                                        </p>
+                                    </div>
+                                    {/* One slug for every language: the site's URLs use it under each /az|ru|en|ar/ prefix. */}
+                                    <div className="cms-input">
+                                        <label htmlFor={`${id}-slug`}>Slug <span className="cms-req" aria-hidden="true">*</span></label>
+                                        <input id={`${id}-slug`} value={values.slug} onChange={(e) => set({ slug: e.target.value })}
+                                            placeholder="avtomatik yaradılır" dir="ltr" maxLength={200} spellCheck={false} autoCapitalize="off" autoComplete="off"
+                                            aria-invalid={errors.slug ? true : undefined} aria-describedby={desc("slug", `${id}-url`)} />
+                                        {err("slug")}
+                                        <p className="cms-input__hint" id={`${id}-url`}>URL: {slugPath} · unikal</p>
                                     </div>
                                     <div className="cms-input">
                                         <label htmlFor={`${id}-desc-${lng}`}>Qısa təsvir ({LABEL[lng]})</label>
@@ -229,18 +275,33 @@ function ClinicForm({ clinic }) {
 
                     <section className="cms-card cms-panel" aria-labelledby={`${id}-media`}>
                         <h2 id={`${id}-media`}>Media</h2>
-                        <p className="cms-panel__hint">Əsas foto kartda və səhifənin başında göstərilir; qalereya şəkilləri səhifədə onun ardınca gəlir.</p>
+                        <p className="cms-panel__hint">Əsas foto kartda və səhifənin başında göstərilir; qalereya şəkilləri səhifədə onun ardınca gəlir. Alt mətn hər şəkil üçün məcburidir.</p>
                         <MediaField
                             mainUrl={clinic?.clinicCardImage ? CLINIC_CARD_IMAGES + clinic.clinicCardImage : ""}
                             mainFile={values.mainFile}
                             onMain={(file) => set({ mainFile: file })}
                             gallery={gallery}
                             newImages={values.newImages}
-                            onAdd={(files) => set({ newImages: [...values.newImages, ...files] })}
-                            onRemoveExisting={(file) => set({ removedImages: [...values.removedImages, file] })}
-                            onRemoveNew={(i) => set({ newImages: values.newImages.filter((_, j) => j !== i) })}
+                            onAdd={(files) => set({ newImages: [...values.newImages, ...files], newAlts: [...values.newAlts, ...files.map(empty)] })}
+                            onRemoveExisting={(file) => set({
+                                gallery: values.gallery.filter((g) => g.name !== file),
+                                removedImages: [...values.removedImages, file],
+                            })}
+                            onRemoveNew={(i) => set({
+                                newImages: values.newImages.filter((_, j) => j !== i),
+                                newAlts: values.newAlts.filter((_, j) => j !== i),
+                            })}
                             error={errors.image}
+                            max={GALLERY_MAX}
+                            onMove={(from, to) => set({ gallery: moveItem(values.gallery, from, to) })}
+                            alts={{
+                                main: values.mainAlt, fresh: values.newAlts, required: true,
+                                onChange: (key, altLng, value) => set(altPatch(values, key, altLng, value)),
+                                // The main photo's own message, and every empty gallery alt once the summary says so.
+                                errors: altFieldErrors(errors, values),
+                            }}
                         />
+                        {errors.gallery && <p className="cms-field-error" id={`${id}-gallery-err`}><AlertIcon size={16} />{errors.gallery}</p>}
                     </section>
 
                     <section className="cms-card cms-panel" aria-labelledby={`${id}-services`}>
@@ -266,18 +327,9 @@ function ClinicForm({ clinic }) {
                 <aside className="cms-detail__side" aria-label="Dərc və tərcümələr">
                     <section className="cms-card cms-panel" aria-labelledby={`${id}-publish`}>
                         <h2 id={`${id}-publish`}>Dərc vəziyyəti</h2>
-                        <fieldset disabled aria-describedby={`${id}-publish-hint`}>
-                            <legend className="visually-hidden">Dərc vəziyyəti</legend>
-                            <div className="cms-radios">
-                                <label className="cms-radio"><input type="radio" name={`${id}-pub`} readOnly /><span className="cms-radio__dot" aria-hidden="true" />Qaralama</label>
-                                <label className="cms-radio is-checked"><input type="radio" name={`${id}-pub`} checked readOnly /><span className="cms-radio__dot" aria-hidden="true" />Dərc olunub</label>
-                            </div>
-                            <div className="cms-input">
-                                <label htmlFor={`${id}-order`}>Sıra</label>
-                                <input id={`${id}-order`} placeholder="—" />
-                            </div>
-                        </fieldset>
-                        <p className="cms-panel__hint" id={`${id}-publish-hint`}>Saxlanan klinika saytda dərhal görünür. Qaralama və sıra backend-də bu sahələr əlavə olunanda aktiv olacaq.</p>
+                        <PublishFields id={id} status={values.status} onStatus={(status) => set({ status })}
+                            order={values.order} onOrder={(order) => set({ order })}
+                            orderHint="Ölkə daxilində siyahıdakı mövqe" orderError={errors.sortOrder} />
                     </section>
 
                     <section className="cms-card cms-panel" aria-labelledby={`${id}-tr`}>
@@ -303,7 +355,7 @@ function ClinicForm({ clinic }) {
             {touched && (
                 <UnsavedBar
                     message="Yadda saxlanmamış dəyişikliklər var."
-                    onCancel={() => { setValues(start); setTouched(false); setErrors({}); setSubmitted(false); }}
+                    onCancel={() => { setValues(start); setTouched(false); setErrors({}); setSubmitted(null); setFailure(""); }}
                     onSave={() => submit()}
                     saving={saving}
                 />

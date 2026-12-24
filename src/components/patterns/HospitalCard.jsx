@@ -8,14 +8,15 @@ import Media from '../ds/Media.jsx';
  * Figma "Hospital Card": photo, name, location, "Ətraflı bax ↗".
  * variant="catalog": the partner-hospitals grid, which turns into the compact
  * "Ratio=Row" card (thumbnail beside the text) below 1200px.
+ * `imageAlt`: the API's alt text of the card photo (cardImageAlt*), when there is one.
  */
-function HospitalCard({ to, name, city, country, image, ratio = '3 / 2', variant }) {
+function HospitalCard({ to, name, city, country, image, imageAlt = '', ratio = '3 / 2', variant }) {
     const { t } = useTranslation();
     const location = [city, country].filter(Boolean).join(' · ');
     return (
         <article className={`p-hospital-card${variant ? ` p-hospital-card--${variant}` : ''}`}>
             <Link to={to} className="p-hospital-card__media" tabIndex={-1} aria-hidden="true">
-                <Media src={image} ratio={ratio} icon={Building2} />
+                <Media src={image} alt={imageAlt} ratio={ratio} icon={Building2} />
             </Link>
             <div className="p-hospital-card__meta">
                 <div className="p-hospital-card__text">

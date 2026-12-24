@@ -10,6 +10,7 @@ import { findNavItem } from '../../../config/navigation.js';
 import Breadcrumbs from '../../../components/ds/Breadcrumbs.jsx';
 import ServiceCard from '../../../components/patterns/ServiceCard.jsx';
 import ContactBand from '../../../components/patterns/ContactBand.jsx';
+import SeoTags from '../../../features/site/SeoTags.jsx';
 
 const linkOf = (key) => findNavItem('services')?.children?.find((c) => c.key === key)?.to;
 
@@ -34,7 +35,7 @@ function ServicesOverview() {
 
     return (
         <div className="sv-v2">
-            <title>{`${title} | Kliniken Allianz`}</title>
+            <SeoTags title={`${title} | Kliniken Allianz`} />
 
             <section className="sv-v2__page wrap" aria-labelledby="sv-title">
                 <Breadcrumbs items={[{ label: t('nav.home'), to: '/' }, { label: title }]} />

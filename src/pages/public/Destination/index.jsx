@@ -12,7 +12,9 @@ import SectionHead from '../../../components/ds/SectionHead.jsx';
 import Media from '../../../components/ds/Media.jsx';
 import ArrowDot from '../../../components/ds/ArrowDot.jsx';
 import NotFound from '../NotFound/index.jsx';
+import { useWhatsAppTemplate } from '../../../features/whatsapp/whatsappLink.js';
 import sanatoriumImg from '../../../assets/v2/home/wellness.jpg';
+import SeoTags from '../../../features/site/SeoTags.jsx';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -32,6 +34,8 @@ function Destination() {
     const [otherOpen, setOtherOpen] = useState(false);
     const otherToggleRef = useRef(null);
     const panelId = useId();
+    // WhatsApp: the country's template (its key is the country's key).
+    useWhatsAppTemplate(country?.key ?? null);
 
     if (!country || !config) return <NotFound />;
 
@@ -50,7 +54,7 @@ function Destination() {
 
     return (
         <div className="dest-v2">
-            <title>{`${title} | Kliniken Allianz`}</title>
+            <SeoTags title={`${title} | Kliniken Allianz`} />
 
             <section className="dest-v2__intro dest-v2__intro--country wrap" aria-labelledby="destination-title">
                 <PageHead

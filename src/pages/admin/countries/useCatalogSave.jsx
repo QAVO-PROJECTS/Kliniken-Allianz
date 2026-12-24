@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useUpdateCatalogMutation } from "../../../api/userApi.js";
 import UnsavedBar from "../../../components/admin/cms/UnsavedBar.jsx";
-import { BLOCKED_REASON, CATALOG_API_READY, catalog, useCatalog } from "./catalogModel.js";
+import { BLOCKED_REASON, CATALOG_API_READY, catalog, catalogErrorText, catalogProblem, useCatalog } from "./catalogModel.js";
 
 /** Unsaved bar + "saved" alert shared by the list and the editor. */
 export function useCatalogSave() {
@@ -18,14 +18,20 @@ export function useCatalogSave() {
         return () => window.removeEventListener("beforeunload", onUnload);
     }, [dirty]);
 
+    // One request for every change (PUT /Catalog/update-countries). The answer is the whole
+    // catalog again, new specialties with their real ids: it becomes the saved version and the draft.
     const save = async () => {
         setError("");
+        const problem = catalogProblem(draft);
+        if (problem) { setError(problem); return; }
         try {
-            await updateCatalog(draft).unwrap();
-            setSaved(change || "Dəyişikliklər yadda saxlanıldı.");
-            catalog.commit();
-        } catch {
-            setError("Yadda saxlamaq alınmadı. Yenidən cəhd edin.");
+            const result = await updateCatalog(draft).unwrap();
+            const text = change || "Dəyişikliklər yadda saxlanıldı.";
+            if (Array.isArray(result?.data)) catalog.replace(result.data);
+            else catalog.commit();
+            setSaved(text);
+        } catch (e) {
+            setError(catalogErrorText(e, draft));
         }
     };
 

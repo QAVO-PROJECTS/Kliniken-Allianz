@@ -244,6 +244,78 @@
     font-weight: 500;
     line-height: 19px;
   }
+  // No name: the treatment country and direction pills (139:17823) from the start.
+  &__foot--pills { justify-content: flex-start; }
+
+  // Reviews page, Type=Video (139:17823): 12px padding, a 4:5 poster (32px radius) with the
+  // 36px navy play disc and the "Video rəy" tag, then the title at 20 / 25 and the pills.
+  &--video {
+    justify-content: flex-start;
+    gap: var(--space-4);
+    min-height: 0;
+    padding: var(--space-3);
+    border-radius: var(--radius-2xl);
+    background: #f6f8fb;
+  }
+  &__media {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--radius-2xl);
+    background: #e3e8ef;
+    cursor: pointer;
+
+    img, video { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--duration-slow, 280ms) var(--ease-out); }
+    @include hover {
+      img, video { transform: scale(1.02); }
+      .p-review-card__play { transform: translate(-50%, -50%) scale(1.12); }
+    }
+    &:focus-visible { @include focus-ring; }
+  }
+  &__play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full);
+    background: var(--c-primary-700);
+    color: #fff;
+    transform: translate(-50%, -50%);
+    transition: transform var(--duration) var(--ease-out);
+
+    svg { margin-left: 2px; } // optical centre of the triangle (not mirrored in RTL)
+  }
+  &__tag {
+    position: absolute;
+    bottom: var(--space-3);
+    inset-inline-start: var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-full);
+    background: var(--c-primary-100);
+    color: var(--c-primary-700);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+  }
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3) var(--space-3);
+  }
+  &__caption { color: var(--text); font-size: var(--fs-xl); font-weight: 700; line-height: 25px; }
+  &__pills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 }
 
 /* Treatment Card / Wellness Card (360px tall, 24px padding) */

@@ -807,6 +807,8 @@ html[dir='rtl'] .adm-pager__btn svg { transform: scaleX(-1); }
     background: var(--c-danger-bg);
     color: var(--c-danger);
     box-shadow: 0 0 0 8px rgba(229, 72, 77, 0.06);
+    // A change that is not a delete (ConfirmDialog tone="primary").
+    &--primary { background: var(--c-primary-50); color: var(--brand); box-shadow: 0 0 0 8px rgba(0, 55, 120, 0.06); }
   }
   h2 { font-size: var(--fs-lg); font-weight: 600; line-height: var(--lh-snug); }
   p { margin-top: var(--space-2); font-size: var(--fs-sm); color: var(--text-secondary); }

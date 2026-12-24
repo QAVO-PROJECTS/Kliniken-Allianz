@@ -38,4 +38,5 @@
 }
 .cms-steps__add { align-self: flex-start; }
 .cms-input__label { font-weight: 500; }
-.cms-step-photo { width: 200px; height: 200px; border-radius: var(--radius-lg); object-fit: cover; }
+// Figma "Media · Addım fotosu" (236:42947): the CMS media slot at 200 × 200, 1:1.
+.cms-media__main.cms-step-photo { width: 200px; max-width: 100%; aspect-ratio: 1 / 1; }

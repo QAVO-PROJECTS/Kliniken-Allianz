@@ -1,13 +1,16 @@
 import { useId, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { RotateCcw } from "lucide-react";
+import { useReorderSpecialtiesMutation } from "../../../api/userApi.js";
+import ConfirmDialog from "../../../components/admin/ConfirmDialog/index.jsx";
 import CmsToggle from "../../../components/admin/cms/CmsToggle.jsx";
 import LangTabs from "../../../components/admin/cms/LangTabs.jsx";
 import LocaleBadges from "../../../components/admin/cms/LocaleBadges.jsx";
 import { missingLocales } from "../../../components/admin/cms/locales.js";
 import { moveItem } from "../../../components/admin/cms/useSortable.js";
 import { AlertIcon, ArrowLeftIcon } from "../../../components/admin/CmsIcons.jsx";
-import { SLUG_PATTERN, catalog, countryPath, pad2, specialtyCount, useCatalog } from "./catalogModel.js";
-import { PreviewAlert, SavedAlert } from "./SaveFeedback.jsx";
+import { SLUG_PATTERN, catalog, catalogErrorText, countryPath, differsFromIa, pad2, specialtyCount, useCatalog } from "./catalogModel.js";
+import { LoadError, PreviewAlert, SavedAlert } from "./SaveFeedback.jsx";
 import { useCatalogSave } from "./useCatalogSave.jsx";
 import SpecialtyDrawer from "./SpecialtyDrawer.jsx";
 import SpecialtyTable from "./SpecialtyTable.jsx";
@@ -15,28 +18,26 @@ import "./countries.scss";
 
 const LANG_LABEL = { az: "AZ", ru: "RU", en: "EN", ar: "AR" };
 
-/** Order of `items` differs from the saved order (new items ignored). */
-const reordered = (items, savedItems = []) => {
-    const savedIds = savedItems.map((s) => s.id);
-    const a = items.map((s) => s.id).filter((x) => savedIds.includes(x));
-    const b = savedIds.filter((x) => a.includes(x));
-    return a.join() !== b.join();
-};
-const restoreOrder = (items, savedItems) => {
-    const at = (id) => { const i = savedItems.findIndex((s) => s.id === id); return i === -1 ? Infinity : i; };
-    return [...items].sort((x, y) => at(x.id) - at(y.id));
-};
-
 /** Figma "CMS — Ölkə redaktoru" (222:30895 · Azerbaijan 223:33164 · tablet 225:35193 · mobile 225:35533). */
 function CountryEditor() {
     const { key } = useParams();
-    const { draft, saved, ready } = useCatalog();
+    const { draft, saved, ready, dirty, failed, refetch, retrying } = useCatalog();
     const { bar, saved: savedText } = useCatalogSave();
     const [lng, setLng] = useState("az");
     const [drawer, setDrawer] = useState(null);
+    const [reorderSpecialties, { isLoading: restoring }] = useReorderSpecialtiesMutation();
+    // "İlkin sıranı bərpa et" waiting for a yes (there are unsaved edits): { listKey, label }.
+    const [confirmRestore, setConfirmRestore] = useState(null);
+    const [restoreNote, setRestoreNote] = useState({ ok: "", error: "" });
     const id = useId();
 
-    if (!ready) return <div className="cms-page"><div className="cms-card cms-sort-skeleton" aria-busy="true" /></div>;
+    if (!ready) {
+        return (
+            <div className="cms-page">
+                {failed ? <LoadError card onRetry={refetch} busy={retrying} /> : <div className="cms-card cms-sort-skeleton" aria-busy="true" />}
+            </div>
+        );
+    }
 
     const index = draft.findIndex((c) => c.key === key);
     const country = draft[index];
@@ -68,6 +69,27 @@ function CountryEditor() {
         catalog.update((d) => moveItem(d, index, target), `${name} → sıra ${pad2(target + 1)}. İstiqamətlər menyusu bu sıraya görə dəyişəcək.`);
     };
 
+    // The design's IA v1.0 order, written at once (PUT /Specialty/reorder-specialties with resetToDefault),
+    // then the catalog is loaded again; unsaved edits were confirmed away before.
+    const restore = async ({ listKey, label }) => {
+        if (restoring) return;
+        setRestoreNote({ ok: "", error: "" });
+        try {
+            await reorderSpecialties({ countryId: key, resetToDefault: true, group: listKey === "other" ? "Other" : "Main" }).unwrap();
+            const fresh = await refetch();
+            if (!fresh.isError && Array.isArray(fresh.data?.data)) {
+                catalog.replace(fresh.data.data);
+                setRestoreNote({ ok: `${label}: ilkin (IA v1.0) sıra bərpa edildi.`, error: "" });
+            } else {
+                setRestoreNote({ ok: "", error: "Sıra bərpa edildi, amma siyahını yenidən yükləmək alınmadı. Səhifəni yeniləyin." });
+            }
+        } catch (error) {
+            setRestoreNote({ ok: "", error: catalogErrorText(error, draft) });
+        } finally {
+            setConfirmRestore(null);
+        }
+    };
+
     const listHandlers = (listKey, label) => ({
         onMove: (from, to) => {
             const list = country[listKey];
@@ -84,8 +106,9 @@ function CountryEditor() {
         },
         onEdit: (i, fixed) => setDrawer(fixed ? { listKey: "otherGroup", groupOnly: true } : { listKey, index: i }),
         onAdd: () => setDrawer({ listKey, index: null }),
-        onRestore: reordered(country[listKey], savedCountry?.[listKey])
-            ? () => edit((c) => { c[listKey] = restoreOrder(c[listKey], savedCountry[listKey]); }, `${label}: ilkin sıra bərpa edildi.`)
+        // Figma 222:32158: shown once the saved order is not the IA one (an unsaved move is undone with "Ləğv et").
+        onRestore: differsFromIa(key, listKey, savedCountry?.[listKey])
+            ? () => (dirty ? setConfirmRestore({ listKey, label }) : restore({ listKey, label }))
             : undefined,
     });
 
@@ -142,7 +165,16 @@ function CountryEditor() {
             </div>
 
             <PreviewAlert />
-            <SavedAlert text={savedText} />
+            <SavedAlert text={restoreNote.ok || savedText} />
+            {restoreNote.error && (
+                <div className="cms-alert cms-alert--danger" role="alert">
+                    <AlertIcon size={18} />
+                    <div>
+                        <strong>İlkin sıranı bərpa etmək alınmadı</strong>
+                        <p>{restoreNote.error}</p>
+                    </div>
+                </div>
+            )}
 
             <div className="cms-country-grid">
                 <section className="cms-card cms-panel" aria-labelledby={`${id}-info`}>
@@ -244,6 +276,16 @@ function CountryEditor() {
                     onClose={() => setDrawer(null)}
                 />
             )}
+            <ConfirmDialog
+                open={Boolean(confirmRestore)}
+                tone="primary"
+                icon={RotateCcw}
+                title="İlkin sıra bərpa olunsun?"
+                description="Sıra dərhal yadda saxlanılır. Yadda saxlanmamış dəyişikliklər ləğv olunacaq."
+                cancelLabel="Ləğv et" confirmLabel="Bərpa et" loadingLabel="Bərpa olunur…" loading={restoring}
+                onCancel={() => setConfirmRestore(null)}
+                onConfirm={() => restore(confirmRestore)}
+            />
             {bar}
         </div>
     );

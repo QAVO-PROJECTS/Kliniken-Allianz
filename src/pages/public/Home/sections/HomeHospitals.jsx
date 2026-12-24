@@ -1,41 +1,34 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link } from '../../../../i18n/routing.jsx';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
 
-import { useGetAllClinicQuery } from '../../../../api/userApi.js';
 import { CLINIC_CARD_IMAGES } from '../../../../config/mediaUrls.js';
-import { COUNTRIES, clinicCountry, clinicPath } from '../../../../config/countries.js';
+import { clinicPath } from '../../../../config/countries.js';
+import { CLINIC_PREVIEW, useClinicCountries } from '../../../../features/clinics/useClinicCountries.js';
 import { findNavItem } from '../../../../config/navigation.js';
 import { getLocalizedText } from '../../../../i18n/getLocalizedText.js';
 import HospitalCard from '../../../../components/patterns/HospitalCard.jsx';
 import RichText from '../../../../components/ds/RichText.jsx';
 import SectionHead from '../../../../components/ds/SectionHead.jsx';
 
-const PER_TAB = 3;
+const PER_TAB = CLINIC_PREVIEW;
 
 /**
  * Figma "Tərəfdaş xəstəxanalar": country tabs + three hospital cards.
  * Only countries that have clinics get a tab (the design note asks to hide
- * the Turkey tab until its list exists).
+ * the Turkey tab until its list exists). Each country is one request
+ * (countryId + pageSize=3), not the whole clinic list.
  */
 function HomeHospitals() {
     const { t } = useTranslation();
-    const { data, isLoading } = useGetAllClinicQuery();
+    const { lists, withClinics, isLoading } = useClinicCountries();
 
-    const byCountry = useMemo(() => {
-        const groups = {};
-        for (const clinic of data?.data || []) {
-            const key = clinicCountry(clinic);
-            if (key) (groups[key] ||= []).push(clinic);
-        }
-        return groups;
-    }, [data]);
-
-    const tabs = COUNTRIES.filter((c) => byCountry[c.key]?.length);
+    // Tabs appear together once every country has answered (no jumping tabs).
+    const tabs = isLoading ? [] : withClinics;
     const [chosen, setChosen] = useState(null);
     const active = tabs.find((c) => c.key === chosen) ?? tabs[0];
-    const clinics = active ? byCountry[active.key].slice(0, PER_TAB) : [];
+    const clinics = active ? lists[active.key].slice(0, PER_TAB) : [];
 
     if (!isLoading && !tabs.length) return null;
 
@@ -96,8 +89,10 @@ function HomeHospitals() {
                                 <HospitalCard
                                     to={clinicPath(clinic)}
                                     name={getLocalizedText(clinic, 'name').trim()}
+                                    city={getLocalizedText(clinic, 'city').trim()}
                                     country={t(`nav.${active.key}`)}
                                     image={clinic.clinicCardImage && CLINIC_CARD_IMAGES + clinic.clinicCardImage}
+                                    imageAlt={getLocalizedText(clinic, 'cardImageAlt').trim()}
                                 />
                             </li>
                         ))}

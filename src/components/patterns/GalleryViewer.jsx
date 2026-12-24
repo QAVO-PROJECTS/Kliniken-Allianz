@@ -14,7 +14,7 @@ const SWIPE_MIN = 40;
  * Escape or the backdrop closes it, and focus returns to the opener.
  * Mount it only while open: `{open && <GalleryViewer … onClose />}`.
  */
-function GalleryViewer({ images, startIndex = 0, alt, onClose }) {
+function GalleryViewer({ images, startIndex = 0, alt, alts, onClose }) {
     const { t } = useTranslation();
     const dialogRef = useRef(null);
     const downOnBackdrop = useRef(false); // see InquiryModal: ignore drags that end on the backdrop
@@ -93,7 +93,7 @@ function GalleryViewer({ images, startIndex = 0, alt, onClose }) {
                         </RoundButton>
                     )}
                     <div className="gv__image" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-                        <img src={images[index]} alt={t('gallery.imageAlt', { name: alt, n: index + 1, count })} />
+                        <img src={images[index]} alt={alts?.[index] || t('gallery.imageAlt', { name: alt, n: index + 1, count })} />
                     </div>
                     {many && (
                         <RoundButton label={t('gallery.next')} className="gv__nav" onClick={() => go(1)}>

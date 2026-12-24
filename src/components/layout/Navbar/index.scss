@@ -285,9 +285,12 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
+    // A specialty row is a button (it opens the inquiry form): same box as the links.
+    width: 100%;
     padding: var(--space-2);
     border-radius: var(--radius-md);
     color: var(--text);
+    text-align: start;
 
     @include hover { background: var(--bg-subtle); }
     &:focus-visible { @include focus-ring; }
@@ -315,6 +318,8 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+
+  &__meta { color: var(--text-secondary); }
 
   &__arrow { flex-shrink: 0; color: var(--text-secondary); }
 

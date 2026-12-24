@@ -65,6 +65,15 @@
     @include down($bp-xl) { font-size: 48px; }
     @include down($bp-md) { font-size: 34px; }
   }
+  // Lead: the summary (subtitle*), 20/31 (16/25 tablet and mobile)
+  &__lead {
+    color: var(--text-secondary);
+    font-size: var(--fs-xl);
+    line-height: 31px;
+    overflow-wrap: anywhere;
+
+    @include down($bp-xl) { font-size: var(--fs-md); line-height: 25px; }
+  }
 
   // Body
   &__body {
@@ -94,8 +103,89 @@
     line-height: 24px;
     overflow-wrap: anywhere;
 
-    &--first { color: var(--text); font-size: var(--fs-xl); line-height: 31px; }
+    &--first {
+      color: var(--text);
+      font-size: var(--fs-xl);
+      line-height: 31px;
+
+      @include down($bp-xl) { font-size: var(--fs-md); line-height: 25px; }
+    }
   }
+
+  // Body HTML from the CMS (body*, sanitised), laid out like the Figma sections: the
+  // opening paragraph 20/31 (16/25 tablet and mobile), subheadings 20/25 bold (17/21
+  // mobile) 48px below the section before, paragraphs 16/24, 16px apart.
+  &__html {
+    color: var(--text-secondary);
+    font-size: var(--fs-md);
+    line-height: 24px;
+    overflow-wrap: anywhere;
+
+    > p:first-child {
+      color: var(--text);
+      font-size: var(--fs-xl);
+      line-height: 31px;
+
+      @include down($bp-xl) { font-size: var(--fs-md); line-height: 25px; }
+    }
+    h2, h3, h4, ul, ol, blockquote, figure, hr, table { margin: 0; }
+    // The column gap (16) + 32 = the 48 between Figma sections.
+    > :is(h2, h3, h4, figure, hr, table, blockquote):not(:first-child) { margin-top: var(--space-8); }
+
+    // Figma has one subheading style; h3 and h4 (the CMS editor offers h2–h4) share it.
+    h2, h3, h4 {
+      color: var(--text);
+      font-size: var(--fs-xl);
+      font-weight: 700;
+      line-height: 25px;
+      letter-spacing: -0.1px;
+
+      @include down($bp-md) { font-size: 17px; line-height: 21px; }
+    }
+
+    ul, ol {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      padding-inline-start: var(--space-6);
+    }
+    ul { list-style: disc; }
+    ol { list-style: decimal; }
+
+    a {
+      color: var(--brand);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+
+      &:focus-visible { @include focus-ring; }
+    }
+    strong, b { color: var(--text); }
+
+    blockquote {
+      padding-inline-start: var(--space-4);
+      border-inline-start: 3px solid var(--c-primary-100);
+      color: var(--text);
+    }
+    img { display: block; max-width: 100%; height: auto; border-radius: var(--radius-xl); }
+    figure { display: flex; flex-direction: column; gap: var(--space-3); }
+    figcaption { font-size: var(--fs-sm); line-height: 21px; }
+    hr { width: 100%; border: 0; border-top: 1px solid var(--border); }
+
+    table {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+      border-collapse: collapse;
+      font-size: var(--fs-sm);
+      line-height: 21px;
+    }
+    th, td { padding: var(--space-2) var(--space-3); border: 1px solid var(--border); text-align: start; vertical-align: top; }
+    th { color: var(--text); font-weight: 600; background: var(--bg-subtle); }
+  }
+
+  // Photo (3:2) or video (16:9) with its caption, 12px apart
+  &__figure { display: flex; flex-direction: column; gap: var(--space-3); }
+  &__caption { color: var(--text-secondary); font-size: var(--fs-sm); line-height: 21px; }
 
   // Share Panel
   &__share {
@@ -202,5 +292,8 @@
 
     @include down($bp-xl) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     @include down($bp-md) { grid-template-columns: minmax(0, 1fr); }
+
+    // The excerpt (summary) shows on desktop and tablet; the mobile cards have none.
+    .p-article-card__excerpt { @include down($bp-md) { display: none; } }
   }
 }

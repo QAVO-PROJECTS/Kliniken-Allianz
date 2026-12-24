@@ -1,5 +1,5 @@
 import './partnerHospitals.scss';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from '../../../i18n/routing.jsx';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, CloudOff, Hourglass, Search } from 'lucide-react';
@@ -7,15 +7,20 @@ import { FaWhatsapp } from 'react-icons/fa';
 
 import { useGetAllClinicQuery, useGetAllSanatoriumQuery } from '../../../api/userApi.js';
 import { CLINIC_CARD_IMAGES, SANATORIUM_CARD_IMAGES } from '../../../config/mediaUrls.js';
-import { COUNTRIES, clinicCountry, clinicPath, findCountry } from '../../../config/countries.js';
+import { COUNTRIES, clinicPath, findCountry } from '../../../config/countries.js';
+import { sanatoriumPath } from '../../../config/recordSlug.js';
 import { getLocalizedText } from '../../../i18n/getLocalizedText.js';
-import { SOCIAL_LINKS } from '../../../components/layout/contactInfo.js';
+import { useClinicCountries } from '../../../features/clinics/useClinicCountries.js';
+import { orderCountries, useCountryOrder } from '../../../features/site/countryOrder.js';
+import { useDebouncedValue } from '../../../utils/useDebouncedValue.js';
+import { useWhatsAppHref } from '../../../features/whatsapp/whatsappLink.js';
 import PageHead from '../../../components/patterns/PageHead.jsx';
 import HospitalCard from '../../../components/patterns/HospitalCard.jsx';
 import EmptyState from '../../../components/patterns/EmptyState.jsx';
 import ContactBand from '../../../components/patterns/ContactBand.jsx';
 import SearchField from '../../../components/ds/SearchField.jsx';
 import NotFound from '../NotFound/index.jsx';
+import SeoTags from '../../../features/site/SeoTags.jsx';
 
 const BASE = '/partner-hospitals';
 const SANATORIUM_PREVIEW = 6;
@@ -30,28 +35,21 @@ const matches = (item, query) => !query || NAME_FIELDS.some((f) => normalize(ite
  * Country tabs are links to /partner-hospitals/:country; the landing previews
  * the first country. A country without clinics gets no tab (design note:
  * empty content is not published); its URL shows an empty state.
+ * Tabs come from one small request per country (shared with the home page);
+ * the catalog loads its own country (countryId) and searches on the server.
  */
 function PartnerHospitals() {
     const { country: slug } = useParams();
     const { t } = useTranslation();
-    const { data, isLoading, isError, refetch } = useGetAllClinicQuery();
-
-    const byCountry = useMemo(() => {
-        const groups = {};
-        for (const clinic of data?.data || []) {
-            const key = clinicCountry(clinic);
-            if (key) (groups[key] ||= []).push(clinic);
-        }
-        return groups;
-    }, [data]);
+    const { withClinics, isLoading, isError } = useClinicCountries();
+    const countryOrder = useCountryOrder();
 
     const routeCountry = slug ? findCountry(slug) : null;
     if (slug && !routeCountry) return <NotFound />;
 
-    const withClinics = COUNTRIES.filter((c) => byCountry[c.key]?.length);
     const baseTabs = isLoading || isError ? COUNTRIES.filter((c) => c.key !== 'turkey') : withClinics;
     // A country reached by URL keeps its tab, even while it has no clinics.
-    const tabs = COUNTRIES.filter((c) => baseTabs.includes(c) || c === routeCountry);
+    const tabs = orderCountries(COUNTRIES.filter((c) => baseTabs.includes(c) || c === routeCountry), countryOrder, { hideMissing: false });
     const active = routeCountry ?? tabs[0] ?? COUNTRIES[0];
     const title = t('nav.partnerHospitals');
 
@@ -61,7 +59,7 @@ function PartnerHospitals() {
 
     return (
         <div className="ph-v2">
-            <title>{`${slug ? `${title} — ${t(`nav.${active.key}`)}` : title} | Kliniken Allianz`}</title>
+            <SeoTags title={`${slug ? `${title} — ${t(`nav.${active.key}`)}` : title} | Kliniken Allianz`} />
 
             <section className="ph-v2__intro wrap" aria-labelledby="ph-title">
                 <PageHead
@@ -72,16 +70,7 @@ function PartnerHospitals() {
                     intro={t(slug ? `partnerHospitalsV2.intro.${active.key}` : 'partnerHospitalsV2.intro.all')}
                 />
 
-                <Catalog
-                    key={active.key}
-                    country={active}
-                    tabs={tabs}
-                    isLanding={!slug}
-                    clinics={byCountry[active.key] || []}
-                    isLoading={isLoading}
-                    isError={isError}
-                    onRetry={refetch}
-                />
+                <Catalog key={active.key} country={active} tabs={tabs} isLanding={!slug} />
             </section>
 
             <ContactBand id="ph-band" />
@@ -89,18 +78,33 @@ function PartnerHospitals() {
     );
 }
 
-function Catalog({ country, tabs, isLanding, clinics, isLoading, isError, onRetry }) {
+function Catalog({ country, tabs, isLanding }) {
     const { t } = useTranslation();
+    const whatsapp = useWhatsAppHref();
     const [query, setQuery] = useState('');
     const q = normalize(query);
     const isAzerbaijan = country.key === 'azerbaijan';
     const name = t(`nav.${country.key}`);
 
+    // The whole country (no page / pageSize: the page has no pager), then the server search
+    // (names and cities, every language, diacritics ignored). Until its answer for the
+    // settled text arrives, the loaded list is filtered by name here.
+    const searchText = useDebouncedValue(query.trim(), 300);
+    const settled = searchText === query.trim();
+    const { data, isLoading, isError, refetch: onRetry } = useGetAllClinicQuery({ countryId: country.key });
+    const clinicSearch = useGetAllClinicQuery({ countryId: country.key, search: searchText }, { skip: !searchText });
     const { data: sanData, isLoading: sanLoading, isError: sanError, refetch: sanRefetch } = useGetAllSanatoriumQuery(undefined, { skip: !isAzerbaijan });
+    const sanSearch = useGetAllSanatoriumQuery({ search: searchText }, { skip: !isAzerbaijan || !searchText });
+    const clinics = data?.data || [];
     const sanatoriums = isAzerbaijan ? sanData?.data || [] : [];
+    const searched = (result, list) => (!q ? list
+        : settled && Array.isArray(result.currentData?.data) ? result.currentData.data
+            : list.filter((item) => matches(item, q)));
 
-    const foundClinics = clinics.filter((c) => matches(c, q));
-    const foundSanatoriums = sanatoriums.filter((s) => matches(s, q));
+    // While the server search runs, "no results" and the count wait for its answer.
+    const searching = Boolean(q) && (!settled || clinicSearch.isFetching || (isAzerbaijan && sanSearch.isFetching));
+    const foundClinics = searched(clinicSearch, clinics);
+    const foundSanatoriums = isAzerbaijan ? searched(sanSearch, sanatoriums) : [];
     const shownSanatoriums = q ? foundSanatoriums : foundSanatoriums.slice(0, SANATORIUM_PREVIEW);
     const total = foundClinics.length + foundSanatoriums.length;
     const loading = isLoading || (isAzerbaijan && sanLoading);
@@ -123,8 +127,10 @@ function Catalog({ country, tabs, isLanding, clinics, isLoading, isError, onRetr
                 ratio="4 / 3"
                 to={clinicPath(clinic)}
                 name={getLocalizedText(clinic, 'name').trim()}
+                city={getLocalizedText(clinic, 'city').trim()}
                 country={name}
                 image={clinic.clinicCardImage && CLINIC_CARD_IMAGES + clinic.clinicCardImage}
+                imageAlt={getLocalizedText(clinic, 'cardImageAlt').trim()}
             />
         </li>
     );
@@ -157,7 +163,7 @@ function Catalog({ country, tabs, isLanding, clinics, isLoading, isError, onRetr
             </div>
 
             <p className="ph-v2__count" aria-live="polite">
-                {q && !loading && total > 0 ? t('partnerHospitalsV2.results', { query: query.trim(), count: total }) : ''}
+                {q && !loading && !searching && total > 0 ? t('partnerHospitalsV2.results', { query: query.trim(), count: total }) : ''}
             </p>
 
             {failed ? (
@@ -178,13 +184,13 @@ function Catalog({ country, tabs, isLanding, clinics, isLoading, isError, onRetr
                     title={t('partnerHospitalsV2.pending.title')}
                     description={t('partnerHospitalsV2.pending.description', { country: name })}
                     action={(
-                        <a href={SOCIAL_LINKS.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--whatsapp">
+                        <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--whatsapp">
                             <FaWhatsapp size={20} aria-hidden="true" />
                             {t('nav.whatsappCta')}
                         </a>
                     )}
                 />
-            ) : q && !loading && total === 0 ? (
+            ) : q && !loading && !searching && total === 0 ? (
                 <EmptyState
                     live
                     icon={Search}
@@ -239,10 +245,12 @@ function Catalog({ country, tabs, isLanding, clinics, isLoading, isError, onRetr
                                             <HospitalCard
                                                 variant="catalog"
                                                 ratio="4 / 3"
-                                                to={`/sanatoriums/${s.id}`}
+                                                to={sanatoriumPath(s)}
                                                 name={getLocalizedText(s, 'name').trim()}
+                                                city={getLocalizedText(s, 'city').trim()}
                                                 country={getLocalizedText(s, 'location').trim() || name}
                                                 image={s.sanatoriumCardImage && SANATORIUM_CARD_IMAGES + s.sanatoriumCardImage}
+                                                imageAlt={getLocalizedText(s, 'cardImageAlt').trim()}
                                             />
                                         </li>
                                     ))}

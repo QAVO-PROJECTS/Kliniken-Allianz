@@ -3,8 +3,8 @@ import { Link } from '../../../i18n/routing.jsx';
 import { useTranslation } from 'react-i18next';
 import { FaWhatsapp } from 'react-icons/fa';
 
-import { COUNTRIES } from '../../../config/countries.js';
-import { SOCIAL_LINKS } from '../../../components/layout/contactInfo.js';
+import { useCountries } from '../../../features/site/countryOrder.js';
+import { useWhatsAppHref } from '../../../features/whatsapp/whatsappLink.js';
 import '../../../components/ds/ds.scss';
 
 /**
@@ -16,6 +16,8 @@ import '../../../components/ds/ds.scss';
  */
 function NotFound() {
     const { t } = useTranslation();
+    const countries = useCountries();
+    const whatsapp = useWhatsAppHref();
 
     return (
         <section className="nf-v2 wrap" aria-labelledby="nf-title">
@@ -29,7 +31,7 @@ function NotFound() {
             <div className="nf-v2__actions">
                 <Link to="/" className="btn btn--primary">{t('notFoundV2.home')}</Link>
                 <Link to="/destinations" className="btn btn--secondary">{t('notFoundV2.destinations')}</Link>
-                <a href={SOCIAL_LINKS.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--whatsapp">
+                <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--whatsapp">
                     <FaWhatsapp size={20} aria-hidden="true" />
                     {t('notFoundV2.whatsapp')}
                 </a>
@@ -38,7 +40,7 @@ function NotFound() {
             <nav className="nf-v2__countries" aria-labelledby="nf-countries">
                 <p id="nf-countries" className="nf-v2__label">{t('notFoundV2.countries')}</p>
                 <ul className="nf-v2__pills">
-                    {COUNTRIES.map((c) => (
+                    {countries.map((c) => (
                         <li key={c.key}>
                             <Link to={c.to} className="ds-pill ds-pill--soft nf-v2__pill">{t(`nav.${c.key}`)}</Link>
                         </li>

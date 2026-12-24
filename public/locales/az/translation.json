@@ -20,6 +20,7 @@
     },
     "searchPlaceholder": "Axtar…",
     "noResults": "Nəticə tapılmadı",
+    "searchFailed": "Axtarış alınmadı",
     "clinic": "Klinika",
     "doctor": "Həkim",
     "sanatorium": "Sanatoriya",
@@ -2375,7 +2376,9 @@
       "remove": "{{name}} faylını sil",
       "typeError": "Yalnız PDF, JPG və ya PNG faylı əlavə edin.",
       "sizeError": "Hər fayl 10 MB-dan böyük olmamalıdır.",
-      "countError": "Ən çoxu {{count}} fayl əlavə edə bilərsiniz."
+      "countError": "Ən çoxu {{count}} fayl əlavə edə bilərsiniz.",
+      "uploadError": "{{name}} yüklənmədi. Faylı yenidən əlavə edin.",
+      "expired": "Sənədlərin vaxtı bitdi, yenidən yüklənir…"
     },
     "consent": "Məlumatlarımın müraciətə cavab üçün istifadəsinə razıyam",
     "submit": "Müraciəti göndərin",
@@ -2390,7 +2393,10 @@
       "email": "E-poçt ünvanını düzgün daxil edin.",
       "residence": "Yaşadığınız ölkəni seçin.",
       "message": "Müraciətinizi qısaca təsvir edin.",
-      "consent": "Davam etmək üçün razılığınızı təsdiqləyin."
+      "consent": "Davam etmək üçün razılığınızı təsdiqləyin.",
+      "emailRequired": "E-poçt ilə əlaqə üçün e-poçt ünvanını daxil edin.",
+      "specialty": "Seçilmiş ixtisas bu istiqamətə aid deyil.",
+      "contactMethod": "Əlaqə üsulunu seçin."
     },
     "network": {
       "title": "Müraciət göndərilmədi",
@@ -2400,6 +2406,10 @@
     "success": {
       "title": "Müraciətiniz qəbul edildi",
       "body": "Təşəkkür edirik, {{name}}. Koordinatorumuz qısa zamanda göstərdiyiniz nömrə ilə əlaqə saxlayacaq."
+    },
+    "rateLimit": {
+      "title": "Çox sayda sorğu göndərildi",
+      "body": "Zəhmət olmasa, bir az sonra yenidən cəhd edin və ya"
     }
   },
   "partnerHospitalsV2": {
@@ -2598,6 +2608,13 @@
     "included": "Tur paketinə daxildir",
     "summary": "Tur xülasəsi",
     "destination": "İstiqamət",
+    "duration": "Müddət",
+    "types": {
+      "SanatoriumTrip": "Sanatoriya səfəri",
+      "NaftalanTour": "Naftalan turu",
+      "CityTour": "Şəhər turu",
+      "RegionTour": "Rayon turu"
+    },
     "note": "Müraciət formasında “{{service}}” avtomatik seçiləcək.",
     "all": "Bütün turlar",
     "notFound": {
@@ -2661,6 +2678,11 @@
     "noResults": {
       "title": "Bu filtrə uyğun rəy tapılmadı",
       "text": "Ölkəni və ya istiqaməti dəyişin, yaxud filtri sıfırlayın."
+    },
+    "video": {
+      "tag": "Video rəy",
+      "play": "Video rəyi oynat: {{title}}",
+      "transcript": "Transkript"
     }
   },
   "blogV2": {

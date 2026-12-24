@@ -5,10 +5,9 @@ import { DESTINATION_SPECIALTIES, specialtiesFor } from '../../../config/special
  * Review filters (Figma 139:18259 · no results 139:18660): the treatment country
  * (Almaniya / Türkiyə / Azərbaycan) and the specialty ("İstiqamət").
  *
- * The CustomerView API has no such fields yet: its `country` is the patient's own
- * country (USA, Russia…). The backend is to add `treatmentCountry`
- * ('germany' | 'turkey' | 'azerbaijan', or a localized name) and `specialty`
- * (a key from config/specialties.js). Until then only "Bütün rəylər" lists reviews.
+ * CustomerView gives both (doc Bölmə 5, task 11): `treatmentCountry` ('germany' |
+ * 'turkey' | 'azerbaijan') and `specialty` (the specialty key). Its `country` is the
+ * patient's own country. Older reviews have neither, so they show under "Bütün rəylər" only.
  */
 
 const normalize = (value) => String(value ?? '').trim().toLowerCase();

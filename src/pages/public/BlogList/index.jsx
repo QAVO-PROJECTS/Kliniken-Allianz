@@ -4,15 +4,16 @@ import { Link } from '../../../i18n/routing.jsx';
 import { useTranslation } from 'react-i18next';
 import { CloudOff, Files } from 'lucide-react';
 
-import { useGetAllNewspaperQuery } from '../../../api/userApi.js';
-import { BLOG_CATEGORIES, BLOG_PATH, articlePath, categoryOf, categoryPath } from '../../../config/blog.js';
+import { useGetAllNewspaperCategoriesQuery, useGetAllNewspaperQuery } from '../../../api/userApi.js';
+import { BLOG_CATEGORIES, BLOG_PATH, articlePath, categoryPath } from '../../../config/blog.js';
 import { getLocalizedText } from '../../../i18n/getLocalizedText.js';
 import { isoDate } from '../../../components/cards/formatDate.js';
-import { blogImageUrl, formatBlogDate, sortBlogs } from '../Blogs/blogUtils.js';
+import { blogCategoryLabel, blogCoverUrl, blogTabs, formatBlogDate } from '../Blogs/blogUtils.js';
 import Breadcrumbs from '../../../components/ds/Breadcrumbs.jsx';
 import ArticleCard, { ArticleCardSkeleton } from '../../../components/patterns/ArticleCard.jsx';
 import ContactBand from '../../../components/patterns/ContactBand.jsx';
 import EmptyState from '../../../components/patterns/EmptyState.jsx';
+import SeoTags from '../../../features/site/SeoTags.jsx';
 
 const COMPACT = 3;
 
@@ -22,34 +23,34 @@ const COMPACT = 3;
  * 145:42498). One template: `category` is undefined on /blog (all posts, the
  * News tab current) or a BLOG_CATEGORIES slug.
  * Grid: featured post + 3 compact "latest" cards, then the rest 4 / 2 / 1.
- * The API has no excerpt field, so cards show category · date and the title
- * only (design note: empty fields are hidden).
+ * Posts come in the API order (pinned ones first; ?categoryId= on a category
+ * page). Cards: cover, category · date, title, the summary as excerpt (not on
+ * compact cards). Tab names, order and visibility come from the category API.
  */
 function BlogList({ category }) {
     const { t, i18n } = useTranslation();
-    const { data, isLoading, isError, isFetching, refetch } = useGetAllNewspaperQuery();
     const current = BLOG_CATEGORIES.find((c) => c.slug === category);
+    const { data, isLoading, isError, isFetching, refetch } = useGetAllNewspaperQuery(current ? { categoryId: current.slug } : undefined);
+    const { data: categories } = useGetAllNewspaperCategoriesQuery();
 
-    const posts = useMemo(
-        () => sortBlogs(data?.data || []).filter((p) => !current || categoryOf(p).key === current.key),
-        [data, current],
-    );
+    const posts = useMemo(() => (Array.isArray(data?.data) ? data.data : []), [data]);
+    const tabs = useMemo(() => blogTabs(categories?.data, t), [categories, t]);
 
-    const title = current ? t(`blogV2.categories.${current.key}`) : t('nav.blog');
+    const title = current ? tabs.find((c) => c.key === current.key)?.label || t(`blogV2.categories.${current.key}`) : t('nav.blog');
     const kicker = current ? t('nav.blog') : t('blogV2.kicker');
     const intro = t(`blogV2.intro.${current?.key || 'all'}`);
 
     const card = (post, layout) => {
-        const cat = t(`blogV2.categories.${categoryOf(post).key}`);
-        const date = formatBlogDate(post.createDate, i18n.language);
+        const when = post.createDate || post.publishDate;
         return (
             <ArticleCard
                 layout={layout}
                 to={articlePath(post)}
-                image={blogImageUrl(post)}
-                meta={[cat, date].filter(Boolean).join(' · ')}
-                dateTime={isoDate(post.createDate)}
+                image={blogCoverUrl(post)}
+                meta={[blogCategoryLabel(post, t), formatBlogDate(when, i18n.language)].filter(Boolean).join(' · ')}
+                dateTime={isoDate(when)}
                 title={getLocalizedText(post, 'title').trim()}
+                excerpt={getLocalizedText(post, 'subtitle').trim()}
                 ctaLabel={t('blogV2.readMore')}
                 titleAs={layout === 'featured' ? 'h2' : 'h3'}
             />
@@ -62,8 +63,7 @@ function BlogList({ category }) {
 
     return (
         <div className="bl-v2">
-            <title>{`${title} | Kliniken Allianz`}</title>
-            <meta name="description" content={intro} />
+            <SeoTags title={`${title} | Kliniken Allianz`} description={intro} />
 
             <div className="bl-v2__page wrap">
                 <Breadcrumbs
@@ -82,19 +82,21 @@ function BlogList({ category }) {
 
                 <div className="bl-v2__list" aria-busy={isLoading}>
                     <div className="bl-v2__bar">
-                        <nav className="ds-tabs" aria-label={t('blogV2.categoriesLabel')}>
-                            {BLOG_CATEGORIES.map((c, i) => (
-                                <Link
-                                    key={c.key}
-                                    to={categoryPath(c.slug)}
-                                    className="ds-tabs__tab"
-                                    // On /blog the News tab is the current view.
-                                    aria-current={(current ? current.key === c.key : i === 0) ? 'page' : undefined}
-                                >
-                                    {t(`blogV2.categories.${c.key}`)}
-                                </Link>
-                            ))}
-                        </nav>
+                        {tabs.length > 0 && (
+                            <nav className="ds-tabs" aria-label={t('blogV2.categoriesLabel')}>
+                                {tabs.map((c, i) => (
+                                    <Link
+                                        key={c.key}
+                                        to={categoryPath(c.slug)}
+                                        className="ds-tabs__tab"
+                                        // On /blog the first tab (News) is the current view.
+                                        aria-current={(current ? current.key === c.key : i === 0) ? 'page' : undefined}
+                                    >
+                                        {c.label}
+                                    </Link>
+                                ))}
+                            </nav>
+                        )}
                         {!isLoading && !isError && (
                             <p className="bl-v2__count" aria-live="polite">{t('blogV2.count', { count: posts.length })}</p>
                         )}

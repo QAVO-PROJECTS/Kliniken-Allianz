@@ -1,4 +1,6 @@
 import { NEWSPAPER_IMAGES } from "../../../config/mediaUrls.js";
+import { BLOG_CATEGORIES, categoryOf } from "../../../config/blog.js";
+import { getLocalizedText } from "../../../i18n/getLocalizedText.js";
 
 /** API dates arrive as "dd.mm.yyyy" (or ISO); returns a timestamp for sorting. */
 export const blogTime = (value) => {
@@ -16,7 +18,40 @@ export const blogImageUrl = (blog, index = 0) => {
     return img ? NEWSPAPER_IMAGES + img : null;
 };
 
+/** Card / cover image: coverImage (the post's own cover, else its first photo), or the first photo for records without it. */
+export const blogCoverUrl = (blog) => (blog?.coverImage ? NEWSPAPER_IMAGES + blog.coverImage : blogImageUrl(blog));
+
+// Kept for the V1 pages (pages/public/Blogs, BlogDetail); the V2 pages keep the API order (pinned posts first).
 export const sortBlogs = (list = []) => [...list].sort((a, b) => blogTime(b.createDate) - blogTime(a.createDate));
+
+/**
+ * Category name of a post in the current language: the API name (categoryName*), so a rename
+ * in the CMS shows on the site; the built-in label when the post has none or its category has
+ * no page here (categoryOf then files it under news).
+ */
+export const blogCategoryLabel = (post, t) => {
+    const category = categoryOf(post);
+    const name = post?.categorySlug === category.slug ? getLocalizedText(post, 'categoryName').trim() : '';
+    return name || t(`blogV2.categories.${category.key}`);
+};
+
+/**
+ * Category tabs: the active categories of GET /NewspaperCategory/get-all-newspaper-categories
+ * in their order, limited to the slugs the router has pages for, each with its name in the
+ * current language. Until the list arrives (or when it fails) the built-in BLOG_CATEGORIES.
+ */
+export const blogTabs = (list, t) => {
+    const builtIn = (c) => ({ ...c, label: t(`blogV2.categories.${c.key}`) });
+    if (!Array.isArray(list)) return BLOG_CATEGORIES.map(builtIn);
+    return [...list]
+        .filter((item) => item?.isActive !== false)
+        .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+        .map((item) => {
+            const c = BLOG_CATEGORIES.find((k) => k.slug === item.slug);
+            return c && { ...c, label: getLocalizedText(item, 'name').trim() || builtIn(c).label };
+        })
+        .filter(Boolean);
+};
 
 /**
  * Column span (of 6) for item `index` in a grid of `count` cards, so rows are

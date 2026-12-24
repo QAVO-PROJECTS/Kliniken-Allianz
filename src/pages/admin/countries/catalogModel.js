@@ -1,18 +1,20 @@
 import { useEffect, useSyncExternalStore } from "react";
+import { useGetCatalogCountriesQuery } from "../../../api/userApi.js";
+import { parseApiError } from "../../../api/apiError.js";
 import i18n from "../../../i18n/index.js";
 import { COUNTRIES } from "../../../config/countries.js";
 import { DESTINATION_SPECIALTIES } from "../../../config/specialties.js";
 import { CMS_LOCALES } from "../../../components/admin/cms/locales.js";
 
 /**
- * Countries and specialties (Figma "04 · Ölkələr və ixtisaslar").
- *
- * The backend has no catalog API yet: the public site reads these lists from
- * config/countries.js, config/specialties.js and the translation files. The CMS
- * starts from exactly that, so what it shows is what the site shows. Edits stay
- * a draft in this browser tab until the API exists (CATALOG_API_READY).
+ * Countries and specialties (Figma "04 · Ölkələr və ixtisaslar") on the Catalog API
+ * (doc Bölmə 2): GET /Catalog/get-countries fills the list and the editor, and the
+ * unsaved bar's "Yadda saxla" sends every change at once (PUT /Catalog/update-countries
+ * with { countries: draft }, the same shape). Edits stay a draft in this tab until then.
+ * buildSeed() below is the site's static catalog: the backend was seeded with it, and
+ * its order is the design's IA v1.0 order that "İlkin sıranı bərpa et" goes back to.
  */
-export const CATALOG_API_READY = false;
+export const CATALOG_API_READY = true;
 export const BLOCKED_REASON = "Yadda saxlama backend-də endpoint əlavə olunandan sonra aktiv olacaq.";
 
 const COUNTRY_ORDER = ["germany", "turkey", "azerbaijan"];
@@ -50,22 +52,27 @@ export const buildSeed = () =>
         };
     });
 
+/** The API answer with every language present ("" for an empty one). */
+const fourTexts = (value) => Object.fromEntries(CMS_LOCALES.map((lng) => [lng, value?.[lng] ?? ""]));
+const toItem = (item) => ({ ...item, names: fourTexts(item.names) });
+export const normalizeCatalog = (list) => list.map((country) => ({
+    ...country,
+    slug: country.slug ?? "",
+    active: Boolean(country.active),
+    names: fourTexts(country.names),
+    descriptions: fourTexts(country.descriptions),
+    main: (country.main ?? []).map(toItem),
+    other: Array.isArray(country.other) ? country.other.map(toItem) : null,
+    otherGroup: country.otherGroup ? { ...country.otherGroup, names: fourTexts(country.otherGroup.names), active: Boolean(country.otherGroup.active) } : null,
+}));
+
 // ── Draft store (module level: survives moving between list and editor) ──
 let state = { saved: null, draft: null, change: "" };
 const listeners = new Set();
 const emit = () => listeners.forEach((l) => l());
 const subscribe = (l) => { listeners.add(l); return () => listeners.delete(l); };
 const clone = (v) => structuredClone(v);
-
-let loading = null;
-const init = () => {
-    if (state.saved || loading) return;
-    loading = i18n.loadLanguages(CMS_LOCALES).then(() => {
-        const seed = buildSeed();
-        state = { saved: seed, draft: clone(seed), change: "" };
-        emit();
-    });
-};
+const isDirty = (s) => Boolean(s.saved) && JSON.stringify(s.saved) !== JSON.stringify(s.draft);
 
 export const catalog = {
     /** Applies `fn(draft)` → new draft; `change` is the sentence the unsaved bar shows. */
@@ -82,13 +89,33 @@ export const catalog = {
         state = { ...state, saved: clone(state.draft), change: "" };
         emit();
     },
+    /** Server data (a GET, or the save answer with real ids for new items) becomes saved and draft. */
+    replace(list) {
+        const data = normalizeCatalog(list);
+        state = { saved: data, draft: clone(data), change: "" };
+        emit();
+    },
+    /** A fresh GET is taken only while there are no unsaved edits (they are not thrown away). */
+    load(list) {
+        if (state.saved && isDirty(state)) return;
+        catalog.replace(list);
+    },
 };
 
 export const useCatalog = () => {
-    useEffect(init, []);
+    const query = useGetCatalogCountriesQuery();
+    const list = query.data?.data;
+    useEffect(() => { if (Array.isArray(list)) catalog.load(list); }, [list]);
     const snapshot = useSyncExternalStore(subscribe, () => state);
-    const dirty = Boolean(snapshot.saved) && JSON.stringify(snapshot.saved) !== JSON.stringify(snapshot.draft);
-    return { ...snapshot, ready: Boolean(snapshot.draft), dirty };
+    return {
+        ...snapshot,
+        ready: Boolean(snapshot.draft),
+        dirty: isDirty(snapshot),
+        // The first load failed: nothing to show yet.
+        failed: query.isError && !snapshot.draft,
+        retrying: query.isFetching,
+        refetch: query.refetch,
+    };
 };
 
 // ── Helpers ──
@@ -130,4 +157,48 @@ export const validateSpecialty = (country, value, selfId) => {
         });
     }
     return errors;
+};
+
+/** The design's IA v1.0 order of a list (the site's static catalog; the backend was seeded with it). */
+export const iaOrder = (countryKey, listKey) => {
+    const config = DESTINATION_SPECIALTIES[countryKey];
+    if (!config) return [];
+    return listKey === "other" ? [...(config.other ?? [])] : [...(config.featured ? [config.featured.key] : []), ...config.cards];
+};
+
+/** The list's IA items are not in the IA order (items added later are left out of the check). */
+export const differsFromIa = (countryKey, listKey, items = []) => {
+    const ia = iaOrder(countryKey, listKey);
+    const ids = (items ?? []).map((s) => s.id).filter((x) => ia.includes(x));
+    return ids.join() !== ia.filter((x) => ids.includes(x)).join();
+};
+
+/** The first thing that keeps the draft from being saved, as a sentence ("" = none). */
+export const catalogProblem = (draft) => {
+    for (const country of draft) {
+        const name = country.names.az.trim() || country.key;
+        if (!country.names.az.trim()) return `${country.key}: ölkə adını daxil edin.`;
+        if (!SLUG_PATTERN.test(country.slug)) return `${name}: slug yalnız kiçik latın hərfləri, rəqəm və tire ola bilər.`;
+        if (draft.some((c) => c.key !== country.key && c.slug === country.slug)) return `${name}: bu slug başqa ölkədə istifadə olunur.`;
+        if (country.otherGroup && !country.otherGroup.names.az.trim()) return `${name}: «Digər» qrupunun adını daxil edin.`;
+    }
+    return "";
+};
+
+/**
+ * A failed save as one text. Field names start with the country key and may point at a row
+ * ("germany.main[2].names"), so each message says which country and specialty it is about.
+ */
+export const catalogErrorText = (error, draft = []) => {
+    const parsed = parseApiError(error);
+    const entries = Object.entries(parsed.fieldErrors ?? {});
+    if (!entries.length) return parsed.message || "Yadda saxlamaq alınmadı. Yenidən cəhd edin.";
+    return entries.map(([field, message]) => {
+        const [countryKey, rest = ""] = field.split(/\.(.*)/s);
+        const country = draft.find((c) => c.key === countryKey);
+        if (!country) return message;
+        const row = /^(main|other)\[(\d+)\]/.exec(rest);
+        const item = row ? country[row[1]]?.[Number(row[2])] : null;
+        return `${country.names.az || countryKey}${item ? ` · ${item.names.az}` : ""}: ${message}`;
+    }).join(" ");
 };

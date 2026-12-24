@@ -5,13 +5,13 @@ import { missingLocales } from "../../../components/admin/cms/locales.js";
 import { moveItem, useSortable } from "../../../components/admin/cms/useSortable.js";
 import { ChevronDownSmIcon, ChevronUpIcon, PenIcon, ReorderIcon } from "../../../components/admin/CmsIcons.jsx";
 import { breakable, catalog, countryPath, pad2, specialtyCount, useCatalog } from "./catalogModel.js";
-import { PreviewAlert, SavedAlert } from "./SaveFeedback.jsx";
+import { LoadError, PreviewAlert, SavedAlert } from "./SaveFeedback.jsx";
 import { useCatalogSave } from "./useCatalogSave.jsx";
 import "./countries.scss";
 
 /** Figma "CMS — Ölkələr · Siyahı" (221:30388 · unsaved 221:30658 · tablet 225:34970 · mobile 225:35117). */
 function CountryList() {
-    const { draft, ready } = useCatalog();
+    const { draft, ready, failed, refetch, retrying } = useCatalog();
     const { bar, saved } = useCatalogSave();
 
     const move = (from, to) => {
@@ -48,7 +48,7 @@ function CountryList() {
                 </div>
 
                 {!ready ? (
-                    <div className="cms-sort-skeleton" aria-busy="true" />
+                    failed ? <LoadError onRetry={refetch} busy={retrying} /> : <div className="cms-sort-skeleton" aria-busy="true" />
                 ) : (
                     <div className="cms-sort" data-sort-list role="table" aria-label="Ölkələr">
                         <div className="cms-sort__head" role="row">

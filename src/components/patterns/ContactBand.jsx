@@ -4,8 +4,9 @@ import { Mail, Phone } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
 
 import photo from '../../assets/v2/home/contact-band.jpg';
-import { CONTACT, SOCIAL_LINKS } from '../layout/contactInfo.js';
 import { useInquiry } from '../../features/inquiry/inquiryContext.js';
+import { useContactDetails } from '../../features/site/contactDetails.js';
+import { useWhatsAppHref } from '../../features/whatsapp/whatsappLink.js';
 import ArrowDot from '../ds/ArrowDot.jsx';
 import DotChip from '../ds/DotChip.jsx';
 import HeroTag from '../ds/HeroTag.jsx';
@@ -21,6 +22,8 @@ import RouteBadge from '../ds/RouteBadge.jsx';
 function ContactBand({ id = 'contact-band', copy = 'homeV2.contactBand' }) {
     const { t } = useTranslation();
     const { openInquiry } = useInquiry();
+    const contact = useContactDetails();
+    const whatsapp = useWhatsAppHref();
     return (
         <section className="v2-section v2-section--last" aria-labelledby={`${id}-title`}>
             <div className="wrap">
@@ -40,7 +43,7 @@ function ContactBand({ id = 'contact-band', copy = 'homeV2.contactBand' }) {
                                 {t('homeV2.contactBand.send')}
                                 <ArrowDot direction="up-right" />
                             </button>
-                            <a href={SOCIAL_LINKS.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--whatsapp">
+                            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--whatsapp">
                                 <FaWhatsapp size={20} aria-hidden="true" />
                                 {t('homeV2.common.whatsappCta')}
                             </a>
@@ -48,20 +51,20 @@ function ContactBand({ id = 'contact-band', copy = 'homeV2.contactBand' }) {
 
                         <ul className="p-contact-band__contacts">
                             <li>
-                                <a href={CONTACT.phoneHref}>
+                                <a href={contact.phoneHref}>
                                     <span className="p-contact-band__icon" aria-hidden="true"><Phone size={20} strokeWidth={1.75} /></span>
                                     <span>
                                         <span className="p-contact-band__label">{t('homeV2.contactBand.call')}</span>
-                                        <span className="p-contact-band__value" dir="ltr">{CONTACT.phoneDisplay}</span>
+                                        <span className="p-contact-band__value" dir="ltr">{contact.phoneDisplay}</span>
                                     </span>
                                 </a>
                             </li>
                             <li>
-                                <a href={`mailto:${CONTACT.email}`}>
+                                <a href={`mailto:${contact.email}`}>
                                     <span className="p-contact-band__icon" aria-hidden="true"><Mail size={20} strokeWidth={1.75} /></span>
                                     <span>
                                         <span className="p-contact-band__label">{t('homeV2.contactBand.email')}</span>
-                                        <span className="p-contact-band__value p-contact-band__value--email">{CONTACT.email}</span>
+                                        <span className="p-contact-band__value p-contact-band__value--email">{contact.email}</span>
                                     </span>
                                 </a>
                             </li>

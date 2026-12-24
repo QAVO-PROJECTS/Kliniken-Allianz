@@ -1,11 +1,13 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useUpdateContactStatusMutation } from "../../../api/userApi.js";
+import { useGetContactByIdQuery, useUpdateContactStatusMutation } from "../../../api/userApi.js";
+import { parseApiError } from "../../../api/apiError.js";
 import {
     AlertIcon, ArrowLeftIcon, ChatIcon, CheckCircleIcon, DownloadIcon, FileIcon, LockIcon, MailIcon,
 } from "../../../components/admin/CmsIcons.jsx";
 import StatusBadge from "./StatusBadge.jsx";
-import { LANGUAGES, STATUSES, STATUS_API_READY, formatDateTime, statusLabel, useInquiries } from "./inquiryModel.js";
+import { LANGUAGES, STATUSES, STATUS_API_READY, formatDateTime, statusLabel, toInquiry } from "./inquiryModel.js";
+import { downloadDocument } from "./downloadDocument.js";
 import "./inquiries.scss";
 
 const formatSize = (bytes) => {
@@ -23,19 +25,26 @@ const Field = ({ label, children }) => (
 );
 
 /** Figma "CMS — Müraciətin detalları" (212:28151 · saved 212:28773 · tablet 212:63921 · mobile 212:64196). */
+/** One inquiry with its documents, status history and notifications (GET /Contact/get-contact-by-id/{id}). */
 function InquiryDetail() {
     const { id } = useParams();
-    const { inquiries, isLoading, isError } = useInquiries();
-    const inquiry = inquiries.find((i) => i.id === id);
+    const { currentData, isLoading, isFetching, isError, error } = useGetContactByIdQuery(id);
+    const raw = currentData?.data;
+    const inquiry = useMemo(() => (raw ? toInquiry(raw) : null), [raw]);
+    // 404 "Müraciət tapılmadı!" and 400 "Yanlış müraciət ID formatı!": the address is wrong.
+    const notFound = isError && [400, 404].includes(error?.status);
 
-    if (isLoading) return <div className="cms-inq cms-inq--detail" aria-busy="true"><div className="cms-card cms-detail-skeleton" /></div>;
-    if (isError || !inquiry) {
+    if (isLoading || (isFetching && !currentData)) {
+        return <div className="cms-inq cms-inq--detail" aria-busy="true"><div className="cms-card cms-detail-skeleton" /></div>;
+    }
+    if (!inquiry) {
+        const failed = isError && !notFound;
         return (
             <div className="cms-inq">
                 <title>Müraciət tapılmadı | Kliniken Allianz CMS</title>
                 <div className="cms-card cms-empty">
-                    <h1>{isError ? "Müraciəti yükləmək alınmadı" : "Müraciət tapılmadı"}</h1>
-                    <p>{isError ? "Bağlantını yoxlayın və səhifəni yeniləyin." : "Bu müraciət silinib və ya ünvan səhvdir."}</p>
+                    <h1>{failed ? "Müraciəti yükləmək alınmadı" : "Müraciət tapılmadı"}</h1>
+                    <p>{failed ? "Bağlantını yoxlayın və səhifəni yeniləyin." : "Bu müraciət silinib və ya ünvan səhvdir."}</p>
                     <Link to="/admin/inquiries" className="cms-btn cms-btn--outline">Siyahıya qayıt</Link>
                 </div>
             </div>
@@ -46,7 +55,6 @@ function InquiryDetail() {
 
 function Detail({ inquiry }) {
     const [current, setCurrent] = useState(inquiry.status);
-    const [localHistory, setLocalHistory] = useState([]);
     const [saved, setSaved] = useState(null);
     const savedRef = useRef(null);
 
@@ -54,10 +62,10 @@ function Detail({ inquiry }) {
     useEffect(() => { setCurrent(inquiry.status); }, [inquiry.status]);
     useEffect(() => { if (saved) savedRef.current?.focus(); }, [saved]);
 
-    const history = inquiry.history.length
+    // The history comes from the server, newest first; the saved status is in it after the refetch.
+    const timeline = inquiry.history.length
         ? inquiry.history
         : inquiry.date ? [{ status: "new", date: inquiry.date, by: "Sistem (sayt forması)", note: "Müraciət sayt formasından daxil oldu." }] : [];
-    const timeline = [...localHistory, ...history];
     const language = inquiry.language ? `${LANGUAGES[inquiry.language] ?? inquiry.language.toUpperCase()} (${inquiry.language.toUpperCase()})` : "";
 
     return (
@@ -127,7 +135,7 @@ function Detail({ inquiry }) {
                             : <p className="cms-panel__hint">Müraciətçi mesaj yazmayıb.</p>}
                     </section>
 
-                    {/* Only when the API returns files (the V1 contact API has none). */}
+                    {/* Only when the inquiry has documents. */}
                     {inquiry.files.length > 0 && (
                         <section className="cms-card cms-panel" aria-labelledby="inq-files">
                             <div className="cms-panel__head">
@@ -144,11 +152,7 @@ function Detail({ inquiry }) {
                                             <span>{[formatSize(file.size), extension(file.name)].filter(Boolean).join(" · ")}</span>
                                         </span>
                                         <LockIcon size={16} className="cms-file__lock" aria-label="Qorunan" />
-                                        {file.url ? (
-                                            <a className="cms-btn cms-btn--outline cms-btn--sm" href={file.url} target="_blank" rel="noopener noreferrer" download>
-                                                <DownloadIcon size={20} />Endir<span className="visually-hidden">: {file.name}</span>
-                                            </a>
-                                        ) : null}
+                                        {file.id ? <DownloadButton file={file} /> : null}
                                     </li>
                                 ))}
                             </ul>
@@ -160,10 +164,9 @@ function Detail({ inquiry }) {
                     <StatusPanel
                         inquiry={inquiry}
                         current={current}
-                        onSaved={(status, note) => {
+                        onSaved={(status) => {
                             setCurrent(status);
                             setSaved(status);
-                            setLocalHistory((h) => [{ status, date: new Date(), by: "Admin", note }, ...h]);
                         }}
                     />
 
@@ -206,11 +209,42 @@ function Detail({ inquiry }) {
     );
 }
 
+/**
+ * Pending: not sent yet (the server retries for 24 hours; `error` may hold the last failure).
+ * Disabled: not configured (WhatsApp always; the confirmation when the patient gave no e-mail).
+ */
 function DeliveryBadge({ state }) {
     const sent = /sent|deliver|success|göndər/.test(state);
     const failed = /fail|error|xəta/.test(state);
-    const label = sent ? "Göndərildi" : failed ? "Alınmadı" : "Deaktiv";
+    const pending = /pending|queue|gözlə/.test(state);
+    const label = sent ? "Göndərildi" : failed ? "Alınmadı" : pending ? "Gözləyir" : "Deaktiv";
     return <span className={`cms-delivery cms-delivery--${sent ? "sent" : failed ? "failed" : "off"}`}>{label}</span>;
+}
+
+/** "Endir": the document needs the admin token, so it is fetched, not linked. */
+function DownloadButton({ file }) {
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState("");
+    const download = async () => {
+        if (busy) return;
+        setBusy(true);
+        setError("");
+        try {
+            await downloadDocument(file);
+        } catch (e) {
+            if (e?.message !== "401") setError(e?.message === "404" ? "Sənəd tapılmadı." : "Sənədi endirmək alınmadı. Yenidən cəhd edin.");
+        } finally {
+            setBusy(false);
+        }
+    };
+    return (
+        <>
+            <button type="button" className="cms-btn cms-btn--outline cms-btn--sm" onClick={download} aria-busy={busy || undefined}>
+                <DownloadIcon size={20} />Endir<span className="visually-hidden">: {file.name}</span>
+            </button>
+            {error && <p className="cms-form-error" role="alert"><AlertIcon size={16} />{error}</p>}
+        </>
+    );
 }
 
 /** Figma "Statusu dəyiş": radio list + internal note; save is enabled once something changed. */
@@ -232,10 +266,13 @@ function StatusPanel({ inquiry, current, onSaved }) {
         setError("");
         try {
             await updateStatus({ id: inquiry.id, status: choice, note: note.trim() }).unwrap();
-            onSaved(choice, note.trim());
+            onSaved(choice);
             setNote("");
-        } catch {
-            setError("Status yadda saxlanmadı. Yenidən cəhd edin.");
+        } catch (err) {
+            // 400 "Müraciət artıq bu statusdadır!" means another admin changed it: the
+            // server text says so, and the refetch below shows the current status.
+            const { status, message } = parseApiError(err);
+            setError(status === 400 || status === 404 ? message : "Status yadda saxlanmadı. Yenidən cəhd edin.");
         }
     };
 

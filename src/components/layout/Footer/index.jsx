@@ -6,20 +6,23 @@ import { FaWhatsapp } from 'react-icons/fa';
 
 import logo from '../../../assets/Logo.png';
 import { FOOTER_COLUMNS, LEGAL_LINKS, findNavItem } from '../../../config/navigation.js';
-import { CONTACT, SOCIAL_LINKS } from '../contactInfo.js';
+import { useContactDetails } from '../../../features/site/contactDetails.js';
+import { useWhatsAppHref } from '../../../features/whatsapp/whatsappLink.js';
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from '../../ds/SocialIcons.jsx';
-
-const SOCIALS = [
-    { href: SOCIAL_LINKS.whatsapp, label: 'WhatsApp', Icon: WhatsAppIcon },
-    { href: SOCIAL_LINKS.instagram, label: 'Instagram', Icon: InstagramIcon },
-    { href: SOCIAL_LINKS.tiktok, label: 'TikTok', Icon: TikTokIcon },
-    { href: SOCIAL_LINKS.facebook, label: 'Facebook', Icon: FacebookIcon },
-];
 
 /** V2 site footer (Figma "Footer"): brand column, two menu columns, contacts, legal row. */
 function Footer() {
     const { t } = useTranslation();
+    const contact = useContactDetails();
+    const whatsapp = useWhatsAppHref();
     const year = new Date().getFullYear();
+    // A network without a link in the contact details is left out.
+    const socials = [
+        { href: whatsapp, label: 'WhatsApp', Icon: WhatsAppIcon },
+        { href: contact.social.instagram, label: 'Instagram', Icon: InstagramIcon },
+        { href: contact.social.tiktok, label: 'TikTok', Icon: TikTokIcon },
+        { href: contact.social.facebook, label: 'Facebook', Icon: FacebookIcon },
+    ].filter((s) => s.href);
 
     return (
         <footer className="site-footer">
@@ -31,7 +34,7 @@ function Footer() {
                         </Link>
                         <p className="site-footer__tagline">{t('footer.tagline')}</p>
                         <ul className="site-footer__social" aria-label={t('footer.social')}>
-                            {SOCIALS.map(({ href, label, Icon }) => (
+                            {socials.map(({ href, label, Icon }) => (
                                 <li key={label}>
                                     <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
                                         <Icon size={22} />
@@ -58,21 +61,21 @@ function Footer() {
                         <h2 className="site-footer__heading">{t('footer.contact')}</h2>
                         <ul className="site-footer__contacts">
                             <li>
-                                <a href={CONTACT.phoneHref}>
+                                <a href={contact.phoneHref}>
                                     <Phone size={18} strokeWidth={1.75} aria-hidden="true" />
-                                    <span dir="ltr">{CONTACT.phoneDisplay}</span>
+                                    <span dir="ltr">{contact.phoneDisplay}</span>
                                 </a>
                             </li>
                             <li>
-                                <a href={`mailto:${CONTACT.email}`}>
+                                <a href={`mailto:${contact.email}`}>
                                     <Mail size={18} strokeWidth={1.75} aria-hidden="true" />
-                                    <span className="site-footer__email">{CONTACT.email}</span>
+                                    <span className="site-footer__email">{contact.email}</span>
                                 </a>
                             </li>
                             <li>
-                                <a href={SOCIAL_LINKS.whatsapp} target="_blank" rel="noopener noreferrer">
+                                <a href={whatsapp} target="_blank" rel="noopener noreferrer">
                                     <FaWhatsapp size={18} aria-hidden="true" />
-                                    <span>{t('footer.whatsapp', { phone: CONTACT.phoneDisplay })}</span>
+                                    <span>{t('footer.whatsapp', { phone: contact.whatsappDisplay })}</span>
                                 </a>
                             </li>
                         </ul>

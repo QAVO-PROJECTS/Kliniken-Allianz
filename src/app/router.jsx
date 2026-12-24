@@ -147,6 +147,7 @@ const adminRoutes = [
 
     // V2 additional services + hotels. The V1 hotel pages in pages/admin/hotel stay in the repo, unrouted.
     {path: "additional-services", lazy: page(() => import("../pages/admin/extras/ServiceGroups.jsx"))},
+    {path: "additional-services/:id", lazy: page(() => import("../pages/admin/extras/ServiceForm.jsx"))},
     {path: "hotels", lazy: page(() => import("../pages/admin/extras/HotelList.jsx"))},
     {path: "hotels/new", lazy: page(() => import("../pages/admin/extras/HotelForm.jsx"))},
     {path: "hotels/:id", lazy: page(() => import("../pages/admin/extras/HotelForm.jsx"))},

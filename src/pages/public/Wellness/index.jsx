@@ -8,7 +8,7 @@ import otherSanatoriumsImg from '../../../assets/v2/wellness/other-sanatoriums.j
 import naftalanTourImg from '../../../assets/v2/wellness/naftalan-tour.jpg';
 import { useGetAllToursQuery } from '../../../api/userApi.js';
 import { TOUR_CARD_IMG } from '../../../config/mediaUrls.js';
-import { TOUR_DESTINATION, WELLNESS_SECTIONS, tourPath } from '../../../config/tours.js';
+import { TOUR_DESTINATION, TOUR_TYPE, WELLNESS_SECTIONS, tourPath, tourTypeKey } from '../../../config/tours.js';
 import { getLocalizedText } from '../../../i18n/getLocalizedText.js';
 import { useInquiry } from '../../../features/inquiry/inquiryContext.js';
 import Breadcrumbs from '../../../components/ds/Breadcrumbs.jsx';
@@ -19,26 +19,40 @@ import TourCard from '../../../components/patterns/TourCard.jsx';
 import ContactBand from '../../../components/patterns/ContactBand.jsx';
 import EmptyState from '../../../components/patterns/EmptyState.jsx';
 import TourMasonry from './TourMasonry.jsx';
+import { useWhatsAppTemplate } from '../../../features/whatsapp/whatsappLink.js';
+import SeoTags from '../../../features/site/SeoTags.jsx';
 
 const SANATORIUMS = '/sanatoriums';
 
 /** First paragraph of an API description, for the two-line card text. */
 const firstParagraph = (text) => text.split(/\r?\n\s*\r?\n/)[0].trim();
+/** "Rayonlara turlar": region and city tours, and older tours with no type yet (doc Bölmə 4). */
+const REGIONAL = [TOUR_TYPE.regionTour, TOUR_TYPE.cityTour, null];
 
 /**
  * V2 "Sağlamlıq turizmi və istirahət" (Figma 132:15207 · tablet 132:31688 ·
  * mobile 132:31930). Three sections:
- *  - Sanatoriums: two Service Cards into the existing /sanatoriums list
- *    (the sanatorium pages are not repeated here);
- *  - Naftalan tour: a brand card that opens the inquiry (1–3 days, treatment
- *    course not included — from the brief; its services are not approved);
- *  - Regional tours: Tour Cards from the API in a masonry, each opening the
- *    tour template. Prices are never shown.
+ *  - Sanatoriums: two Service Cards. Each slot shows a "Sanatoriya səfəri"
+ *    tour (type SanatoriumTrip, in the admin's order) and opens its page; a
+ *    slot with no such tour keeps its card into the /sanatoriums list;
+ *  - Naftalan tour: the NaftalanTour tour's card into its page ("Ətraflı bax");
+ *    with no such tour, a brand card that opens the inquiry (1–3 days,
+ *    treatment course not included — from the brief);
+ *  - Regional tours: region and city tours (and older tours with no type) from
+ *    the API as Tour Cards in a masonry, each opening the tour template.
+ * Prices are never shown. While the tours load (or if they fail) the cards
+ * above keep their current text.
  * Ends with the Contact Band.
  */
 function Wellness() {
     const { t } = useTranslation();
     const { openInquiry } = useInquiry();
+    useWhatsAppTemplate('wellness');
+    // The same request as RegionalTours (one cache entry).
+    const { data } = useGetAllToursQuery();
+    const tours = Array.isArray(data?.data) ? data.data : [];
+    const trips = tours.filter((tour) => tour.type === TOUR_TYPE.sanatoriumTrip);
+    const naftalanTour = tours.find((tour) => tour.type === TOUR_TYPE.naftalanTour);
     const title = t('servicesV2.cards.wellness.title');
     const details = t('homeV2.common.details');
 
@@ -50,11 +64,23 @@ function Wellness() {
         ctaLabel: details,
         titleAs: 'h3',
     });
+    // A sanatorium trip in a card slot: its place (else its type), name, first paragraph, photo and page.
+    const tripCard = (tour, n, image) => ({
+        index: String(n).padStart(2, '0'),
+        eyebrow: getLocalizedText(tour, 'location').trim() || t(tourTypeKey(tour.type)),
+        title: getLocalizedText(tour, 'name').trim(),
+        description: firstParagraph(getLocalizedText(tour, 'description')),
+        image: tour.cardImage ? TOUR_CARD_IMG + tour.cardImage : image,
+        to: tourPath(tour),
+        ctaLabel: details,
+        titleAs: 'h3',
+    });
+    // The design has two slots: the first two trips, else the current card.
+    const slot = (n, key, image, to) => (trips[n - 1] ? tripCard(trips[n - 1], n, image) : { ...sanatoriumCard(key, n), image, to });
 
     return (
         <div className="wl-v2">
-            <title>{`${title} | Kliniken Allianz`}</title>
-            <meta name="description" content={t('wellnessV2.lead')} />
+            <SeoTags title={`${title} | Kliniken Allianz`} description={t('wellnessV2.lead')} />
 
             <div className="wl-v2__page wrap">
                 <Breadcrumbs
@@ -84,35 +110,45 @@ function Wellness() {
                     />
                     <div className="wl-v2__pair">
                         <div className="wl-v2__pair-main">
-                            <ServiceCard
-                                variant="stacked"
-                                image={naftalanSanatoriumsImg}
-                                to={`${SANATORIUMS}?q=Naftalan`}
-                                {...sanatoriumCard('naftalan', 1)}
-                            />
+                            <ServiceCard variant="stacked" {...slot(1, 'naftalan', naftalanSanatoriumsImg, `${SANATORIUMS}?q=Naftalan`)} />
                         </div>
                         <div className="wl-v2__pair-offset">
-                            <ServiceCard variant="portrait" image={otherSanatoriumsImg} to={SANATORIUMS} {...sanatoriumCard('other', 2)} />
+                            <ServiceCard variant="portrait" {...slot(2, 'other', otherSanatoriumsImg, SANATORIUMS)} />
                         </div>
                     </div>
                 </section>
 
                 <section id={WELLNESS_SECTIONS.naftalanTour} className="wl-v2__section" aria-labelledby="wl-naftalan">
                     <SectionHead id="wl-naftalan" title={t('wellnessV2.naftalanTour.title')} aside={t('wellnessV2.naftalanTour.aside')} />
-                    <ServiceCard
-                        variant="brand"
-                        index="03"
-                        image={naftalanTourImg}
-                        eyebrow={t('wellnessV2.naftalanTour.eyebrow')}
-                        title={t('wellnessV2.naftalanTour.title')}
-                        description={t('wellnessV2.naftalanTour.description')}
-                        ctaLabel={t('clinicDetailV2.apply')}
-                        titleAs="h3"
-                        onClick={() => openInquiry({
-                            destination: TOUR_DESTINATION,
-                            service: `${t('wellnessV2.serviceShort')} · ${t('wellnessV2.naftalanTour.title')}`,
-                        })}
-                    />
+                    {naftalanTour ? (
+                        // Figma 132:15331: "Ətraflı bax" into the tour page (its inquiry sends the tour's id).
+                        <ServiceCard
+                            variant="brand"
+                            index="03"
+                            image={naftalanTour.cardImage ? TOUR_CARD_IMG + naftalanTour.cardImage : naftalanTourImg}
+                            eyebrow={getLocalizedText(naftalanTour, 'duration').trim() || t('wellnessV2.naftalanTour.eyebrow')}
+                            title={getLocalizedText(naftalanTour, 'name').trim()}
+                            description={firstParagraph(getLocalizedText(naftalanTour, 'description'))}
+                            ctaLabel={details}
+                            titleAs="h3"
+                            to={tourPath(naftalanTour)}
+                        />
+                    ) : (
+                        <ServiceCard
+                            variant="brand"
+                            index="03"
+                            image={naftalanTourImg}
+                            eyebrow={t('wellnessV2.naftalanTour.eyebrow')}
+                            title={t('wellnessV2.naftalanTour.title')}
+                            description={t('wellnessV2.naftalanTour.description')}
+                            ctaLabel={t('clinicDetailV2.apply')}
+                            titleAs="h3"
+                            onClick={() => openInquiry({
+                                destination: TOUR_DESTINATION,
+                                service: `${t('wellnessV2.serviceShort')} · ${t('wellnessV2.naftalanTour.title')}`,
+                            })}
+                        />
+                    )}
                 </section>
 
                 <RegionalTours details={details} />
@@ -123,11 +159,17 @@ function Wellness() {
     );
 }
 
-/** "Rayonlara turlar": API tours; skeleton while loading, retry on error, hidden when empty. */
+/** "Rayonlara turlar": API tours (REGIONAL types); skeleton while loading, retry on error, hidden when empty. */
 function RegionalTours({ details }) {
     const { t, i18n } = useTranslation();
     const { data, isLoading, isError, isFetching, refetch } = useGetAllToursQuery();
-    const tours = data?.data || [];
+    const tours = (Array.isArray(data?.data) ? data.data : []).filter((tour) => REGIONAL.includes(tour.type ?? null));
+    // Figma: "RAYON TURU" on a region tour, the city ("BAKI") on a city tour; untyped tours keep "Azərbaycan".
+    const eyebrow = (tour) => {
+        const typeKey = tourTypeKey(tour.type);
+        if (tour.type === TOUR_TYPE.cityTour) return getLocalizedText(tour, 'location').trim() || t(typeKey);
+        return typeKey ? t(typeKey) : t('wellnessV2.tours.eyebrow');
+    };
 
     if (!isLoading && !isError && tours.length === 0) return null;
 
@@ -164,7 +206,7 @@ function RegionalTours({ details }) {
                             shape={shape}
                             to={tourPath(tour)}
                             image={tour.cardImage && TOUR_CARD_IMG + tour.cardImage}
-                            eyebrow={t('wellnessV2.tours.eyebrow')}
+                            eyebrow={eyebrow(tour)}
                             title={getLocalizedText(tour, 'name').trim()}
                             description={firstParagraph(getLocalizedText(tour, 'description'))}
                             ctaLabel={details}

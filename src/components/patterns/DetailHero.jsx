@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Expand, MapPin } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
-import { SOCIAL_LINKS } from '../layout/contactInfo.js';
+import { useWhatsAppHref } from '../../features/whatsapp/whatsappLink.js';
 import HeroTag from '../ds/HeroTag.jsx';
 import ArrowDot from '../ds/ArrowDot.jsx';
 import GalleryViewer from './GalleryViewer.jsx';
@@ -35,8 +35,10 @@ export function DetailHead({ tag, title, location }) {
  * variant "split" (default) sits beside the about panel (3:2 main, 4:3 thumbs);
  * "landscape" (Figma "Landscape Gallery", tour detail) spans the row with a
  * 16:9 main image and wide thumbnails, which are dropped below 768.
+ * `alts` (optional, same order as `images`): the API's alt text per photo;
+ * an empty one falls back to the record name.
  */
-export function DetailGallery({ images, name, variant = 'split' }) {
+export function DetailGallery({ images, name, alts, variant = 'split' }) {
     const { t } = useTranslation();
     const [viewerAt, setViewerAt] = useState(null);
     if (!images.length) return null;
@@ -45,7 +47,7 @@ export function DetailGallery({ images, name, variant = 'split' }) {
         <section className={`p-detail__gallery p-detail__gallery--${variant}`} aria-label={t('gallery.title')}>
             <div className="p-detail__main">
                 <button type="button" className="p-detail__main-btn" aria-label={t('gallery.open')} onClick={() => setViewerAt(0)}>
-                    <img src={images[0]} alt={name} fetchPriority="high" />
+                    <img src={images[0]} alt={alts?.[0] || name} fetchPriority="high" />
                 </button>
                 <span className="p-detail__expand" aria-hidden="true">
                     <Expand size={18} strokeWidth={1.75} />
@@ -71,7 +73,7 @@ export function DetailGallery({ images, name, variant = 'split' }) {
                 </ul>
             )}
             {viewerAt !== null && (
-                <GalleryViewer images={images} startIndex={viewerAt} alt={name} onClose={() => setViewerAt(null)} />
+                <GalleryViewer images={images} startIndex={viewerAt} alt={name} alts={alts} onClose={() => setViewerAt(null)} />
             )}
         </section>
     );
@@ -82,10 +84,10 @@ export function DetailGallery({ images, name, variant = 'split' }) {
  * (eyebrow, clamped description, fact rows, "Müraciət et", WhatsApp, note).
  * The panel takes the whole row when there are no photos.
  */
-export function DetailHero({ images, name, eyebrow, description, facts = [], onApply, applyLabel, whatsappLabel, note }) {
+export function DetailHero({ images, alts, name, eyebrow, description, facts = [], onApply, applyLabel, whatsappLabel, note }) {
     return (
         <div className="p-detail__hero">
-            <DetailGallery images={images} name={name} />
+            <DetailGallery images={images} alts={alts} name={name} />
 
             <aside className="p-detail__about" aria-labelledby="p-detail-about">
                 <div className="p-detail__about-text">
@@ -117,13 +119,14 @@ export function DetailFacts({ facts }) {
 
 /** "Müraciət et" (primary, block), "WhatsApp-a yazın" and the prefill note. */
 export function DetailActions({ onApply, applyLabel, whatsappLabel, note }) {
+    const whatsapp = useWhatsAppHref();
     return (
         <div className="p-detail__actions">
             <button type="button" className="btn btn--primary btn--block p-detail__cta" onClick={onApply}>
                 {applyLabel}
                 <ArrowDot tone="glass" />
             </button>
-            <a href={SOCIAL_LINKS.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--whatsapp btn--block">
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--whatsapp btn--block">
                 <FaWhatsapp size={20} aria-hidden="true" />
                 {whatsappLabel}
             </a>

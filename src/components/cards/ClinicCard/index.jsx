@@ -11,7 +11,8 @@ import { CLINIC_CARD_IMAGES } from "../../../config/mediaUrls.js";
 function ClinicCard({ id, item, name, desc, img, bare = false, wrapperClassName = "col-30 col-md-30 col-sm-30 col-xs-30" }) {
     const clinicId = id ?? item?.id;
     const title = item ? getLocalizedText(item, "name") : name;
-    const location = item ? getLocalizedText(item, "location") : desc;
+    // countryName* comes with countryId; older records only have location*.
+    const location = item ? getLocalizedText(item, "countryName") || getLocalizedText(item, "location") : desc;
     const image = item?.clinicCardImage ? CLINIC_CARD_IMAGES + item.clinicCardImage : img;
 
     return (

@@ -5,7 +5,11 @@ import { createContext, useContext } from 'react';
  * Context keys prefill the form:
  *   destination  'germany' | 'turkey' | 'azerbaijan'
  *   specialty    key under "specialties.*"
- *   clinic / sanatorium / service   display names shown in their own field
+ *   clinic / sanatorium / service / step   display names shown in their own field
+ * and carry the ids the API links the inquiry to (Kliniken-API.md, Bölmə 1):
+ *   clinicId, sanatoriumId                       record ids (never slugs)
+ *   serviceId, tourId, otelId, newspaperId       record ids behind the "service" text
+ *   processId (slug), additionalServiceId (key)
  */
 export const InquiryContext = createContext({ openInquiry: () => {} });
 
