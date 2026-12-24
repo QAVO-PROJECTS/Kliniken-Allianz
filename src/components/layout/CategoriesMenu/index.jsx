@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../../../i18n/routing.jsx";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronRight, LayoutGrid } from "lucide-react";
 import "./index.scss";

@@ -1,0 +1,92 @@
+@use '../../../styles/mixins' as *;
+
+// V2 process template (124:11973 · 126:13786 · 128:30905 and their tablet /
+// mobile frames). Frame 24 / 56 / 96, 64px gaps (tablet / mobile 40, 64 bottom).
+
+.pr-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-24);
+
+  p, h1, h2 { margin: 0; }
+
+  @include down($bp-xl) { gap: var(--space-10); padding-bottom: var(--space-16); }
+
+  &__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-12);
+
+    @include down($bp-xl) { flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+  }
+  &__title-block {
+    display: flex;
+    flex: 0 1 840px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+
+    .ds-hero-tag { color: var(--text-secondary); }
+    @include down($bp-xl) { flex: none; }
+  }
+  &__title {
+    color: var(--text);
+    font-size: var(--fs-display);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+
+    @include down($bp-xl) { font-size: 48px; }
+    @include down($bp-md) { font-size: 34px; }
+  }
+  &__intro {
+    flex: 0 0 440px;
+    color: var(--text-secondary);
+    font-size: var(--fs-xl);
+    line-height: 31px;
+
+    @include down($bp-xl) { flex: none; font-size: var(--fs-md); line-height: 25px; }
+  }
+
+  &__hero {
+    @include down($bp-xl) { aspect-ratio: 16 / 9 !important; }
+  }
+
+  // Desktop shows the eyebrow inside the journey; the H2 stays for assistive tech.
+  &__steps-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+
+    @media (min-width: $bp-xl) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  &__eyebrow {
+    color: var(--brand);
+    font-size: var(--fs-eyebrow);
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  &__steps-title {
+    color: var(--text);
+    font-size: 36px;
+    font-weight: 400;
+    line-height: 39px;
+    letter-spacing: -0.015em;
+
+    @include down($bp-md) { font-size: 28px; line-height: 30px; }
+  }
+}

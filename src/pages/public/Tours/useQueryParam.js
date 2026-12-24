@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "../../../i18n/routing.jsx";
 
 /**
  * A string value kept in the URL query (?key=value) so filtered listings can be

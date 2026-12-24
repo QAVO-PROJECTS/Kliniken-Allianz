@@ -1,35 +1,51 @@
 @use '../../../styles/mixins' as *;
 
-// Tonal footer: a slightly raised surface in both themes (never an inverted block).
+// V2 footer (Figma "Footer", 1440 × 363): white, top border, padding 64/56/32,
+// grid gap 48, bottom row separated by a border.
+
 .site-footer {
-  position: relative;
-  padding-top: var(--space-20);
-  padding-bottom: env(safe-area-inset-bottom);
-  background: var(--bg-subtle);
+  background: var(--surface);
   border-top: 1px solid var(--border);
   color: var(--text-secondary);
-  font-size: var(--fs-sm);
+
+  // antd's reset.css gives lists / paragraphs / headings a bottom margin.
+  ul, p, h2 { margin: 0; padding: 0; }
 
   a:focus-visible {
     @include focus-ring;
     border-radius: var(--radius-xs);
   }
 
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: var(--space-16) 56px var(--space-8);
+    // Leave room for the fixed WhatsApp button below the legal row.
+    padding-bottom: calc(var(--space-8) + env(safe-area-inset-bottom));
+
+    @include down($bp-xl) { padding-inline: 32px; }
+    @include down($bp-md) {
+      gap: var(--space-10);
+      padding: var(--space-12) var(--space-4) calc(96px + env(safe-area-inset-bottom));
+    }
+  }
+
   &__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-columns: 400px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
     gap: var(--space-12);
-    padding-bottom: var(--space-16);
 
-    @include down($bp-lg) {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    @include down($bp-xl) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       .site-footer__brand { grid-column: 1 / -1; }
     }
-
-    @include down($bp-sm) {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-10);
-      padding-bottom: var(--space-10);
+    @include down($bp-md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-10) var(--space-6);
+      .site-footer__col:last-child { grid-column: 1 / -1; }
     }
   }
 
@@ -37,146 +53,94 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-6);
-    max-width: 440px;
+    gap: var(--space-4);
   }
 
-  &__logo img {
-    width: 172px;
-    height: auto;
-    // Navy/black logo on transparent: render it as a light mark in dark mode.
-    @include dark { filter: brightness(0) invert(1); }
+  &__logo {
+    display: inline-flex;
+
+    img { width: 118px; height: 40px; object-fit: contain; }
   }
 
-  &__desc {
-    max-width: 65ch;
-    line-height: var(--lh-normal);
-    @include line-clamp(5);
+  &__tagline {
+    max-width: 300px;
+    font-size: var(--fs-sm);
+    line-height: 21px;
   }
 
   &__social {
     display: flex;
     gap: var(--space-2);
+    margin-top: var(--space-2);
 
     a {
       display: grid;
       place-items: center;
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       border-radius: var(--radius-full);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
-      font-size: 16px;
-      transition: color var(--duration-fast) ease,
-                  background-color var(--duration-fast) ease,
-                  border-color var(--duration-fast) ease,
-                  transform var(--duration-fast) var(--ease-out);
+      background: var(--c-primary-50);
+      color: var(--brand);
+      transition: background-color var(--duration-fast) ease;
 
-      @include hover {
-        background: var(--brand);
-        border-color: var(--brand);
-        color: var(--text-on-brand);
-        transform: translateY(-2px);
-      }
-      &:active { transform: scale(0.96); }
+      @include hover { background: var(--c-primary-100); }
       &:focus-visible { border-radius: var(--radius-full); }
     }
   }
 
-  &__title {
-    margin-bottom: var(--space-5);
-    color: var(--text);
-    font-size: var(--fs-md);
-    font-weight: 600;
-    letter-spacing: 0;
+  &__col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
   }
 
-  &__links {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2) var(--space-6);
+  &__heading {
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: var(--fs-eyebrow);
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
 
-    a {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      min-height: 36px;
-      color: var(--text-secondary);
+    [dir='rtl'] & { letter-spacing: 0; }
+  }
 
-      // Underline drawn with transform (compositor-only) on hover.
-      &::after {
-        content: '';
-        position: absolute;
-        inset-inline: 0;
-        bottom: 6px;
-        height: 1px;
-        background: currentColor;
-        transform: scaleX(0);
-        transform-origin: left center;
-        transition: transform var(--duration) var(--ease-out);
-      }
-      html[dir='rtl'] &::after { transform-origin: right center; }
+  &__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    color: var(--text);
+    font-size: var(--fs-md);
+    line-height: 24px;
 
-      @include hover {
-        color: var(--text);
-        &::after { transform: scaleX(1); }
-      }
-    }
+    @include hover { color: var(--brand); }
   }
 
   &__contacts {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-  }
-
-  &__contact {
-    display: flex;
-    align-items: center;
     gap: var(--space-3);
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-height: 36px;
+      max-width: 100%;
+      color: var(--text);
+      font-size: var(--fs-md);
+      line-height: 24px;
+
+      svg { flex-shrink: 0; color: var(--text-secondary); }
+      @include hover { color: var(--brand); }
+    }
+  }
+
+  &__email {
     min-width: 0;
-
-    > span:last-child {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    @include hover {
-      .site-footer__contact-icon {
-        background: var(--brand);
-        border-color: var(--brand);
-        color: var(--text-on-brand);
-      }
-      .site-footer__contact-value { color: var(--link); }
-    }
-  }
-
-  &__contact-icon {
-    display: grid;
-    place-items: center;
-    flex: 0 0 44px;
-    height: 44px;
-    border-radius: var(--radius-full);
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--link);
-    transition: background-color var(--duration-fast) ease,
-                color var(--duration-fast) ease,
-                border-color var(--duration-fast) ease;
-  }
-
-  &__contact-label {
-    font-size: var(--fs-xs);
-    color: var(--text-secondary);
-  }
-
-  &__contact-value {
-    font-weight: 600;
-    color: var(--text);
     overflow-wrap: anywhere;
-    transition: color var(--duration-fast) ease;
   }
 
   &__bottom {
@@ -185,23 +149,27 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3) var(--space-6);
-    padding: var(--space-6) 0;
+    padding-top: var(--space-6);
     border-top: 1px solid var(--border);
-    font-size: var(--fs-xs);
-    color: var(--text-secondary);
+    font-size: var(--fs-tiny);
+    line-height: 19px;
+    // The fixed WhatsApp button (150px, 24px from the edge) would cover the
+    // legal links at the end of this row: keep them clear of it.
+    padding-inline-end: 160px;
 
-    a {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      color: var(--text);
-      font-weight: 600;
-      @include hover { color: var(--link); }
+    @include down($bp-md) { padding-inline-end: 0; }
+  }
+
+  &__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+
+    li + li::before {
+      content: '·';
+      margin-inline-end: var(--space-2);
     }
 
-    @include down($bp-sm) {
-      flex-direction: column;
-      align-items: flex-start;
-    }
+    a { @include hover { color: var(--text); } }
   }
 }

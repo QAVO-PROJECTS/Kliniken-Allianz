@@ -1,0 +1,80 @@
+@use '../../../styles/mixins' as *;
+
+// V2 sanatorium list (112:20461 · 112:21674 · 112:22300 · 112:22862).
+// Frame: 24 / 56 / 96, 64px gap (tablet / mobile 40); catalog gap 32 (mobile 24).
+
+.sc-v2 {
+  ul { margin: 0; padding: 0; list-style: none; }
+  p { margin: 0; }
+
+  &__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-24);
+
+    @include down($bp-xl) {
+      gap: var(--space-10);
+      padding-bottom: var(--space-16);
+    }
+  }
+
+  &__catalog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    @include down($bp-md) { gap: var(--space-6); }
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+
+    @include down($bp-xl) { gap: var(--space-4); }
+    @include down($bp-md) { flex-direction: column; align-items: stretch; }
+  }
+  &__search {
+    width: 360px;
+    @include down($bp-xl) { flex: 1; width: auto; }
+    @include down($bp-md) { flex: none; width: 100%; }
+  }
+  &__count {
+    flex-shrink: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    line-height: 21px;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+
+    > li { display: flex; }
+    > li > .p-hospital-card { flex: 1; }
+
+    @include down($bp-xl) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @include down($bp-md) { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  }
+
+  &__skeleton {
+    aspect-ratio: 314 / 298;
+    border-radius: var(--radius-xl);
+    background: var(--bg-subtle);
+    animation: sc-pulse 1.2s ease-in-out infinite;
+
+    @include down($bp-md) { aspect-ratio: auto; height: 102px; }
+  }
+}
+
+@keyframes sc-pulse {
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-v2__skeleton { animation: none; }
+}

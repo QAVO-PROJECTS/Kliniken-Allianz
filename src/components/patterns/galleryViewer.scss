@@ -1,0 +1,138 @@
+@use '../../styles/mixins' as *;
+
+// Gallery Viewer (112:10544): 1120 wide, 24px radius / padding, 16px gaps;
+// stage 952 × 536 between 44px arrows; 181 × 136 thumbnails, 2px selected ring.
+// Tablet 704 wide (stage 536 × 302); mobile 358, 16px padding, no arrows.
+
+html.gv-open { overflow: hidden; }
+
+.gv {
+  width: min(1120px, calc(100% - 64px));
+  max-width: none;
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 24px 64px -16px rgba(12, 17, 29, 0.28);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  &::backdrop { background: rgba(12, 17, 29, 0.55); }
+  &[open] { animation: gv-in var(--duration-slow, 280ms) var(--ease-out); }
+
+  ul { padding: 0; list-style: none; }
+  h2 { margin: 0; }
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-6);
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  &__title {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 30px;
+    letter-spacing: -0.12px;
+  }
+  &__counter {
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 21px;
+    font-variant-numeric: tabular-nums;
+  }
+  &__close { margin-inline-start: auto; }
+
+  &__stage {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  &__image {
+    flex: 1;
+    min-width: 0;
+    aspect-ratio: 952 / 536;
+    max-height: calc(100dvh - 330px);
+    border-radius: var(--radius-xl);
+    background: var(--bg-subtle);
+    overflow: hidden;
+    touch-action: pan-y;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  // Thumbnails line up with the image (inset by the arrow width + gap).
+  &__strip {
+    display: flex;
+    gap: var(--space-3);
+    margin-block: 0;
+    margin-inline: calc(44px + var(--space-4));
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+
+    li { flex: none; scroll-snap-align: start; }
+  }
+  &__thumb {
+    display: block;
+    width: 181px;
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xl);
+    background: var(--bg-subtle);
+    overflow: hidden;
+    cursor: pointer;
+    // Ring drawn inside so the strip does not clip it.
+    position: relative;
+
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 2px transparent;
+      transition: box-shadow var(--duration-fast) ease;
+    }
+    &[aria-current='true']::after { box-shadow: inset 0 0 0 2px var(--c-primary-500, #1d5bbf); }
+    @include hover { &:not([aria-current='true'])::after { box-shadow: inset 0 0 0 1px var(--border-strong); } }
+    &:focus-visible { @include focus-ring; }
+  }
+
+  @include down($bp-xl) {
+    width: min(704px, calc(100% - 64px));
+  }
+  @include down($bp-md) {
+    width: calc(100% - 32px);
+    &__inner { padding: var(--space-4); }
+    &__nav { display: none; }
+    &__strip { margin-inline: 0; }
+    &__image { aspect-ratio: 326 / 184; }
+  }
+}
+
+@keyframes gv-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gv[open] { animation: none; }
+}

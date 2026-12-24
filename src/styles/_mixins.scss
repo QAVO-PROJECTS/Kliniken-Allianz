@@ -79,15 +79,20 @@ $bp-xl: 1200px;
 
 // Small label above a heading. Deliberately quiet (no pill, no uppercase
 // tracking): pages decide whether a section needs one at all.
+// V2 "Eyebrow": 13/140% medium, uppercase, 0.12em tracking, secondary text.
 @mixin eyebrow {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--link);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  line-height: var(--lh-snug);
-  letter-spacing: 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-eyebrow);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+
+  // Tracking breaks Arabic letter joining.
+  [dir='rtl'] & { letter-spacing: 0; }
 }
 
 // Translucent surface. Follows the theme (tinted from --surface) and falls back

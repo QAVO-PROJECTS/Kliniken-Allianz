@@ -1,0 +1,149 @@
+@use '../../../styles/mixins' as *;
+
+// V2 Contact (159:20733 · tablet 159:48377 · mobile 159:48789).
+// Frame 24 / 96, gaps 64 (tablet 48, mobile 40; mobile bottom 64).
+// Desktop: channels (624) + inline form card (640), 64 apart; stacked below 1200.
+
+.ct-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-24);
+
+  @include down($bp-xl) { gap: var(--space-12); }
+  @include down($bp-md) { gap: var(--space-10); padding-bottom: var(--space-16); }
+
+  ul { margin: 0; padding: 0; list-style: none; }
+  p, h1, h2 { margin: 0; }
+
+  &__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-12);
+
+    @include down($bp-xl) { flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+  }
+  &__title {
+    color: var(--text);
+    font-size: var(--fs-display);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+
+    @include down($bp-xl) { font-size: 48px; }
+    @include down($bp-md) { font-size: 34px; }
+  }
+  &__intro {
+    flex: 0 1 560px;
+    color: var(--text-secondary);
+    font-size: var(--fs-xl);
+    line-height: 31px;
+
+    @include down($bp-xl) { flex: none; font-size: var(--fs-md); line-height: 25px; }
+  }
+
+  &__body {
+    display: grid;
+    grid-template-columns: minmax(0, 624px) minmax(0, 640px);
+    justify-content: space-between;
+    align-items: start;
+    gap: var(--space-16);
+
+    @include down($bp-xl) { grid-template-columns: minmax(0, 1fr); gap: var(--space-10); }
+  }
+
+  // Channels
+  &__info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-8);
+    // The form column is much taller: keep the channels in view beside it.
+    position: sticky;
+    top: 102px;
+
+    @include down($bp-xl) { position: static; }
+  }
+  &__items { align-self: stretch; }
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-6) 0;
+    border-bottom: 1px solid var(--border);
+    color: inherit;
+    text-decoration: none;
+
+    &--link {
+      @include hover { .ct-v2__value { color: var(--brand); } }
+      &:focus-visible { @include focus-ring; }
+    }
+  }
+  &__icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-xl);
+    background: var(--c-primary-50);
+    color: var(--brand);
+  }
+  &__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+  &__label {
+    color: var(--text-secondary);
+    font-size: var(--fs-eyebrow);
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  &__value {
+    overflow-wrap: anywhere;
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 21px;
+    text-align: start;
+    transition: color var(--duration-fast) ease;
+
+    // Phone and e-mail stay LTR but sit on the reading side in Arabic.
+    [dir='rtl'] &[dir='ltr'] { text-align: right; }
+  }
+  &__whatsapp {
+    @include down($bp-md) { align-self: stretch; justify-content: center; }
+  }
+  &__map {
+    align-self: stretch;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-xl);
+    background: var(--bg-subtle);
+
+    iframe { display: block; width: 100%; height: 100%; border: 0; }
+  }
+
+  // Inline form card
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding: var(--space-10);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background: #fff;
+
+    @include down($bp-md) { padding: var(--space-6) var(--space-6) var(--space-8); }
+  }
+  &__form-head { display: flex; flex-direction: column; gap: 6px; }
+  &__form-title { color: var(--text); font-size: 24px; font-weight: 700; line-height: 30px; letter-spacing: -0.005em; }
+  &__form-text { color: var(--text-secondary); font-size: var(--fs-sm); line-height: 21px; }
+}

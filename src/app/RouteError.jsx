@@ -1,4 +1,4 @@
-import {isRouteErrorResponse, Link, useRouteError} from "react-router-dom";
+import {isRouteErrorResponse, Link, useRouteError} from "../i18n/routing.jsx";
 import {useTranslation} from "react-i18next";
 import {AlertTriangle, Home, RotateCw} from "lucide-react";
 

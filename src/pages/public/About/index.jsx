@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "../../../i18n/routing.jsx";
 import { useTranslation } from "react-i18next";
 import {
     ArrowRight, Check, Globe2, Handshake, HeartPulse, Languages, MessageCircle, Plane, Receipt, Stethoscope, TreePalm,

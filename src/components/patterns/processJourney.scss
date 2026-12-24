@@ -1,0 +1,208 @@
+@use '../../styles/mixins' as *;
+
+// Figma "Process Journey" (128:30905): step tabs (320) · step number (200) ·
+// panel (712), 48px apart. Below 1200 the "Process Step" accordion instead
+// (128:31214 / 128:31469).
+
+.p-journey {
+  p, h3, ol { margin: 0; }
+  ol { padding: 0; list-style: none; }
+
+  // ── Desktop ──
+  &__desktop {
+    display: grid;
+    grid-template-columns: minmax(0, 320fr) minmax(0, 200fr) minmax(0, 712fr);
+    gap: var(--space-12);
+    align-items: start;
+
+    @include down($bp-xl) { display: none; }
+  }
+
+  &__eyebrow {
+    margin-bottom: var(--space-3);
+    color: var(--brand);
+    font-size: var(--fs-eyebrow);
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+
+    &--muted { margin: 0; color: var(--text-secondary); }
+  }
+
+  &__steps [role='tablist'] { display: flex; flex-direction: column; gap: var(--space-1); }
+
+  &__tab {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 40px;
+    padding: var(--space-2) 0;
+    padding-inline-start: var(--space-6);
+    border: 0;
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    line-height: 21px;
+    text-align: start;
+    cursor: pointer;
+    transition: padding var(--duration) var(--ease-out), color var(--duration-fast) ease;
+
+    @include hover { color: var(--text); }
+    &:focus-visible { @include focus-ring; border-radius: var(--radius-xs); }
+
+    &.is-active {
+      padding-inline-start: 0;
+      color: var(--text);
+      font-weight: 700;
+    }
+  }
+  &__indicator {
+    display: none;
+    flex-shrink: 0;
+    width: 16px;
+    height: 2px;
+    background: var(--brand);
+    .is-active > & { display: block; }
+  }
+
+  &__number {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+  &__digits {
+    color: var(--brand);
+    font-size: var(--fs-step);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    animation: p-journey-in var(--duration-slow, 280ms) var(--ease-out);
+  }
+  &__total { color: var(--text-secondary); font-size: var(--fs-sm); line-height: 21px; }
+
+  &__panel { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+  &__title {
+    color: var(--text);
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 41px;
+    letter-spacing: -0.01em;
+  }
+  &__text { color: var(--text-secondary); font-size: var(--fs-md); line-height: 24px; white-space: pre-line; }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  &__cta { height: 44px; }
+  &__nav { display: flex; align-items: center; gap: var(--space-2); }
+  &__count {
+    min-width: 52px;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 21px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  &__progress {
+    height: 2px;
+    background: var(--border);
+
+    span {
+      display: block;
+      height: 100%;
+      background: var(--brand);
+      transition: width var(--duration) var(--ease-out);
+    }
+  }
+
+  // ── Tablet / mobile accordion ──
+  &__accordion {
+    display: none;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    @include down($bp-xl) { display: flex; }
+  }
+  &__item {
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: #f6f8fb;
+    transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+
+    &.is-open { border-color: var(--border-strong); background: var(--surface); }
+  }
+  &__item-heading { font: inherit; }
+  &__item-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:focus-visible { @include focus-ring; border-radius: var(--radius-md); }
+  }
+  &__pill {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 28px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-full);
+    background: #fff;
+    color: var(--brand);
+    font-size: var(--fs-pill);
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+
+    .is-open & { background: var(--c-primary-50); }
+  }
+  &__item-title {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    line-height: 25px;
+    letter-spacing: -0.005em;
+  }
+  &__chevron {
+    flex: none;
+    color: var(--text-secondary);
+    transition: transform var(--duration) var(--ease-out);
+    .is-open & { transform: rotate(180deg); }
+  }
+  &__item-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+
+    &[hidden] { display: none; }
+    .ds-media { width: 100%; }
+  }
+}
+
+@keyframes p-journey-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p-journey__digits { animation: none; }
+}

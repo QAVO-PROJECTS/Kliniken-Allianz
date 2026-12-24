@@ -1,5 +1,5 @@
 import "./index.scss";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "../../../i18n/routing.jsx";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Award, Building2, MapPin, Phone, Stethoscope, UserRound } from "lucide-react";

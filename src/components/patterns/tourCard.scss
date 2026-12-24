@@ -1,0 +1,84 @@
+@use '../../styles/mixins' as *;
+
+// Figma "Tour Card" (132:15207 · 132:31688 · 132:31930): 12px padding,
+// 16px gap, content 4 / 12 / 12. The photo ratio follows the shape.
+
+.p-tour-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-2xl);
+  background: #f6f8fb;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease-out);
+
+  p, h2, h3 { margin: 0; }
+
+  &__media { flex: none; }
+  .ds-media { aspect-ratio: 1 / 1 !important; }
+  &--tall .ds-media { aspect-ratio: 4 / 5 !important; border-radius: var(--radius-2xl); }
+  &--wide .ds-media { aspect-ratio: 3 / 2 !important; }
+
+  &__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-1) var(--space-3) var(--space-3);
+  }
+  &__text { display: flex; flex-direction: column; gap: var(--space-2); }
+
+  &__eyebrow {
+    color: var(--brand);
+    font-size: var(--fs-eyebrow);
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  &__title {
+    color: var(--text);
+    font-size: var(--fs-xl);
+    font-weight: 700;
+    line-height: 25px;
+    letter-spacing: -0.005em;
+  }
+  &__desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 21px;
+  }
+  &__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: auto;
+    color: var(--brand);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    line-height: 21px;
+
+    .ds-arrow-dot { transition: transform var(--duration) var(--ease-out); }
+  }
+
+  @include hover {
+    background: #eef2f8;
+    .ds-media img { transform: scale(1.03); }
+    .p-tour-card__cta .ds-arrow-dot { transform: translateX(3px); }
+  }
+  [dir='rtl'] & { @include hover { .p-tour-card__cta .ds-arrow-dot { transform: translateX(-3px); } } }
+  &:focus-visible { @include focus-ring; }
+}

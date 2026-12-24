@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Building2, Search } from "lucide-react";
 import { getLocalizedText } from "../../../i18n/getLocalizedText.js";
 import { useGetAllClinicQuery } from "../../../api/userApi.js";
+import { clinicCountry } from "../../../config/countries.js";
 import ClinicGridCard from "../../../components/cards/ClinicGridCard/index.jsx";
 import PageHeader from "../../../components/ui/PageHeader/index.jsx";
 import SectionTitle from "../../../components/ui/SectionTitle/index.jsx";
@@ -21,7 +22,8 @@ function ClinicsPage({ isGermany }) {
     const clinics = useMemo(() => {
         const q = searchTerm.trim().toLowerCase();
         return (data?.data || []).filter((clinic) => {
-            const isGermanClinic = clinic.location === "Almaniya";
+            // countryKey first: a clinic saved with countryId has no location text.
+            const isGermanClinic = clinicCountry(clinic) === "germany";
             if (isGermany !== isGermanClinic) return false;
             if (!q) return true;
             return getLocalizedText(clinic, "name").toLowerCase().includes(q);

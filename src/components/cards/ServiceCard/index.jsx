@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../../../i18n/routing.jsx';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Stethoscope } from 'lucide-react';
 import './index.scss';

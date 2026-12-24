@@ -1,5 +1,5 @@
 import './index.scss';
-import { Link } from 'react-router-dom';
+import { Link } from '../../../../i18n/routing.jsx';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, BadgeCheck, Hotel, MapPinned, Plane } from 'lucide-react';
 import { useGetAllToursQuery } from '../../../../api/userApi.js';

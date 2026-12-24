@@ -6,9 +6,13 @@ import { useAdminT } from "../shared/adminStrings.js";
 /**
  * Destructive-action confirmation dialog (delete).
  * Closes on Escape / backdrop click; focuses the cancel button on open.
+ * `tone="primary"` (with its own `icon`) asks about a change that is not a delete,
+ * e.g. restoring an order; the default stays the red delete dialog.
  */
 function ConfirmDialog({
     open,
+    tone = "danger",
+    icon: Icon = Trash2,
     title,
     description,
     confirmLabel,
@@ -51,8 +55,8 @@ function ConfirmDialog({
                 aria-describedby={descId}
                 onClick={(e) => e.stopPropagation()}
             >
-                <span className="adm-modal__icon" aria-hidden="true">
-                    <Trash2 size={22} strokeWidth={1.85} />
+                <span className={`adm-modal__icon${tone === "primary" ? " adm-modal__icon--primary" : ""}`} aria-hidden="true">
+                    <Icon size={22} strokeWidth={1.85} />
                 </span>
                 <h2 id={titleId}>{title}</h2>
                 <p id={descId}>{description ?? at("deleteHint")}</p>
@@ -60,7 +64,7 @@ function ConfirmDialog({
                     <button ref={cancelRef} type="button" className="btn btn--secondary" onClick={onCancel} disabled={loading}>
                         {cancelLabel || at("cancel")}
                     </button>
-                    <button type="button" className="btn btn--danger" onClick={onConfirm} disabled={loading}>
+                    <button type="button" className={`btn ${tone === "primary" ? "btn--primary" : "btn--danger"}`} onClick={onConfirm} disabled={loading}>
                         {loading ? (loadingLabel || at("deleting")) : (confirmLabel || at("delete"))}
                     </button>
                 </div>

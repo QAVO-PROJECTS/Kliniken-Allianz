@@ -8,7 +8,7 @@ $adm-sidebar-w: 264px;
 $adm-topbar-h: 64px;
 
 // ---------------------------------------------------------------------------
-// Shell: sidebar + topbar + content
+// Shell: V1 sidebar + topbar (unused since the V2 shell in layouts/AdminLayout/cmsShell.scss)
 // ---------------------------------------------------------------------------
 
 // Admin + login are pinned to the light theme (data-theme="light" on their
@@ -19,7 +19,7 @@ html:has(.adm-shell[data-theme='light'], .login[data-theme='light']) {
   color-scheme: light;
 }
 body:has(.adm-shell[data-theme='light']) { background: var(--c-gray-50); }
-body:has(.login[data-theme='light']) { background: var(--c-gray-0); }
+body:has(.login[data-theme='light']) { background: var(--c-gray-50); }
 
 .adm-shell {
   --adm-gutter: var(--space-8);
@@ -583,7 +583,6 @@ html[dir='rtl'] .adm-topbar__sep { transform: scaleX(-1); }
     letter-spacing: var(--tracking-wide);
     text-transform: uppercase;
     white-space: nowrap;
-    @include up($bp-xl) { top: $adm-topbar-h; }
   }
 
   tbody td { color: var(--text-secondary); background: var(--surface); }
@@ -808,6 +807,8 @@ html[dir='rtl'] .adm-pager__btn svg { transform: scaleX(-1); }
     background: var(--c-danger-bg);
     color: var(--c-danger);
     box-shadow: 0 0 0 8px rgba(229, 72, 77, 0.06);
+    // A change that is not a delete (ConfirmDialog tone="primary").
+    &--primary { background: var(--c-primary-50); color: var(--brand); box-shadow: 0 0 0 8px rgba(0, 55, 120, 0.06); }
   }
   h2 { font-size: var(--fs-lg); font-weight: 600; line-height: var(--lh-snug); }
   p { margin-top: var(--space-2); font-size: var(--fs-sm); color: var(--text-secondary); }

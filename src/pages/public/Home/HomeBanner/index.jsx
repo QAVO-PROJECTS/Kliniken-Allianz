@@ -1,6 +1,6 @@
 import './index.scss';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../../../../i18n/routing.jsx';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';

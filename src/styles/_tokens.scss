@@ -108,13 +108,32 @@
   --c-danger: #e5484d;
   --c-danger-bg: #fef3f2;
   --c-star: #fdb022;
+  // V2 (Figma): text-safe tones for messages and validation on white.
+  --c-danger-text: #b42318;
+  --c-success-text: #027a48;
+  --c-warning-text: #b54708;
+  --c-whatsapp: #12b76a;
 
   @include light-theme;
 
   // Typography
   --font-sans: 'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-display: var(--font-sans);
-  --font-arabic: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', var(--font-sans);
+  --font-arabic: 'Noto Sans Arabic', 'IBM Plex Sans Arabic', var(--font-sans);
+
+  // V2 type scale (Figma "Foundations"). Responsive sizes step at tablet/mobile below.
+  --fs-display: 64px;     // Display Medium 64/104%
+  --fs-h2: 48px;          // H2 48/108%
+  --fs-step: 96px;        // Step number 96/90% light
+  --fs-lead: 20px;        // Lead 20/155%
+  --fs-h3: 20px;          // H3 20/125% bold
+  --fs-h4: 17px;          // H4 17/125%
+  --fs-modal: 24px;       // Modal title 24/125%
+  --fs-quote: 18px;       // Quote 18/145% light
+  --fs-note: 17px;        // Note 17/140% medium
+  --fs-tiny: 13px;        // Tiny 13/145%
+  --fs-eyebrow: 13px;     // Eyebrow 13/140% medium, uppercase, 0.12em
+  --fs-pill: 12px;        // Pill 12/130% medium
 
   --fs-xs: 0.75rem;     // 12
   --fs-sm: 0.875rem;    // 14
@@ -149,7 +168,7 @@
   --section-padding: 96px;
   --container-max: 1280px;
   --container-padding: 24px;
-  --navbar-height: 72px;
+  --navbar-height: 78px; // V2 header: 78px desktop, 77px tablet / mobile
 
   // Radii
   --radius-xs: 6px;
@@ -173,24 +192,32 @@
   --z-modal: 1300;
   --z-toast: 1400;
 
+  @media (max-width: 1199.98px) {
+    --navbar-height: 77px;
+  }
   @media (max-width: 991.98px) {
     --section-padding: 72px;
     --container-padding: 20px;
+    --fs-display: 48px;
+    --fs-h2: 36px;
   }
   @media (max-width: 575.98px) {
     --section-padding: 56px;
     --container-padding: 16px;
-    --navbar-height: 64px;
+    --fs-display: 34px;
+    --fs-h2: 28px;
   }
 }
 
 html[dir='rtl'] {
-  --font-sans: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Geist Variable', system-ui, sans-serif;
+  --font-sans: 'Noto Sans Arabic', 'IBM Plex Sans Arabic', 'Geist Variable', system-ui, sans-serif;
   --font-display: var(--font-sans);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) { @include dark-theme; }
-}
-:root[data-theme='dark'], [data-theme='dark'] { @include dark-theme; }
+// V2: the Figma design is light-only, so the dark theme is switched off
+// (the ThemeToggle is hidden too). The dark-theme mixin stays for later use.
+// @media (prefers-color-scheme: dark) {
+//   :root:not([data-theme='light']) { @include dark-theme; }
+// }
+// :root[data-theme='dark'], [data-theme='dark'] { @include dark-theme; }
 [data-theme='light'] { @include light-theme; }

@@ -1,0 +1,167 @@
+@use '../../styles/mixins' as *;
+
+// Figma "Service Card" (120:12102 · tablet 120:25057 · mobile 120:25278).
+// The photo ratio depends on the variant and the breakpoint, so it is set
+// here (the Media component's inline ratio is overridden).
+
+.p-service-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-2xl);
+  background: #f6f8fb;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease-out);
+
+  p, h2, h3 { margin: 0; }
+
+  &__media { flex: none; }
+  .ds-media { aspect-ratio: 3 / 2 !important; }
+
+  &__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+    min-width: 0;
+    padding: 0 var(--space-4) var(--space-4);
+  }
+  &__text { display: flex; flex-direction: column; gap: var(--space-4); }
+
+  &__meta { display: flex; align-items: center; gap: var(--space-3); }
+  &__index {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-full);
+    background: #fff;
+    color: var(--brand);
+    font-size: var(--fs-pill);
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+  &__eyebrow {
+    color: var(--brand);
+    font-size: var(--fs-eyebrow);
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  &__title {
+    color: var(--text);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 28px;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  &__desc {
+    color: var(--text-secondary);
+    font-size: var(--fs-md);
+    line-height: 24px;
+  }
+  &__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: auto;
+    color: var(--brand);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    line-height: 21px;
+
+    .ds-arrow-dot { transition: transform var(--duration) var(--ease-out); }
+  }
+
+  @include hover {
+    background: #eef2f8;
+    .ds-media img { transform: scale(1.03); }
+    .p-service-card__cta .ds-arrow-dot { transform: translateX(3px); }
+  }
+  [dir='rtl'] & { @include hover { .p-service-card__cta .ds-arrow-dot { transform: translateX(-3px); } } }
+  &:focus-visible { @include focus-ring; }
+
+  // ── Hero: 16:9 photo (848) beside the text (400); 36px title ──
+  &--hero {
+    @media (min-width: $bp-xl) {
+      flex-direction: row;
+      gap: var(--space-12);
+
+      .p-service-card__media { flex: 0 1 848px; min-width: 0; }
+      .ds-media { aspect-ratio: 16 / 9 !important; }
+      .p-service-card__content {
+        flex: 1 1 400px;
+        justify-content: space-between;
+        padding-block: var(--space-6);
+        padding-inline: 0 var(--space-4);
+      }
+      .p-service-card__title { font-size: 36px; line-height: 41px; }
+    }
+  }
+
+  // ── Portrait: 4:5 photo, 32px photo radius ──
+  &--portrait .ds-media { aspect-ratio: 4 / 5 !important; border-radius: var(--radius-2xl); }
+
+  // ── Brand: navy, text beside a square photo (stacked 16:9 below 1200) ──
+  &--brand {
+    background: var(--c-primary-700);
+    color: #fff;
+
+    .ds-media { aspect-ratio: 16 / 9 !important; }
+    .p-service-card__content { padding: var(--space-4); }
+    .p-service-card__eyebrow,
+    .p-service-card__desc { color: rgba(255, 255, 255, 0.76); }
+    // Doubled class: page-level heading rules must not turn the title dark on navy.
+    .p-service-card__title.p-service-card__title,
+    .p-service-card__cta { color: #fff; }
+
+    @include hover { background: var(--c-primary-800); }
+
+    @media (min-width: $bp-xl) {
+      flex-direction: row-reverse;
+      gap: var(--space-12);
+
+      .p-service-card__media { flex: 0 0 400px; }
+      .ds-media { aspect-ratio: 1 / 1 !important; }
+      .p-service-card__content {
+        justify-content: space-between;
+        padding-block: var(--space-8);
+        padding-inline: var(--space-8) 0;
+      }
+      .p-service-card__title { font-size: 36px; line-height: 41px; }
+    }
+  }
+
+  // ── Row: white outlined, 4:3 photo (320) beside the text (stacked on mobile) ──
+  &--row {
+    @media (min-width: $bp-md) {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-8);
+      border: 1px solid var(--border);
+      background: #fff;
+
+      .p-service-card__media { flex: 0 0 320px; }
+      .ds-media { aspect-ratio: 4 / 3 !important; }
+      .p-service-card__content { padding-block: 0; padding-inline: 0 var(--space-8); }
+      .p-service-card__index { background: #f6f8fb; }
+
+      @include hover { background: #fafbfd; border-color: var(--border-strong); }
+    }
+    @media (min-width: $bp-md) and (max-width: ($bp-xl - 0.02px)) {
+      .p-service-card__media { flex-basis: 40%; }
+      .p-service-card__content { padding-inline-end: var(--space-4); }
+    }
+  }
+}

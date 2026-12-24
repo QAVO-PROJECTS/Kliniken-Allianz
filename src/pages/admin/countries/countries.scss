@@ -1,0 +1,35 @@
+@use '../../../styles/mixins' as *;
+
+// CMS "04 · Ölkələr və ixtisaslar".
+
+.cms-country-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-6);
+
+  @include down($bp-lg) { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+}
+
+// Specialty tables: wider name/slug, an optional note column.
+.cms-sort.cms-sort--specialties {
+  --sort-cols: 24px 40px minmax(160px, 1.6fr) minmax(150px, 1.2fr) 212px 112px 116px;
+  &.has-note { --sort-cols: 24px 40px minmax(140px, 1.3fr) minmax(130px, 1fr) minmax(110px, 0.9fr) 212px 112px 116px; }
+}
+.cms-sort__row.is-fixed { background: var(--bg-subtle); }
+
+// Mobile: give the name column the room (cards sit inside a padded panel).
+@include down($bp-md) {
+  .cms-sort .cms-sort__row {
+    grid-template-columns: 20px 22px minmax(0, 1fr) auto auto;
+    column-gap: var(--space-2);
+    padding: var(--space-3);
+  }
+}
+// Blog categories: wide enough for the paths; scrolls inside the card on narrow desktops.
+.cms-sort.cms-sort--blogcats {
+  --sort-cols: 24px 40px minmax(150px, 1fr) minmax(170px, 1.1fr) 90px 216px 104px 116px;
+  @include up($bp-xl) { overflow-x: auto; }
+  .cms-sort__head, .cms-sort__row { min-width: max-content; }
+  @include down($bp-xl) { .cms-sort__head, .cms-sort__row { min-width: 0; } }
+}

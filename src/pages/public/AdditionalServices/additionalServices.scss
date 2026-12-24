@@ -1,0 +1,169 @@
+@use '../../../styles/mixins' as *;
+
+// V2 "Əlavə xidmətlər" (136:16075 · 136:35387 · 136:36020).
+// Frame 24 / 56 / 96 with 64px gaps (tablet / mobile 40, 64 bottom);
+// services → hotels 128 apart (tablet 96, mobile 64).
+
+.ad-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-24);
+
+  ul { margin: 0; padding: 0; list-style: none; }
+  p, h1, h2 { margin: 0; }
+
+  @include down($bp-xl) { gap: var(--space-10); padding-bottom: var(--space-16); }
+
+  &__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-12);
+
+    @include down($bp-xl) { flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+  }
+  &__title {
+    flex: 0 1 860px;
+    color: var(--text);
+    font-size: var(--fs-display);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+
+    @include down($bp-xl) { flex: none; font-size: 48px; }
+    @include down($bp-md) { font-size: 34px; }
+  }
+  &__lead {
+    flex: 0 0 420px;
+    color: var(--text-secondary);
+    font-size: var(--fs-xl);
+    line-height: 31px;
+
+    @include down($bp-xl) { flex: none; font-size: var(--fs-md); line-height: 25px; }
+  }
+
+  // ── Additional Service Card: 24px padding and gaps, CTA at the bottom ──
+  &__services {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+
+    @include down($bp-xl) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @include down($bp-md) { grid-template-columns: minmax(0, 1fr); }
+  }
+  &__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    border-radius: var(--radius-2xl);
+    background: #f6f8fb;
+  }
+  &__card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    align-self: stretch;
+  }
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--c-primary-50);
+    color: var(--text);
+  }
+  &__index {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-full);
+    background: #fff;
+    color: var(--brand);
+    font-size: var(--fs-pill);
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+  &__card-text { display: flex; flex-direction: column; gap: var(--space-2); }
+  &__card-title {
+    color: var(--text);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 28px;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  &__card-desc {
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 21px;
+  }
+  &__card-cta { margin-top: auto; }
+
+  // ── Hotels: 4 columns; below 1200 a horizontal scroller (300 / 280 cards) ──
+  &__hotels {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    margin-top: var(--space-16);
+    scroll-margin-top: 96px;
+
+    .ds-section-head { margin-bottom: 0; }
+
+    @include down($bp-xl) {
+      gap: var(--space-6);
+      margin-top: 56px;
+      .ds-section-head__title { font-size: 28px; line-height: 30px; }
+    }
+    @include down($bp-md) { margin-top: var(--space-6); }
+  }
+  &__hotel-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+
+    > li { display: flex; }
+
+    @include down($bp-xl) {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 300px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 0;
+      padding-bottom: var(--space-2);
+      scrollbar-width: thin;
+
+      > li { scroll-snap-align: start; }
+    }
+    @include down($bp-md) { grid-auto-columns: 280px; }
+  }
+
+  &__skel {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+
+    span {
+      height: 344px;
+      border-radius: var(--radius-2xl);
+      background: var(--bg-subtle);
+      animation: ad-pulse 1.4s ease-in-out infinite;
+    }
+    @include down($bp-xl) { grid-template-columns: repeat(2, 300px); span:nth-child(n + 3) { display: none; } }
+    @include down($bp-md) { grid-template-columns: 280px; span:nth-child(n + 2) { display: none; } }
+  }
+}
+
+@keyframes ad-pulse { 50% { opacity: 0.55; } }
+
+@media (prefers-reduced-motion: reduce) { .ad-v2__skel span { animation: none; } }

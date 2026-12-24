@@ -1,56 +1,52 @@
-import { Link, useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
-import { ArrowLeft, Compass, House } from "lucide-react";
-import "./index.scss";
+import './index.scss';
+import { Link } from '../../../i18n/routing.jsx';
+import { useTranslation } from 'react-i18next';
+import { FaWhatsapp } from 'react-icons/fa';
 
+import { useCountries } from '../../../features/site/countryOrder.js';
+import { useWhatsAppHref } from '../../../features/whatsapp/whatsappLink.js';
+import '../../../components/ds/ds.scss';
+
+/**
+ * V2 404 (Figma 174:22919 · tablet 174:52078 · mobile 174:52243): large brand
+ * "404" (decorative), H1, one sentence, then Home / Destinations / WhatsApp
+ * and the three country pills. Rendered for unmatched routes and by pages
+ * whose slug is unknown. Not indexed (noindex); the HTTP 404 status needs the
+ * server (no SSR yet).
+ */
 function NotFound() {
     const { t } = useTranslation();
-    const navigate = useNavigate();
-
-    const links = [
-        { to: "/clinics", label: t("navbar.clinics") },
-        { to: "/doctors", label: t("navbar.doctors") },
-        { to: "/tours", label: t("navbar.tours") },
-        { to: "/sanatoriums", label: t("navbar.sanatoriums") },
-        { to: "/blogs", label: t("navbar.blog") },
-        { to: "/contact", label: t("navbar.contact") },
-    ];
+    const countries = useCountries();
+    const whatsapp = useWhatsAppHref();
 
     return (
-        <section className="not-found" aria-labelledby="not-found-title">
-            <div className="container not-found__inner">
-                <span className="not-found__icon" aria-hidden="true">
-                    <Compass size={32} strokeWidth={1.75} />
-                </span>
+        <section className="nf-v2 wrap" aria-labelledby="nf-title">
+            <title>{`${t('notFoundV2.title')} | Kliniken Allianz`}</title>
+            <meta name="robots" content="noindex" />
 
-                <p className="eyebrow">{t("notFound.eyebrow", "Error 404")}</p>
-                <h1 id="not-found-title">{t("notFound.title", "We can’t find that page")}</h1>
-                <p className="not-found__desc">
-                    {t("notFound.desc", "The link may be broken or the page may have moved. Let’s get you back on track.")}
-                </p>
+            <p className="nf-v2__code" aria-hidden="true">404</p>
+            <h1 id="nf-title" className="nf-v2__title">{t('notFoundV2.title')}</h1>
+            <p className="nf-v2__text">{t('notFoundV2.text')}</p>
 
-                <div className="not-found__actions">
-                    <Link to="/" className="btn btn--primary btn--lg">
-                        <House size={18} strokeWidth={1.75} aria-hidden="true" />
-                        {t("notFound.home", "Back to home")}
-                    </Link>
-                    <button type="button" className="btn btn--secondary btn--lg" onClick={() => navigate(-1)}>
-                        <ArrowLeft size={18} strokeWidth={1.75} className="not-found__back" aria-hidden="true" />
-                        {t("notFound.back", "Previous page")}
-                    </button>
-                </div>
-
-                <nav className="not-found__links" aria-labelledby="not-found-popular">
-                    <h2 id="not-found-popular">{t("notFound.popular", "Popular pages")}</h2>
-                    <ul>
-                        {links.map((l) => (
-                            <li key={l.to}>
-                                <Link to={l.to}>{l.label}</Link>
-                            </li>
-                        ))}
-                    </ul>
-                </nav>
+            <div className="nf-v2__actions">
+                <Link to="/" className="btn btn--primary">{t('notFoundV2.home')}</Link>
+                <Link to="/destinations" className="btn btn--secondary">{t('notFoundV2.destinations')}</Link>
+                <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--whatsapp">
+                    <FaWhatsapp size={20} aria-hidden="true" />
+                    {t('notFoundV2.whatsapp')}
+                </a>
             </div>
+
+            <nav className="nf-v2__countries" aria-labelledby="nf-countries">
+                <p id="nf-countries" className="nf-v2__label">{t('notFoundV2.countries')}</p>
+                <ul className="nf-v2__pills">
+                    {countries.map((c) => (
+                        <li key={c.key}>
+                            <Link to={c.to} className="ds-pill ds-pill--soft nf-v2__pill">{t(`nav.${c.key}`)}</Link>
+                        </li>
+                    ))}
+                </ul>
+            </nav>
         </section>
     );
 }

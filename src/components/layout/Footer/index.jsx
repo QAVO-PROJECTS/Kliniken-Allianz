@@ -1,97 +1,81 @@
 import './index.scss';
-import { Link } from 'react-router-dom';
+import { Link } from '../../../i18n/routing.jsx';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, Mail, MessageCircle, Phone } from 'lucide-react';
-import { FaFacebookF, FaInstagram, FaTiktok, FaWhatsapp } from 'react-icons/fa';
-import logo from '../../../assets/FootLogo.png';
-import { CONTACT, SOCIAL_LINKS } from '../contactInfo.js';
+import { Mail, Phone } from 'lucide-react';
+import { FaWhatsapp } from 'react-icons/fa';
 
-const PRIMARY_LINKS = [
-    { to: '/clinics', key: 'clinics' },
-    { to: '/germany-clinics', key: 'germanyClinics' },
-    { to: '/sanatoriums', key: 'sanatoriums' },
-    { to: '/doctors', key: 'doctors' },
-    { to: '/tours', key: 'tours' },
-];
+import logo from '../../../assets/Logo.png';
+import { FOOTER_COLUMNS, LEGAL_LINKS, findNavItem } from '../../../config/navigation.js';
+import { useContactDetails } from '../../../features/site/contactDetails.js';
+import { useWhatsAppHref } from '../../../features/whatsapp/whatsappLink.js';
+import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from '../../ds/SocialIcons.jsx';
 
-const SECONDARY_LINKS = [
-    { to: '/about', key: 'about' },
-    { to: '/blogs', key: 'blog' },
-    { to: '/contact', key: 'contact' },
-];
-
-const SOCIALS = [
-    { href: SOCIAL_LINKS.whatsapp, label: 'WhatsApp', Icon: FaWhatsapp },
-    { href: SOCIAL_LINKS.instagram, label: 'Instagram', Icon: FaInstagram },
-    { href: SOCIAL_LINKS.tiktok, label: 'TikTok', Icon: FaTiktok },
-    { href: SOCIAL_LINKS.facebook, label: 'Facebook', Icon: FaFacebookF },
-];
-
+/** V2 site footer (Figma "Footer"): brand column, two menu columns, contacts, legal row. */
 function Footer() {
     const { t } = useTranslation();
+    const contact = useContactDetails();
+    const whatsapp = useWhatsAppHref();
     const year = new Date().getFullYear();
-    // The translated copyright line contains a hard-coded year: keep it current.
-    const copyright = t('footer.copyright').replace(/\b(19|20)\d{2}\b/, String(year));
+    // A network without a link in the contact details is left out.
+    const socials = [
+        { href: whatsapp, label: 'WhatsApp', Icon: WhatsAppIcon },
+        { href: contact.social.instagram, label: 'Instagram', Icon: InstagramIcon },
+        { href: contact.social.tiktok, label: 'TikTok', Icon: TikTokIcon },
+        { href: contact.social.facebook, label: 'Facebook', Icon: FacebookIcon },
+    ].filter((s) => s.href);
 
     return (
         <footer className="site-footer">
-            <div className="container">
+            <div className="site-footer__inner">
                 <div className="site-footer__grid">
                     <div className="site-footer__brand">
                         <Link to="/" className="site-footer__logo" aria-label="Kliniken Allianz">
-                            <img src={logo} alt={t('footer.logoAlt')} width="180" height="61" loading="lazy" decoding="async" />
+                            <img src={logo} alt="Kliniken Allianz" width="118" height="40" loading="lazy" decoding="async" />
                         </Link>
-                        <p className="site-footer__desc">{t('footer.description')}</p>
-                        <ul className="site-footer__social" aria-label={t('footer.social', 'Social media')}>
-                            {SOCIALS.map(({ href, label, Icon }) => (
+                        <p className="site-footer__tagline">{t('footer.tagline')}</p>
+                        <ul className="site-footer__social" aria-label={t('footer.social')}>
+                            {socials.map(({ href, label, Icon }) => (
                                 <li key={label}>
                                     <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
-                                        <Icon aria-hidden="true" />
+                                        <Icon size={22} />
                                     </a>
                                 </li>
                             ))}
                         </ul>
                     </div>
 
-                    <nav className="site-footer__col site-footer__col--links" aria-label={t('footer.links')}>
-                        <h3 className="site-footer__title">{t('footer.links')}</h3>
-                        <ul className="site-footer__links">
-                            {[...PRIMARY_LINKS, ...SECONDARY_LINKS].map(({ to, key }) => (
-                                <li key={key}>
-                                    <Link to={to}>{t(`navbar.${key}`)}</Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </nav>
+                    {FOOTER_COLUMNS.map((col) => (
+                        <nav key={col.key} className="site-footer__col" aria-labelledby={`footer-${col.key}`}>
+                            <h2 id={`footer-${col.key}`} className="site-footer__heading">{t(`footer.${col.key}`)}</h2>
+                            <ul className="site-footer__links">
+                                {col.items.map((key) => (
+                                    <li key={key}>
+                                        <Link to={findNavItem(key)?.to || '/'}>{t(`nav.${key}`)}</Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </nav>
+                    ))}
 
                     <div className="site-footer__col">
-                        <h3 className="site-footer__title">{t('footer.contactTitle')}</h3>
+                        <h2 className="site-footer__heading">{t('footer.contact')}</h2>
                         <ul className="site-footer__contacts">
                             <li>
-                                <a href={CONTACT.phoneHref} className="site-footer__contact">
-                                    <span className="site-footer__contact-icon" aria-hidden="true"><Phone size={18} strokeWidth={1.75} aria-hidden="true" /></span>
-                                    <span>
-                                        <span className="site-footer__contact-label">{t('footer.call')}</span>
-                                        <span className="site-footer__contact-value" dir="ltr">{CONTACT.phoneDisplay}</span>
-                                    </span>
+                                <a href={contact.phoneHref}>
+                                    <Phone size={18} strokeWidth={1.75} aria-hidden="true" />
+                                    <span dir="ltr">{contact.phoneDisplay}</span>
                                 </a>
                             </li>
                             <li>
-                                <a href={`mailto:${CONTACT.email}`} className="site-footer__contact">
-                                    <span className="site-footer__contact-icon" aria-hidden="true"><Mail size={18} strokeWidth={1.75} aria-hidden="true" /></span>
-                                    <span>
-                                        <span className="site-footer__contact-label">{t('footer.mail')}</span>
-                                        <span className="site-footer__contact-value">{CONTACT.email}</span>
-                                    </span>
+                                <a href={`mailto:${contact.email}`}>
+                                    <Mail size={18} strokeWidth={1.75} aria-hidden="true" />
+                                    <span className="site-footer__email">{contact.email}</span>
                                 </a>
                             </li>
                             <li>
-                                <a href={SOCIAL_LINKS.whatsapp} target="_blank" rel="noopener noreferrer" className="site-footer__contact">
-                                    <span className="site-footer__contact-icon" aria-hidden="true"><MessageCircle size={18} strokeWidth={1.75} aria-hidden="true" /></span>
-                                    <span>
-                                        <span className="site-footer__contact-label">WhatsApp</span>
-                                        <span className="site-footer__contact-value" dir="ltr">{CONTACT.phoneDisplay}</span>
-                                    </span>
+                                <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+                                    <FaWhatsapp size={18} aria-hidden="true" />
+                                    <span>{t('footer.whatsapp', { phone: contact.whatsappDisplay })}</span>
                                 </a>
                             </li>
                         </ul>
@@ -99,14 +83,20 @@ function Footer() {
                 </div>
 
                 <div className="site-footer__bottom">
-                    <p>{copyright}</p>
+                    <p>{t('footer.rights', { year })}</p>
+                    <ul className="site-footer__legal" aria-label={t('footer.legal')}>
+                        {LEGAL_LINKS.map((link) => (
+                            <li key={link.key}>
+                                <Link to={link.to}>{t(`footer.${link.key}`)}</Link>
+                            </li>
+                        ))}
+                    </ul>
+                    {/* V2: the agency credit is not in the Figma footer.
                     <p>
                         {t('footer.createdBy')}{' '}
-                        <a href="https://buyontech.net/" target="_blank" rel="noopener noreferrer">
-                            BuyonTech
-                            <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
-                        </a>
+                        <a href="https://buyontech.net/" target="_blank" rel="noopener noreferrer">BuyonTech</a>
                     </p>
+                    */}
                 </div>
             </div>
         </footer>

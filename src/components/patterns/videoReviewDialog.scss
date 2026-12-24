@@ -1,0 +1,79 @@
+@use '../../styles/mixins' as *;
+
+// Video review dialog (139:18988): 520 wide, 24px padding, 32px radius; the eyebrow and a
+// 44px close button, the 4:5 video frame (32px radius), the title at 20 / 25, then the
+// transcript at 14 / 21. The frame shrinks on short screens so the title stays in view.
+
+html.vr-open { overflow: hidden; }
+
+.vr {
+  width: min(520px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-2xl);
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 24px 64px -16px rgba(12, 17, 29, 0.28);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  &::backdrop { background: rgba(12, 17, 29, 0.55); }
+  &[open] { animation: vr-in var(--duration-slow, 280ms) var(--ease-out); }
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    @include down($bp-md) { padding: var(--space-4); }
+  }
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  &__eyebrow {
+    margin: 0;
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    line-height: 16px;
+    text-transform: uppercase;
+  }
+  &__frame {
+    width: min(100%, calc((100dvh - 260px) * 4 / 5));
+    aspect-ratio: 4 / 5;
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    background: var(--c-gray-900, #121926);
+
+    video, iframe { display: block; width: 100%; height: 100%; border: 0; object-fit: contain; }
+  }
+  &__title {
+    margin: 0;
+    font-size: var(--fs-xl);
+    font-weight: 700;
+    line-height: 25px;
+  }
+  &__transcript p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: 21px;
+    white-space: pre-line;
+  }
+}
+
+@keyframes vr-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vr[open] { animation: none; }
+}

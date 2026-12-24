@@ -1,0 +1,13 @@
+@use '../../../styles/mixins' as *;
+
+// CMS "09 · Əlavə xidmətlər / Otellər".
+.ds-tabs.cms-extras-tabs {
+  align-self: flex-start;
+  background: none;
+  .ds-tabs__tab.active { background: var(--surface); color: var(--brand); font-weight: 700; box-shadow: 0 1px 2px rgba(14, 26, 51, 0.08); }
+}
+.cms-link-check { display: flex; flex-direction: column; gap: var(--space-2); }
+.cms-ext-link { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.cms-extras-tabs span.ds-tabs__tab { display: inline-flex; align-items: center; cursor: default; &[aria-disabled="true"] { opacity: 0.6; } }
+// Figma service editor (237:45181): one 240 × 160 photo slot (3:2).
+.cms-service-media .cms-media__grid.is-single { grid-template-columns: minmax(0, 240px); }

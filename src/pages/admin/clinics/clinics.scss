@@ -1,0 +1,142 @@
+@use '../../../styles/mixins' as *;
+
+// CMS "05 · Klinikalar".
+
+.cms-clinics > .cms-head .cms-head__tools {
+  .cms-search { width: 320px; }
+  @include down($bp-xl) { width: 100%; .cms-search { flex: 1; width: auto; } }
+}
+
+.cms-thumb {
+  display: block;
+  width: 64px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--c-gray-100);
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+}
+.cms-cell-title { display: block; font-weight: 500; }
+.cms-cell-sub { display: block; color: var(--text-secondary); font-size: 13px; line-height: 19px; }
+.cms-cell-meta { display: none; color: var(--text-secondary); font-size: 13px; line-height: 19px; }
+
+.cms-table.cms-clinic-table {
+  td { height: 72px; }
+  .cms-col-thumb { width: 64px; padding-inline-end: 0; }
+  .cms-more__pen { display: none; }
+
+  // Tablet and mobile: thumbnail, name + meta, status, pen (Figma 228:37023).
+  @include down($bp-xl) {
+    thead { display: none; }
+    .cms-col-wide, .cms-col-country { display: none; }
+    .cms-cell-sub { display: none; }
+    .cms-cell-meta { display: block; }
+    .cms-more { width: 36px; height: 36px; justify-content: center; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-full); color: var(--text); }
+    .cms-more__label, .cms-more__chevron { display: none; }
+    .cms-more__pen { display: block; }
+  }
+  @include down($bp-md) {
+    tr { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; grid-template-areas: "thumb name action" "thumb status action"; align-items: center; column-gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border); }
+    tbody tr:last-child { border-bottom: 0; }
+    td { height: auto; padding: 0 !important; border: 0; }
+    // By class, not position: the lists have different column counts.
+    td.cms-col-thumb { grid-area: thumb; }
+    td:nth-child(2) { grid-area: name; }
+    td.cms-col-status { grid-area: status; justify-self: start; margin-top: var(--space-1); }
+    td.cms-col-action { grid-area: action; }
+    .cms-table__skeleton { display: block; td { display: block; } }
+  }
+}
+
+
+.cms-clinic-table {
+  .cms-cell-sub { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cms-locales { flex-wrap: nowrap; }
+  td { white-space: nowrap; }
+  td:nth-child(2) { white-space: normal; }
+}
+
+// Sanatorium extras: video list, "shown on" pages.
+.cms-inline-add { display: flex; gap: var(--space-3); input { flex: 1; min-width: 0; } .cms-btn { flex: none; min-height: 50px; } }
+.cms-videos.cms-videos { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.cms-video {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  img { flex: none; border-radius: var(--radius-xs); object-fit: cover; background: var(--c-gray-100); }
+  a { flex: 1; min-width: 0; overflow: hidden; color: var(--text); text-overflow: ellipsis; white-space: nowrap; }
+}
+.cms-pages-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  dt { color: var(--text-secondary); }
+  dd { font-weight: 500; overflow-wrap: anywhere; }
+}
+
+// Wide content tables scroll sideways instead of clipping the action column.
+.cms-clinics .cms-table-card { overflow-x: auto; }
+.cms-clinic-table .cms-cell-sub { max-width: 220px; }
+
+// Blog preview card (drawer).
+.cms-post-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--bg-subtle);
+  margin-bottom: var(--space-4);
+  h3 { margin: 0; font-size: 18px; font-weight: 700; line-height: 24px; }
+  p { margin: 0; color: var(--text-secondary); }
+  &__media { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--radius-md); background: var(--c-gray-100);
+    img { width: 100%; height: 100%; object-fit: cover; } }
+  .cms-post-card__eyebrow { color: var(--brand); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+}
+
+// Review type picker (two radios side by side).
+.cms-type-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); min-width: 0; margin: 0; padding: 0; border: 0;
+  .cms-radio.is-disabled { cursor: not-allowed; opacity: 0.55; } }
+
+.cms-panel > fieldset.cms-type-pick { display: grid; flex-direction: initial; }
+
+// Blog list (238:46223) and reviews (241:48187): nine columns. As in the design the category wraps and the path takes
+// up to two lines, so the table fits at 1440 with the AR badge; narrower desktops scroll sideways (above). A two-word
+// heading ("Təsdiqli reytinq") may take two lines over its short values.
+.cms-clinic-table.cms-wrap-table {
+  @include up($bp-xl) {
+    thead th { white-space: normal; }
+    td:nth-child(2) { min-width: 180px; }
+    td.cms-col-country { width: 120px; white-space: normal; }
+    .cms-cell-sub { display: -webkit-box; max-width: none; overflow: hidden; overflow-wrap: anywhere; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  }
+}
+
+// Blog "Əlaqəli məqalələr": the other boxes once three are ticked.
+.cms-check.is-disabled { cursor: not-allowed; opacity: 0.55; @include hover { background: none; } }
+
+// Pages section. The home hero photo keeps its 560px 16:9 preview inside the media field.
+.cms-page-media .cms-media__grid.is-single { grid-template-columns: minmax(0, 560px); }
+// Settings › SEO: the 1200×630 OG frame fills the editor card (Figma 245:53153).
+.cms-seo-og .cms-media__grid.is-single { grid-template-columns: minmax(0, 1fr); }
+// "Qaralamanı at" under the Dərc radios: a text button, not a full-width row.
+.cms-discard { align-self: flex-start; }
+.cms-map { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius-lg); background: var(--c-gray-100); }
+@include down($bp-md) {
+  .cms-table.cms-clinic-table.no-thumb tr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name action" "status action"; }
+  .cms-table.cms-clinic-table.no-thumb td:first-child { grid-area: name; }
+}
+
+// Settings section.
+.cms-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); font-weight: 500; }
+.cms-wa-preview { padding: var(--space-4); border-radius: var(--radius-md); background: var(--c-primary-50); p { margin: 0; } }
+.cms-serp {
+  display: flex; flex-direction: column; gap: 2px; padding: var(--space-4); border-radius: var(--radius-md); background: var(--bg-subtle);
+  p { margin: 0 0 var(--space-1); }
+  &__url { color: var(--text-secondary); font-size: 13px; }
+  &__title { color: #1a0dab; font-size: 18px; line-height: 24px; }
+  &__desc { color: var(--text-secondary); }
+}

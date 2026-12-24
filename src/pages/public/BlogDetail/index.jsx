@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "../../../i18n/routing.jsx";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, CalendarDays, Check, Eye, Facebook, ImageOff, Link2, Linkedin, Newspaper, Share2, Twitter } from "lucide-react";
 import { useGetAllNewspaperQuery, useGetNewspaperByIdQuery } from "../../../api/userApi.js";

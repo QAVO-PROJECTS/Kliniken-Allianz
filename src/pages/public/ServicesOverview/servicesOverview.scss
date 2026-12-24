@@ -1,0 +1,89 @@
+@use '../../../styles/mixins' as *;
+
+// V2 "Xidmətlərimiz" (120:12102 · 120:25057 · 120:25278).
+// Frame 24 / 56 / 96, 64px gaps; card rows 96 apart (tablet 64, mobile 40).
+
+.sv-v2 {
+  ul { margin: 0; padding: 0; list-style: none; }
+  p, h1 { margin: 0; }
+
+  &__page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-24);
+
+    @include down($bp-xl) { gap: var(--space-10); padding-bottom: var(--space-16); }
+  }
+
+  &__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-12);
+
+    @include down($bp-xl) { flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+  }
+  &__title {
+    color: var(--text);
+    font-size: var(--fs-display);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+
+    @include down($bp-xl) { font-size: 48px; }
+    @include down($bp-md) { font-size: 34px; }
+  }
+  &__lead {
+    flex: 0 0 420px;
+    color: var(--text-secondary);
+    font-size: var(--fs-xl);
+    line-height: 31px;
+
+    @include down($bp-xl) { flex: none; font-size: var(--fs-md); line-height: 25px; }
+  }
+
+  &__cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
+
+    @include down($bp-xl) { gap: var(--space-16); }
+    @include down($bp-md) { gap: var(--space-10); }
+
+    > li:not(.sv-v2__pair) { display: flex; }
+  }
+
+  // Wide stacked card + portrait card pushed down by 128 (tablet 64).
+  &__pair {
+    display: grid;
+    grid-template-columns: minmax(0, 784fr) minmax(0, 520fr);
+    gap: var(--space-6);
+    align-items: start;
+
+    @include down($bp-xl) { grid-template-columns: minmax(0, 356fr) minmax(0, 324fr); }
+    @include down($bp-md) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-10);
+      > .p-service-card { width: calc(100% - 32px); }
+    }
+  }
+  &__offset {
+    display: flex;
+    padding-top: 128px;
+
+    @include down($bp-xl) { padding-top: var(--space-16); }
+    @include down($bp-md) { padding-top: 0; padding-inline-start: 32px; }
+  }
+
+  &__inset-start {
+    padding-inline-start: 128px;
+    @include down($bp-xl) { padding-inline-start: var(--space-16); }
+    @include down($bp-md) { padding-inline-start: 0; }
+  }
+  &__inset-end {
+    padding-inline-end: 128px;
+    @include down($bp-xl) { padding-inline-end: 0; }
+  }
+}

@@ -20,6 +20,7 @@
     },
     "searchPlaceholder": "Axtar…",
     "noResults": "Nəticə tapılmadı",
+    "searchFailed": "Axtarış alınmadı",
     "clinic": "Klinika",
     "doctor": "Həkim",
     "sanatorium": "Sanatoriya",
@@ -49,7 +50,16 @@
     "email": "klinikenallianz@gmail.com",
     "copyright": "© 2025 Kliniken Allianz. Bütün hüquqlar qorunur.",
     "createdBy": "Yaradılıb:",
-    "social": "Sosial şəbəkələr"
+    "social": "Sosial şəbəkələr",
+    "tagline": "Almaniya, Türkiyə və Azərbaycanda müalicənin başdan sona təşkili.",
+    "menu": "Menyu",
+    "company": "Şirkət",
+    "contact": "Əlaqə",
+    "privacy": "Məxfilik siyasəti",
+    "terms": "İstifadə şərtləri",
+    "rights": "© {{year}} Kliniken Allianz. Bütün hüquqlar qorunur.",
+    "whatsapp": "WhatsApp: {{phone}}",
+    "legal": "Hüquqi məlumat"
   },
   "homeBanner": {
     "title": "Dünyanın Ən Yaxşı Klinikalarına Yol Açın",
@@ -1983,7 +1993,10 @@
     "showMore": "Daha çox göstər",
     "close": "Bağla",
     "skipToContent": "Əsas məzmuna keç",
-    "breadcrumb": "Naviqasiya yolu"
+    "breadcrumb": "Naviqasiya yolu",
+    "breadcrumbs": "Səhifə yolu",
+    "readMore": "Davamını oxuyun",
+    "readLess": "Qısaldın"
   },
   "errorPage": {
     "title": "Nə isə səhv getdi",
@@ -2016,7 +2029,11 @@
     "close": "Bağla",
     "prev": "Əvvəlki şəkil",
     "next": "Növbəti şəkil",
-    "photo": "Şəkil"
+    "photo": "Şəkil",
+    "title": "Fotoqalereya",
+    "show": "{{n}} nömrəli şəkli göstər",
+    "imageAlt": "{{name}} — şəkil {{n}} / {{count}}",
+    "count": "Fotoqalereya · {{count}}"
   },
   "video": {
     "play": "Videonu oynat"
@@ -2120,5 +2137,679 @@
   },
   "certificate": {
     "label": "Sertifikat"
+  },
+  "nav": {
+    "destinations": "İstiqamətlər",
+    "partnerHospitals": "Tərəfdaş xəstəxanalar",
+    "services": "Xidmətlərimiz",
+    "reviews": "Rəylər",
+    "blog": "Bloq",
+    "about": "Haqqımızda",
+    "contact": "Əlaqə",
+    "allDestinations": "Bütün istiqamətlər",
+    "germany": "Almaniya",
+    "turkey": "Türkiyə",
+    "azerbaijan": "Azərbaycan",
+    "allServices": "Bütün xidmətlər",
+    "treatmentAzerbaijan": "Azərbaycanda müalicə",
+    "treatmentGermany": "Almaniyada müalicə",
+    "treatmentTurkey": "Türkiyədə müalicə",
+    "wellness": "Sağlamlıq turizmi",
+    "additionalServices": "Əlavə xidmətlər",
+    "consultation": "Konsultasiya",
+    "consultationLong": "Konsultasiya üçün müraciət",
+    "whatsappCta": "WhatsApp-da yazın",
+    "menu": "Menyu",
+    "openMenu": "Menyunu aç",
+    "closeMenu": "Menyunu bağla",
+    "mainNav": "Əsas menyu",
+    "language": "Dil",
+    "chooseLanguage": "Dil seçimi",
+    "search": "Axtarış",
+    "home": "Ana səhifə"
+  },
+  "whatsapp": {
+    "fab": "WhatsApp",
+    "fabAria": "WhatsApp-da yazın (yeni pəncərədə açılır)"
+  },
+  "homeV2": {
+    "common": {
+      "whatsappCta": "WhatsApp-da yazın",
+      "details": "Ətraflı bax",
+      "viewAll": "Hamısına baxın",
+      "prev": "Əvvəlki",
+      "next": "Növbəti",
+      "readMinutes": "{{count}} dəq oxu",
+      "routeBadge": "Almaniya · Türkiyə · Azərbaycan · "
+    },
+    "hero": {
+      "tag": "Müalicə səfərlərinin koordinasiyası",
+      "title": "Almaniyada, Türkiyədə və Azərbaycanda müalicənizi başdan sona təşkil edirik.",
+      "lead": "Klinikanın seçimindən vizaya, yoldan yerləşməyə qədər hər addımı biz planlaşdırırıq — siz yalnız sağlamlığınızla məşğul olursunuz.",
+      "choose": "Müalicə üçün ölkə seçin",
+      "germanyDesc": "Universitet klinikaları",
+      "turkeyDesc": "Çoxprofilli xəstəxanalar",
+      "azerbaijanDesc": "Sanatoriya və bərpa mərkəzləri",
+      "cardTitle": "Bütün müalicə yolu boyunca bir koordinator",
+      "cardBody": "Sənədlər, tərcümə, transfer və klinikada müşayiət — hamısı bir şəxs vasitəsilə həll olunur.",
+      "bannerAlt": "Həkim pasiyentlə müalicə planını müzakirə edir"
+    },
+    "network": {
+      "eyebrow": "Tərəfdaş şəbəkəmiz",
+      "aside": "Müalicə yerini ehtiyacınıza, vaxtınıza və büdcənizə görə birlikdə seçirik.",
+      "line1": "Seçilmiş <b>tərəfdaş</b>",
+      "line2": "<b>xəstəxanalar</b> şəbəkəsi",
+      "countries": "Ölkə: Almaniya · Türkiyə · Azərbaycan",
+      "hospitals": "Tərəfdaş xəstəxana",
+      "sanatoriums": "Tərəfdaş sanatoriya",
+      "goTo": "İstiqamətə keçin"
+    },
+    "journey": {
+      "title": "Necə <b>işləyirik</b>",
+      "aside": "Dörd aydın mərhələ: ilk müraciətdən evə qayıdandan sonrakı dəstəyə qədər hər addımda yanınızdayıq.",
+      "steps": "Mərhələlər",
+      "step": "Addım",
+      "stepLabel": "Addım {{n}} · {{title}}",
+      "pause": "Dayandır",
+      "play": "Davam et",
+      "s1": "Konsultasiya",
+      "s1d": "Tibbi sənədlərinizi və suallarınızı göndərirsiniz. Koordinatorunuz vəziyyətinizi öyrənir və nəyə ehtiyacınız olduğunu dəqiqləşdirir.",
+      "s2": "Planlama",
+      "s2d": "Klinika, həkim və tarixlər birlikdə seçilir; viza, bilet və yerləşmə planı hazırlanır.",
+      "s3": "Səyahət və müalicə",
+      "s3d": "Sizi hava limanında qarşılayır, klinikaya müşayiət edirik. Müalicə boyu tərcüməçi və koordinator yanınızdadır.",
+      "s4": "Dəstək",
+      "s4d": "Evə qayıtdıqdan sonra da əlaqədəyik: nəzarət müayinələri və həkimlə ünsiyyətdə kömək edirik."
+    },
+    "services": {
+      "title": "Xidmətlərimiz",
+      "aside": "Üç ölkə üzrə müalicə prosesi və istirahət üçün sağlamlıq turizmi — hamısı bir koordinatorla.",
+      "c1": "Azərbaycana müalicəyə gəliş",
+      "c1d": "Azərbaycandakı tərəfdaş klinika və sanatoriyalarda müayinə, müalicə və bərpa.",
+      "c2": "Azərbaycandan Almaniyaya müalicə",
+      "c2d": "Almaniyadakı tərəfdaş xəstəxanalarda müalicənin tam koordinasiyası.",
+      "c3": "Azərbaycandan Türkiyəyə müalicə",
+      "c3d": "Türkiyədəki tərəfdaş xəstəxanalarda konsultasiyadan qayıdışa qədər dəstək.",
+      "c4": "Sağlamlıq turizmi və istirahət",
+      "c4d": "Sanatoriyalara səfər, Naftalan turu və rayonlara istirahət turları.",
+      "pillProcess": "Proses",
+      "pillSanatorium": "Sanatoriya",
+      "pillNaftalan": "Naftalan",
+      "pillTours": "Turlar"
+    },
+    "hospitals": {
+      "title": "Tərəfdaş <b>xəstəxanalar</b>",
+      "aside": "Ölkəni seçin və orada əməkdaşlıq etdiyimiz xəstəxanalarla tanış olun.",
+      "tabs": "Ölkə seçimi"
+    },
+    "reviews": {
+      "title": "Pasiyentlərimizin <b>rəyləri</b>",
+      "aside": "Müalicə yolunu bizimlə keçən pasiyentlər təcrübələrini bölüşür."
+    },
+    "blog": {
+      "title": "Son <b>yazılar</b>",
+      "aside": "Müalicəyə hazırlıq, səyahət və bərpa haqqında faydalı bələdçilər."
+    },
+    "contactBand": {
+      "tag": "Koordinatorla əlaqə",
+      "title": "Sualınız var?<br/>WhatsApp-a yazın",
+      "lead": "Vəziyyətinizi yazın — koordinatorumuz WhatsApp-da və ya müraciət forması ilə cavab verəcək.",
+      "send": "Müraciət göndərin",
+      "call": "Zəng edin",
+      "email": "E-poçt",
+      "photoAlt": "Koordinator pasiyentlə danışır"
+    }
+  },
+  "specialties": {
+    "oncology": "Onkologiya",
+    "cardiology": "Kardiologiya və ürək-damar cərrahiyyəsi",
+    "orthopedicsSpine": "Ortopediya və onurğa",
+    "neurologyNeurosurgery": "Nevrologiya və neyrocərrahiyyə",
+    "urology": "Urologiya",
+    "ophthalmology": "Göz xəstəlikləri",
+    "dermatology": "Dermatologiya",
+    "plasticAesthetic": "Plastik və estetik cərrahiyyə",
+    "checkup": "Check-up",
+    "secondOpinion": "İkinci rəy",
+    "dental": "Diş müalicəsi",
+    "aesthetics": "Estetika",
+    "plasticSurgery": "Plastik cərrahiyyə",
+    "neurology": "Nevrologiya",
+    "orthopedicsTrauma": "Ortopediya və travmatologiya",
+    "cardiacSurgery": "Ürək-damar cərrahiyyəsi",
+    "bariatric": "Bariatrik cərrahiyyə",
+    "ivf": "Sonsuzluq müalicəsi (IVF)",
+    "hairTransplant": "Saç əkimi",
+    "hepatology": "Hepatologiya",
+    "pediatrics": "Pediatriya",
+    "physiotherapy": "Fizioterapiya",
+    "surgery": "Cərrahiyyə",
+    "endocrinology": "Endokrinologiya"
+  },
+  "destinationsV2": {
+    "title": "İstiqamətlər",
+    "kicker": "Müalicə üçün ölkəni seçin",
+    "intro": "Hər istiqamət üzrə mövcud ixtisaslara baxın — koordinatorumuz ölkəni, vaxtı və büdcəni sizinlə birlikdə dəqiqləşdirəcək.",
+    "viewSpecialties": "İxtisaslara bax",
+    "cards": {
+      "germany": "Almaniyadakı tərəfdaş xəstəxanalarda müalicənin tam koordinasiyası.",
+      "turkey": "Türkiyədəki tərəfdaş xəstəxanalarda konsultasiyadan qayıdışa qədər dəstək.",
+      "azerbaijan": "Azərbaycandakı tərəfdaş klinikalarda xaricə getmədən müayinə və müalicə."
+    },
+    "band": {
+      "tag": "Koordinatorla əlaqə",
+      "title": "Hansı ölkə uyğundur?<br/>Birlikdə seçək",
+      "lead": "Sənədlərinizi WhatsApp-da göndərin — koordinatorumuz müalicə üçün uyğun istiqaməti təklif edəcək."
+    },
+    "specialtiesTitle": "İxtisası seçin",
+    "apply": "Müraciət et",
+    "country": {
+      "germany": {
+        "title": "Almaniyada müalicə",
+        "kicker": "Tərəfdaş xəstəxanalarda tam koordinasiya",
+        "intro": "Almaniyadakı tərəfdaş xəstəxanalarımızda müalicənizi ilk konsultasiyadan evə qayıtdıqdan sonrakı dəstəyə qədər təşkil edirik.",
+        "aside": "Sizə lazım olan sahəni seçin — müraciət formasında Almaniya və seçdiyiniz ixtisas avtomatik qeyd olunacaq.",
+        "photoAlt": "Almaniya"
+      },
+      "turkey": {
+        "title": "Türkiyədə müalicə",
+        "kicker": "Tərəfdaş xəstəxanalarda tam koordinasiya",
+        "intro": "Türkiyədəki tərəfdaş xəstəxanalarımızda müalicənizi ilk konsultasiyadan evə qayıtdıqdan sonrakı dəstəyə qədər təşkil edirik.",
+        "aside": "Sizə lazım olan sahəni seçin — müraciət formasında Türkiyə və seçdiyiniz ixtisas avtomatik qeyd olunacaq.",
+        "photoAlt": "Türkiyə"
+      },
+      "azerbaijan": {
+        "title": "Azərbaycanda müalicə",
+        "kicker": "Klinika və sanatoriyalarda koordinasiya",
+        "intro": "Azərbaycandakı tərəfdaş klinika və sanatoriyalarda müalicə və bərpa proqramınızı ilk konsultasiyadan sonrakı dəstəyə qədər təşkil edirik.",
+        "aside": "Sizə lazım olan istiqaməti seçin — müraciət formasında Azərbaycan və seçdiyiniz ixtisas avtomatik qeyd olunacaq.",
+        "photoAlt": "Azərbaycan"
+      }
+    },
+    "featured": {
+      "sanatoriums": {
+        "eyebrow": "Bərpa və sağlamlıq",
+        "title": "Sanatoriyalar",
+        "description": "Azərbaycandakı tərəfdaş sanatoriyaların siyahısına baxın və sizə uyğun olanı koordinatorumuzla birlikdə seçin.",
+        "cta": "Sanatoriyalara bax"
+      }
+    },
+    "other": {
+      "title": "Digər",
+      "open": "İxtisası seçin",
+      "close": "Bağla",
+      "panelTitle": "Digər ixtisaslar",
+      "panelDesc": "İxtisası seçin — müraciət formasında Azərbaycan və seçdiyiniz ixtisas avtomatik qeyd olunacaq."
+    }
+  },
+  "inquiry": {
+    "title": "Konsultasiya üçün müraciət",
+    "subtitle": "Formu doldurun — koordinatorumuz sizinlə qısa zamanda əlaqə saxlayacaq.",
+    "close": "Bağla",
+    "choose": "Seçin",
+    "optional": "İstəyə bağlı",
+    "prefillHint": "Seçdiyiniz istiqamət avtomatik doldurulur — dəyişdirə bilərsiniz.",
+    "fields": {
+      "destination": "Ölkə",
+      "specialty": "İxtisas",
+      "clinic": "Klinika",
+      "sanatorium": "Sanatoriya",
+      "service": "Xidmət",
+      "name": "Ad",
+      "surname": "Soyad",
+      "phone": "Telefon (WhatsApp)",
+      "email": "E-poçt",
+      "residence": "Yaşadığı ölkə",
+      "message": "Problem və ya sual",
+      "contactMethod": "Əlaqə üsulu",
+      "step": "Addım"
+    },
+    "methods": {
+      "whatsapp": "WhatsApp",
+      "call": "Zəng",
+      "email": "E-poçt"
+    },
+    "files": {
+      "label": "Tibbi sənəd · istəyə bağlı",
+      "drop": "Faylları bura sürükləyin və ya seçin",
+      "hint": "PDF, JPG, PNG · hər biri 10 MB-a qədər · maksimum {{count}} fayl",
+      "remove": "{{name}} faylını sil",
+      "typeError": "Yalnız PDF, JPG və ya PNG faylı əlavə edin.",
+      "sizeError": "Hər fayl 10 MB-dan böyük olmamalıdır.",
+      "countError": "Ən çoxu {{count}} fayl əlavə edə bilərsiniz.",
+      "uploadError": "{{name}} yüklənmədi. Faylı yenidən əlavə edin.",
+      "expired": "Sənədlərin vaxtı bitdi, yenidən yüklənir…"
+    },
+    "consent": "Məlumatlarımın müraciətə cavab üçün istifadəsinə razıyam",
+    "submit": "Müraciəti göndərin",
+    "retry": "Yenidən göndərin",
+    "sending": "Göndərilir…",
+    "errors": {
+      "summary": "Zəhmət olmasa, {{count}} sahəni yoxlayın",
+      "destination": "İstiqamət seçin.",
+      "name": "Adınızı və soyadınızı daxil edin.",
+      "phone": "Telefon nömrənizi daxil edin.",
+      "phoneInvalid": "Telefon nömrəsini düzgün daxil edin.",
+      "email": "E-poçt ünvanını düzgün daxil edin.",
+      "residence": "Yaşadığınız ölkəni seçin.",
+      "message": "Müraciətinizi qısaca təsvir edin.",
+      "consent": "Davam etmək üçün razılığınızı təsdiqləyin.",
+      "emailRequired": "E-poçt ilə əlaqə üçün e-poçt ünvanını daxil edin.",
+      "specialty": "Seçilmiş ixtisas bu istiqamətə aid deyil.",
+      "contactMethod": "Əlaqə üsulunu seçin."
+    },
+    "network": {
+      "title": "Müraciət göndərilmədi",
+      "body": "Bağlantıda xəta baş verdi. Məlumatlarınız saxlanılıb — yenidən cəhd edin və ya",
+      "whatsapp": "WhatsApp-da yazın."
+    },
+    "success": {
+      "title": "Müraciətiniz qəbul edildi",
+      "body": "Təşəkkür edirik, {{name}}. Koordinatorumuz qısa zamanda göstərdiyiniz nömrə ilə əlaqə saxlayacaq."
+    },
+    "rateLimit": {
+      "title": "Çox sayda sorğu göndərildi",
+      "body": "Zəhmət olmasa, bir az sonra yenidən cəhd edin və ya"
+    }
+  },
+  "partnerHospitalsV2": {
+    "tabs": "Ölkələr",
+    "search": "Xəstəxana axtar",
+    "clearSearch": "Axtarışı təmizlə",
+    "results": "“{{query}}” üzrə {{count}} nəticə",
+    "listTitle": "{{country}} — tərəfdaş xəstəxanalar",
+    "intro": {
+      "all": "Almaniya, Azərbaycan və Türkiyədəki tərəfdaş xəstəxanalarımızı ölkə üzrə seçin və ətraflı məlumat üçün xəstəxana səhifəsinə keçin.",
+      "germany": "Almaniyadakı tərəfdaş xəstəxanalarımızla tanış olun və ətraflı məlumat üçün xəstəxana səhifəsinə keçin.",
+      "azerbaijan": "Azərbaycandakı tərəfdaş xəstəxanalarımızla tanış olun və ətraflı məlumat üçün xəstəxana səhifəsinə keçin.",
+      "turkey": "Türkiyədəki tərəfdaş xəstəxanalarımız barədə məlumat üçün koordinatorumuzla əlaqə saxlayın."
+    },
+    "clinics": {
+      "title": "Klinikalar",
+      "description": "Azərbaycandakı tərəfdaş klinikalar."
+    },
+    "sanatoriums": {
+      "title": "Sanatoriyalar",
+      "description": "Bərpa və sağlamlıq proqramları üçün tərəfdaş sanatoriyalar.",
+      "all": "Bütün sanatoriyalar"
+    },
+    "noResults": {
+      "title": "Nəticə tapılmadı",
+      "description": "“{{query}}” sorğusuna uyğun xəstəxana tapılmadı. Sorğunu dəyişin və ya filtri sıfırlayın.",
+      "reset": "Filtri sıfırla"
+    },
+    "pending": {
+      "title": "Klinika siyahısı hazırlanır",
+      "description": "{{country}} üzrə tərəfdaş klinikaların siyahısı təsdiqləndikdən sonra burada göstəriləcək. Suallarınız üçün koordinatorumuza WhatsApp-da yazın."
+    },
+    "error": {
+      "title": "Məlumat yüklənmədi",
+      "description": "Xəstəxana siyahısını yükləmək mümkün olmadı. Bağlantınızı yoxlayıb yenidən cəhd edin.",
+      "retry": "Yenidən cəhd edin"
+    }
+  },
+  "clinicDetailV2": {
+    "tag": "Tərəfdaş klinika · {{country}}",
+    "tagPlain": "Tərəfdaş klinika",
+    "about": "Klinika haqqında",
+    "facts": {
+      "country": "Ölkə",
+      "city": "Şəhər"
+    },
+    "apply": "Müraciət et",
+    "whatsapp": "WhatsApp-a yazın",
+    "note": "Müraciət formasında bu klinika və ölkə avtomatik seçilir.",
+    "services": {
+      "title": "Xidmətlər",
+      "aside": "Bu klinikada təsdiqlənmiş tibbi xidmətlər. Xidməti seçin — müraciət formasında avtomatik qeyd olunacaq.",
+      "all": "Bütün xidmətlər · {{count}}",
+      "less": "Daha az göstərin"
+    },
+    "notFound": {
+      "title": "Klinika tapılmadı",
+      "text": "Bu klinika artıq siyahıda deyil və ya link səhvdir. Tərəfdaş xəstəxanalar siyahısına baxın."
+    }
+  },
+  "sanatoriumsV2": {
+    "title": "Sanatoriyalar",
+    "intro": "Bərpa və sağlamlıq proqramları üçün Azərbaycandakı tərəfdaş sanatoriyalarla tanış olun və ətraflı məlumat üçün sanatoriya səhifəsinə keçin.",
+    "search": "Sanatoriya axtar",
+    "count": "{{count}} sanatoriya",
+    "results": "{{count}} nəticə",
+    "noResults": "“{{query}}” sorğusuna uyğun sanatoriya tapılmadı. Başqa ad yazın və ya filtri sıfırlayın.",
+    "all": "Bütün sanatoriyalar"
+  },
+  "sanatoriumDetailV2": {
+    "tag": "Tərəfdaş sanatoriya · {{country}}",
+    "about": "Sanatoriya haqqında",
+    "note": "Müraciət formasında bu sanatoriya avtomatik seçilir.",
+    "rooms": {
+      "eyebrow": "Qalma",
+      "title": "Otaqlar",
+      "aside": "Qalma müddətinə uyğun otaq tipləri. Təfərrüatlar üçün otaq tipini açın.",
+      "standard": "Standart otaq",
+      "comfort": "Komfort otaq",
+      "vip": "VIP otaq"
+    },
+    "services": {
+      "eyebrow": "Müalicə",
+      "title": "Müalicə xidmətləri",
+      "aside": "Bərpa və sağlamlıq proqramları. Xidməti seçin — müraciət formasında qeyd olunacaq."
+    },
+    "video": "Video",
+    "others": {
+      "title": "Digər sanatoriyalar",
+      "aside": "Azərbaycandakı digər tərəfdaş sanatoriyalar."
+    },
+    "notFound": {
+      "title": "Sanatoriya tapılmadı",
+      "text": "Bu sanatoriya artıq siyahıda deyil və ya link səhvdir. Bütün sanatoriyalara baxın."
+    }
+  },
+  "servicesV2": {
+    "lead": "Müalicə və səyahətinizin hər mərhələsində dəstək",
+    "cards": {
+      "azerbaijan": {
+        "eyebrow": "Azərbaycan",
+        "title": "Azərbaycana müalicəyə gəliş",
+        "description": "Azərbaycandakı tərəfdaş klinika və sanatoriyalarda müayinə, müalicə və bərpa."
+      },
+      "germany": {
+        "eyebrow": "Almaniya",
+        "title": "Azərbaycandan Almaniyaya müalicə",
+        "description": "Almaniyadakı tərəfdaş xəstəxanalarda müalicənin tam koordinasiyası."
+      },
+      "turkey": {
+        "eyebrow": "Türkiyə",
+        "title": "Azərbaycandan Türkiyəyə müalicə",
+        "description": "Türkiyədəki tərəfdaş xəstəxanalarda konsultasiyadan qayıdışa qədər dəstək."
+      },
+      "wellness": {
+        "eyebrow": "Sanatoriyalar",
+        "title": "Sağlamlıq turizmi və istirahət",
+        "description": "Müalicəni sanatoriyada bərpa və istirahət proqramı ilə tamamlayın."
+      },
+      "additional": {
+        "eyebrow": "Koordinasiya",
+        "title": "Əlavə xidmətlər",
+        "description": "Klinikanın seçimindən vizaya, yoldan yerləşməyə qədər hər addımı biz planlaşdırırıq."
+      }
+    }
+  },
+  "processV2": {
+    "tag": "Müalicə prosesi",
+    "title": "Müalicə prosesi",
+    "step": "Addım",
+    "stepLabel": "Addım {{n}} · {{title}}",
+    "stepRange": "Addım 01–{{last}}",
+    "prev": "Əvvəlki addım",
+    "next": "Növbəti addım",
+    "intro": {
+      "azerbaijan": "Klinikanın seçimindən vizaya, yoldan yerləşməyə qədər hər addımı biz planlaşdırırıq — siz yalnız sağlamlığınızla məşğul olursunuz.",
+      "germany": "Almaniyadakı tərəfdaş xəstəxanalarda müalicənin tam koordinasiyası.",
+      "turkey": "Türkiyədəki tərəfdaş xəstəxanalarda konsultasiyadan qayıdışa qədər dəstək."
+    },
+    "steps": {
+      "application": "Müraciət",
+      "documents": "Sənədlər",
+      "offer": "Təklif",
+      "visaInvitation": "Viza dəvəti",
+      "airportMeeting": "Hava limanında qarşılanma",
+      "transfer": "Transfer",
+      "stay": "Otel və ya sanatoriya",
+      "clinicInterpreter": "Klinika və tərcüməçi",
+      "leisure": "İstirahət proqramı",
+      "return": "Qayıdış",
+      "followUp": "Sonrakı əlaqə",
+      "translation": "Tibbi sənədlərin tərcüməsi",
+      "clinicOpinion": "Klinikadan rəy və qiymət",
+      "schengenVisa": "Şengen tibbi vizası",
+      "visaCheck": "Viza tələblərinin yoxlanması",
+      "ticket": "Bilet",
+      "meeting": "Qarşılanma",
+      "interpreter": "Tərcüməçi",
+      "treatment": "Müalicə",
+      "control": "Nəzarət"
+    }
+  },
+  "wellnessV2": {
+    "lead": "Sanatoriya səfərləri, Naftalan turu və Azərbaycanın rayonlarına istirahət turları.",
+    "serviceShort": "Sağlamlıq turizmi",
+    "sanatoriums": {
+      "title": "Sanatoriyalara səfər",
+      "aside": "Naftalan və digər sanatoriyalar, SPA və wellness mərkəzləri — mövcud sanatoriya məlumatları əsasında.",
+      "naftalan": {
+        "eyebrow": "Naftalan",
+        "title": "Naftalan sanatoriyaları",
+        "description": "Naftalan sanatoriyalarına səfərin təşkili."
+      },
+      "other": {
+        "eyebrow": "Sanatoriya · SPA",
+        "title": "Digər sanatoriyalar və SPA",
+        "description": "Azərbaycanın digər sanatoriyaları və SPA/wellness mərkəzlərinə səfər."
+      }
+    },
+    "naftalanTour": {
+      "title": "Naftalan turu",
+      "aside": "Müalicə kursu olmadan 1–3 günlük tanışlıq və istirahət səfəri.",
+      "eyebrow": "1–3 gün · Müalicə kursu daxil deyil",
+      "description": "Naftalana 1–3 günlük tanışlıq səfəri."
+    },
+    "tours": {
+      "title": "Rayonlara turlar",
+      "aside": "Bakıdan Azərbaycanın bölgələrinə istirahət turları.",
+      "eyebrow": "Azərbaycan",
+      "errorText": "Turların siyahısını yükləmək mümkün olmadı. Bağlantınızı yoxlayıb yenidən cəhd edin."
+    }
+  },
+  "tourDetailV2": {
+    "tag": "İstirahət turu",
+    "about": "Tur haqqında",
+    "included": "Tur paketinə daxildir",
+    "summary": "Tur xülasəsi",
+    "destination": "İstiqamət",
+    "duration": "Müddət",
+    "types": {
+      "SanatoriumTrip": "Sanatoriya səfəri",
+      "NaftalanTour": "Naftalan turu",
+      "CityTour": "Şəhər turu",
+      "RegionTour": "Rayon turu"
+    },
+    "note": "Müraciət formasında “{{service}}” avtomatik seçiləcək.",
+    "all": "Bütün turlar",
+    "notFound": {
+      "title": "Tur tapılmadı",
+      "text": "Bu tur artıq mövcud deyil və ya link səhvdir."
+    },
+    "errorText": "Tur məlumatını yükləmək mümkün olmadı. Bağlantınızı yoxlayıb yenidən cəhd edin."
+  },
+  "additionalV2": {
+    "lead": "Müalicə səfərinizi tamamlayan təşkilati dəstək xidmətləri.",
+    "services": {
+      "visa": {
+        "title": "Viza dəstəyi",
+        "description": "Viza müraciəti üçün sənədlərin hazırlanmasında dəstək."
+      },
+      "transfer": {
+        "title": "Hava limanında qarşılanma və transfer",
+        "description": "Hava limanında qarşılanma, klinika və otelə transfer."
+      },
+      "hotel": {
+        "title": "Otel",
+        "description": "Müalicə müddətində yerləşmə üçün otel seçimi."
+      },
+      "interpreter": {
+        "title": "Tərcüməçi",
+        "description": "Həkim görüşləri və müalicə zamanı tərcüməçi dəstəyi."
+      },
+      "escort": {
+        "title": "Müşayiət",
+        "description": "Səfər zamanı müşayiət xidməti."
+      },
+      "translation": {
+        "title": "Tibbi sənədlərin tərcüməsi",
+        "description": "Tibbi sənədlərin klinikaya göndərilməsi üçün tərcüməsi."
+      }
+    },
+    "hotels": {
+      "title": "Otellər",
+      "aside": "Tərəfdaş otellər — seçdiyiniz oteli müraciətdə qeyd edin.",
+      "eyebrow": "Otel",
+      "errorText": "Otellərin siyahısını yükləmək mümkün olmadı. Bağlantınızı yoxlayıb yenidən cəhd edin."
+    }
+  },
+  "reviewsV2": {
+    "title": "Pasiyent rəyləri",
+    "intro": "Müalicə səfərini bizimlə keçən pasiyentlərin rəyləri — yalnız onların razılığı ilə dərc olunur.",
+    "errorText": "Rəyləri yükləmək mümkün olmadı. Bağlantınızı yoxlayıb yenidən cəhd edin.",
+    "empty": {
+      "title": "Hələ rəy yoxdur",
+      "text": "Pasiyent rəyləri razılıq alındıqdan sonra burada dərc olunacaq."
+    },
+    "filters": {
+      "label": "Rəy filtrləri",
+      "country": "Ölkə",
+      "all": "Bütün rəylər",
+      "specialty": "İstiqamət",
+      "allSpecialties": "Bütün istiqamətlər",
+      "reset": "Filtri sıfırla"
+    },
+    "count": "{{count}} rəy",
+    "noResults": {
+      "title": "Bu filtrə uyğun rəy tapılmadı",
+      "text": "Ölkəni və ya istiqaməti dəyişin, yaxud filtri sıfırlayın."
+    },
+    "video": {
+      "tag": "Video rəy",
+      "play": "Video rəyi oynat: {{title}}",
+      "transcript": "Transkript"
+    }
+  },
+  "blogV2": {
+    "categories": {
+      "news": "Xəbərlər",
+      "patientGuide": "Pasiyent üçün faydalı"
+    },
+    "kicker": "Xəbərlər və məqalələr",
+    "intro": {
+      "all": "Kliniken Allianz xəbərləri və pasiyentlər üçün faydalı məlumatlar.",
+      "news": "Kliniken Allianz-ın təsdiqlənmiş xəbərləri.",
+      "patientGuide": "Müalicə səfərinə hazırlıq üçün təsdiqlənmiş faydalı məlumatlar."
+    },
+    "categoriesLabel": "Bloq kateqoriyaları",
+    "latest": "Son yazılar",
+    "readMore": "Ətraflı oxu",
+    "count": "{{count}} məqalə",
+    "errorText": "Bloq yazıları yüklənmədi. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.",
+    "empty": {
+      "title": "Hələ məqalə yoxdur",
+      "news": "Təsdiqlənmiş xəbərlər dərc olunduqda burada görünəcək.",
+      "patientGuide": "Pasiyentlər üçün təsdiqlənmiş məqalələr dərc olunduqda burada görünəcək.",
+      "toNews": "Xəbərlərə bax",
+      "toBlog": "Bloqa qayıt"
+    },
+    "published": "Dərc tarixi · {{date}}",
+    "notFound": {
+      "title": "Məqalə tapılmadı",
+      "text": "Bu məqalə silinib və ya linki dəyişib. Bloqdakı digər yazılara baxa bilərsiniz."
+    },
+    "share": {
+      "title": "Məqaləni paylaş",
+      "whatsapp": "WhatsApp ilə paylaş",
+      "facebook": "Facebook-da paylaş",
+      "email": "E-poçtla göndər",
+      "copy": "Linki kopyala",
+      "copied": "Link kopyalandı"
+    },
+    "inquiry": {
+      "eyebrow": "Müraciət",
+      "title": "Bu mövzu ilə bağlı sualınız var?",
+      "text": "Koordinatorumuz müraciətinizi bu məqalənin kontekstində qəbul edəcək."
+    },
+    "related": {
+      "title": "Əlaqəli yazılar",
+      "aside": "Eyni kateqoriyadan təsdiqlənmiş məqalələr."
+    }
+  },
+  "aboutV2": {
+    "metaTitle": "Haqqımızda",
+    "legalName": "Hüquqi ad",
+    "inquiryContext": "Haqqımızda · Ümumi müraciət",
+    "apply": "Müraciət et",
+    "whatsapp": "WhatsApp-a yazın",
+    "teamPhotoAlt": "Kliniken Allianz komandası",
+    "mission": {
+      "title": "Missiyamız"
+    },
+    "principles": {
+      "title": "İş prinsiplərimiz",
+      "items": {}
+    },
+    "team": {
+      "title": "Komandamız"
+    },
+    "offices": {
+      "title": "Ofislərimiz",
+      "baku": "Bakı ofisi",
+      "germany": "Almaniya nümayəndəliyi"
+    },
+    "metrics": {
+      "title": "Təsdiqlənmiş göstəricilər",
+      "countries": "Ölkə: Almaniya · Türkiyə · Azərbaycan",
+      "hospitals": "Tərəfdaş xəstəxana",
+      "sanatoriums": "Tərəfdaş sanatoriya",
+      "languages": "Dil: Azərbaycan · İngilis · Rus · Ərəb"
+    }
+  },
+  "contactV2": {
+    "intro": "Sualınız var? WhatsApp-a yazın — koordinatorumuz WhatsApp-da və ya müraciət forması ilə cavab verəcək.",
+    "channelsLabel": "Əlaqə kanalları",
+    "items": {
+      "phone": "Telefon",
+      "email": "E-poçt",
+      "address": "Ünvan",
+      "hours": "İş saatları"
+    },
+    "whatsapp": "WhatsApp-a yazın",
+    "mapTitle": "Ofisin xəritədə yeri",
+    "form": {
+      "title": "Bizə yazın",
+      "text": "Formu doldurun — koordinatorumuz sizinlə qısa zamanda əlaqə saxlayacaq."
+    }
+  },
+  "privacyV2": {
+    "eyebrow": "Hüquqi sənəd",
+    "metaDescription": "Kliniken Allianz-ın şəxsi və tibbi məlumatları necə topladığı, istifadə etdiyi və qoruduğu.",
+    "effective": "Qüvvəyə minmə tarixi: {{date}}",
+    "sectionsLabel": "Bölmələr",
+    "back": "Geri qayıt",
+    "toTop": "Yuxarı qayıt",
+    "pending": {
+      "title": "Siyasətin tam mətni hazırlanır.",
+      "text": "Təsdiqlənmiş mətn dərc olunana qədər məlumatlarınızın istifadəsi ilə bağlı suallarınızı bizə ünvanlaya bilərsiniz.",
+      "contact": "Bizimlə əlaqə"
+    },
+    "sections": {
+      "personal": {
+        "title": "Şəxsi məlumatlar",
+        "scope": "Şəxsi məlumatların (ad, əlaqə vasitələri və s.) toplanması, istifadəsi və saxlanması."
+      },
+      "medical": {
+        "title": "Tibbi məlumatlar",
+        "scope": "Tibbi sənəd və sağlamlıq məlumatlarının toplanması, ötürülməsi və saxlanması."
+      },
+      "protection": {
+        "title": "Məlumatların qorunması",
+        "scope": "Məlumatların qorunması tədbirləri, saxlama müddəti və hüquqlarınız."
+      }
+    }
+  },
+  "notFoundV2": {
+    "title": "Səhifə tapılmadı",
+    "text": "Axtardığınız səhifə mövcud deyil və ya ünvanı dəyişib.",
+    "home": "Ana səhifəyə qayıt",
+    "destinations": "İstiqamətlərə bax",
+    "whatsapp": "WhatsApp-a yazın",
+    "countries": "Və ya istiqamət seçin"
   }
 }
