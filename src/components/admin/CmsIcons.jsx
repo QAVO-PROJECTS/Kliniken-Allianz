@@ -95,6 +95,16 @@ export const ReviewIcon = (props) => (
     </Svg>
 );
 
+/** Two people (Solar "Users Group Rounded", linear): the "Komandamız" section. */
+export const TeamIcon = (props) => (
+    <Svg size={20} box={20} {...props}>
+        <circle cx="7.5" cy="5.833" r="3.333" strokeWidth="1.5" stroke="currentColor" />
+        <path d="M12.5 2.5C14.341 2.5 15.833 3.992 15.833 5.833C15.833 7.674 14.341 9.167 12.5 9.167" strokeWidth="1.5" strokeLinecap="round" stroke="currentColor" />
+        <ellipse cx="7.5" cy="14.167" rx="5.833" ry="3.333" strokeWidth="1.5" stroke="currentColor" />
+        <path d="M15 11.667C16.462 11.987 17.5 12.799 17.5 13.75C17.5 14.608 16.655 15.35 15.417 15.723" strokeWidth="1.5" strokeLinecap="round" stroke="currentColor" />
+    </Svg>
+);
+
 export const PagesIcon = (props) => (
     <Svg size={20} box={20} {...props}>
         <path d="M9.16699 18.3334H10.8337C13.1907 18.3334 14.3692 18.3334 15.1014 17.6011C15.8337 16.8689 15.8337 15.6904 15.8337 13.3334V6.66669C15.8337 4.30966 15.8337 3.13115 15.1014 2.39892C14.3692 1.66669 13.1907 1.66669 10.8337 1.66669H9.16699C6.80997 1.66669 5.63146 1.66669 4.89923 2.39892C4.16699 3.13115 4.16699 4.30966 4.16699 6.66669V13.3334C4.16699 15.6904 4.16699 16.8689 4.89923 17.6011C5.63146 18.3334 6.80997 18.3334 9.16699 18.3334Z" strokeWidth="1.5" stroke="currentColor" />

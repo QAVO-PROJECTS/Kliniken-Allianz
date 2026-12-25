@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { MapPin } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
 
-import { useGetAllMetricsQuery } from '../../../api/userApi.js';
+import { useGetAllMetricsQuery, useGetAllTeamMembersQuery } from '../../../api/userApi.js';
+import { teamPhotoUrl } from '../../../features/team/teamApi.js';
 import { ABOUT, localized } from '../../../config/about.js';
 import { getLocalizedText } from '../../../i18n/getLocalizedText.js';
 import { useInquiry } from '../../../features/inquiry/inquiryContext.js';
@@ -32,6 +33,8 @@ const sectionId = (key) => `ab-${String(key).replace(/[^a-z0-9-]/gi, '-')}`;
  * principles · team): a section without text is not shown, a principle is one
  * item of the principles list. Until the page arrives the texts above show.
  * Offices are not in the API and stay as they are.
+ * Team members come from the CMS "Komandamız" (GET /TeamMember/get-all-team-members: published,
+ * in sortOrder); until it answers with members, config/about.js `team` is used.
  */
 function AboutPage() {
     const { t, i18n } = useTranslation();
@@ -39,9 +42,18 @@ function AboutPage() {
     const { page, text } = usePage('about');
     const whatsapp = useWhatsAppHref();
     const { data: metricData } = useGetAllMetricsQuery({ placement: 'About' });
+    const { data: teamData } = useGetAllTeamMembersQuery();
     const lng = i18n.language;
 
-    const team = ABOUT.team.filter((m) => m.name && m.photo);
+    const apiTeam = Array.isArray(teamData?.data)
+        ? [...teamData.data].sort(bySortOrder).map((m) => ({
+            key: m.id,
+            name: m.fullName,
+            role: getLocalizedText(m, 'position', lng),
+            photo: teamPhotoUrl(m.photo),
+        }))
+        : [];
+    const team = (apiTeam.length ? apiTeam : ABOUT.team).filter((m) => m.name && m.photo);
     const offices = ABOUT.offices.filter((o) => localized(o.address, lng));
     const metrics = Array.isArray(metricData?.data)
         ? [...metricData.data].sort(bySortOrder).map((m) => ({ key: m.key, label: getLocalizedText(m, 'label', lng), value: m.value }))

@@ -1,6 +1,6 @@
 import {
     BagIcon, BedIcon, CareIcon, ClinicIcon, DocumentIcon, GlobeIcon, InboxIcon,
-    PagesIcon, ReviewIcon, RouteIcon, SettingsIcon,
+    PagesIcon, ReviewIcon, RouteIcon, SettingsIcon, TeamIcon,
 } from "../CmsIcons.jsx";
 
 /** The CMS opens on the inquiries list (there is no dashboard). */
@@ -33,6 +33,8 @@ export const ADMIN_NAV = [
             { path: "/admin/additional-services", match: ["/admin/hotels"], icon: CareIcon, label: "Əlavə xidmətlər" },
             { path: "/admin/blog", icon: DocumentIcon, label: "Bloq" },
             { path: "/admin/reviews", icon: ReviewIcon, label: "Rəylər" },
+            // No Figma frame (the designer left it out): the About page's team block. See pages/admin/team.
+            { path: "/admin/team", icon: TeamIcon, label: "Komandamız" },
         ],
     },
     {

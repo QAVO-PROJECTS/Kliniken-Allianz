@@ -8,10 +8,10 @@ import RoundButton from '../ds/RoundButton.jsx';
  * Figma "Video rəy — dialoq" (139:18988): a native modal <dialog> with the "Video rəy"
  * eyebrow, the close button, the video in a 4:5 frame, the title and the transcript
  * (the text alternative of the video). `src` is a video file URL; `youtube` a YouTube id
- * for a review saved as a link. Escape or the backdrop closes it and focus goes back to
+ * and `vimeo` a Vimeo player URL for a review saved as a link. Escape or the backdrop closes it and focus goes back to
  * the card. Mount it only while open: `{open && <VideoReviewDialog … onClose />}`.
  */
-function VideoReviewDialog({ src, youtube, poster, title, transcript, onClose }) {
+function VideoReviewDialog({ src, youtube, vimeo, poster, title, transcript, onClose }) {
     const { t } = useTranslation();
     const dialogRef = useRef(null);
     const downOnBackdrop = useRef(false); // a drag that ends on the backdrop does not close it
@@ -52,6 +52,13 @@ function VideoReviewDialog({ src, youtube, poster, title, transcript, onClose })
                             src={`https://www.youtube-nocookie.com/embed/${youtube}?autoplay=1&rel=0`}
                             title={label}
                             allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                            allowFullScreen
+                        />
+                    ) : vimeo ? (
+                        <iframe
+                            src={`${vimeo}${vimeo.includes('?') ? '&' : '?'}autoplay=1&dnt=1`}
+                            title={label}
+                            allow="autoplay; fullscreen; picture-in-picture"
                             allowFullScreen
                         />
                     ) : (

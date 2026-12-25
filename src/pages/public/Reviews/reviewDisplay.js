@@ -1,6 +1,6 @@
 import { getLocalizedText } from '../../../i18n/getLocalizedText.js';
 import { VIEW_POSTERS, VIEW_VIDEOS } from '../../../config/mediaUrls.js';
-import { youtubeId } from '../../../components/patterns/detailData.js';
+import { vimeoPlayer, youtubeId } from '../../../components/patterns/detailData.js';
 import { noDash } from '../Home/shared/text.js';
 
 /**
@@ -23,14 +23,17 @@ export const reviewQuote = (review) => clean(noDash(getLocalizedText(review, 're
 
 /**
  * A video review's player: a file in files/view_videos ({ src }), or a saved link —
- * a YouTube one plays embedded ({ youtube }), another one as a file ({ src }). null: no video.
+ * a YouTube one plays embedded ({ youtube }), a Vimeo one in the Vimeo player ({ vimeo }: the
+ * player URL), another one as a file ({ src }). null: no video.
  */
 export function reviewVideo(review) {
     const url = clean(review?.videoUrl);
     if (!url) return null;
     if (!/^https?:\/\//i.test(url)) return { src: VIEW_VIDEOS + url };
     const youtube = youtubeId(url);
-    return youtube ? { youtube } : { src: url };
+    if (youtube) return { youtube };
+    const vimeo = vimeoPlayer(url);
+    return vimeo ? { vimeo } : { src: url };
 }
 
 /** The card's poster: the uploaded one, else the YouTube still; "" lets a file show its first frame. */

@@ -16,8 +16,8 @@ import { missingLocales } from "../../../components/admin/cms/locales.js";
 import { serverErrors } from "../../../components/admin/cms/serverErrors.js";
 import { AlertIcon, ArrowLeftIcon, ChevronDownIcon } from "../../../components/admin/CmsIcons.jsx";
 import {
-    NAME_MAX, SERVER_FIELDS, TEXT_MAX, TITLE_MAX, TOUR_COUNTRY, TYPE, TYPE_LABEL, VIDEO_EXTENSIONS, VIDEO_MAX_MB,
-    createForm, initialValues, isLink, orderedSpecialties, splitDirection, updateForm, validateReview,
+    NAME_MAX, SERVER_FIELDS, TEXT_MAX, TITLE_MAX, TOUR_COUNTRY, TYPE, TYPE_LABEL, VIDEO_EXTENSIONS, VIDEO_HINT, VIDEO_LINK_MAX, VIDEO_MAX_MB,
+    createForm, initialValues, isLink, orderedSpecialties, playableLink, splitDirection, updateForm, validateReview,
 } from "./reviewModel.js";
 import "../clinics/clinics.scss";
 
@@ -63,7 +63,8 @@ function ReviewForm({ review }) {
     const [busyButton, setBusyButton] = useState(null);
     const [confirmDelete, setConfirmDelete] = useState(false);
     const saving = creating || updating;
-    const hasVideo = Boolean(review?.videoUrl);
+    // A saved video FILE; a saved link lives in values.link.
+    const hasVideo = Boolean(review?.videoUrl) && !isLink(review.videoUrl);
     const dirty = JSON.stringify({ ...values, photo: null, poster: null, video: null }) !== JSON.stringify(start)
         || Boolean(values.photo || values.poster || values.video);
 
@@ -156,7 +157,8 @@ function ReviewForm({ review }) {
     const draftBusy = saving && busyButton === "draft";
     const primaryBusy = saving && !draftBusy;
     const dir = lng === "ar" ? "rtl" : undefined;
-    const savedVideo = review?.videoUrl ? (isLink(review.videoUrl) ? review.videoUrl : VIEW_VIDEOS + review.videoUrl) : "";
+    // The frame shows a playable link from the field, else the saved file.
+    const savedVideo = playableLink(values.link) || (hasVideo ? VIEW_VIDEOS + review.videoUrl : "");
     const subtitle = isNew
         ? `${TYPE_LABEL[values.type]} · məcburi sahələr * ilə işarələnib`
         : [TYPE_LABEL[start.type], review.countryName, review.directionName].filter(Boolean).join(" · ");
@@ -305,8 +307,9 @@ function ReviewForm({ review }) {
 
                             {video && (
                                 <>
-                                    <VideoField url={savedVideo} file={values.video} onFile={(file) => set({ video: file })}
-                                        extensions={VIDEO_EXTENSIONS} maxMb={VIDEO_MAX_MB} error={errors.video} errorId={`${id}-video-err`} />
+                                    <VideoField url={savedVideo} file={values.video} onFile={(file) => set({ video: file, link: "" })}
+                                        extensions={VIDEO_EXTENSIONS} maxMb={VIDEO_MAX_MB} hint={VIDEO_HINT} error={errors.video} errorId={`${id}-video-err`}
+                                        link={values.link} onLink={(link) => set({ link, video: null })} linkError={errors.link} linkMax={VIDEO_LINK_MAX} />
                                     <LangTabs value={lng} onChange={setLng} filled={(l) => Boolean(values.transcripts[l].trim())}>
                                         <div className="cms-form">
                                             {/* Not in the admin frame 241:49290: the site's video card (139:17823) shows this title. */}

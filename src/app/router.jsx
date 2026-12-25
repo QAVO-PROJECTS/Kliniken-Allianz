@@ -145,6 +145,11 @@ const adminRoutes = [
     {path: "serh/add", loader: () => redirect("/admin/reviews/new")},
     {path: "serh/edit/:id", loader: ({params}) => redirect(`/admin/reviews/${params.id}`)},
 
+    // Team members ("Komandamız", About page). No Figma frame; /TeamMember/* API.
+    {path: "team", lazy: page(() => import("../pages/admin/team/TeamList.jsx"))},
+    {path: "team/new", lazy: page(() => import("../pages/admin/team/TeamForm.jsx"))},
+    {path: "team/:id", lazy: page(() => import("../pages/admin/team/TeamForm.jsx"))},
+
     // V2 additional services + hotels. The V1 hotel pages in pages/admin/hotel stay in the repo, unrouted.
     {path: "additional-services", lazy: page(() => import("../pages/admin/extras/ServiceGroups.jsx"))},
     {path: "additional-services/:id", lazy: page(() => import("../pages/admin/extras/ServiceForm.jsx"))},
