@@ -30,3 +30,5 @@ export const SANATORIUM_IMAGES = files('sanatorium_images');
 export const CAR_CARD_IMAGES = files('car/card_images');
 export const CAR_IMAGES = files('car');
 export const NEWSPAPER_IMAGES = files('newspaper');
+// Team members ("Komandamız", /TeamMember/*).
+export const TEAM_IMAGES = files('team_images');

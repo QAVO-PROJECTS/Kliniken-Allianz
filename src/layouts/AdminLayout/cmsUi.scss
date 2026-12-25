@@ -1221,7 +1221,7 @@
 // Review video (Figma 241:49290): one 16:9 frame across the card; a portrait video sits inside it.
 .cms-media__main.is-video {
   aspect-ratio: 16 / 9;
-  video { display: block; width: 100%; height: 100%; background: #0c111d; object-fit: contain; }
+  video, iframe { display: block; width: 100%; height: 100%; border: 0; background: #0c111d; object-fit: contain; }
 }
 .cms-media__grid.is-single { grid-template-columns: minmax(0, 360px); }
 .cms-media__grid.is-gallery { grid-template-columns: minmax(0, 1fr); .cms-media__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cms-media__tile.is-invalid { outline: 1px solid var(--c-danger); } }

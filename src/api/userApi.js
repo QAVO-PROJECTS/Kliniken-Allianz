@@ -1,5 +1,6 @@
 import {createApi, fetchBaseQuery, defaultSerializeQueryArgs} from '@reduxjs/toolkit/query/react'
 import {getToken, getValidToken, clearToken} from "../features/auth/authStorage.js";
+import {TEAM_API_READY, TEAM_URL, teamPreview} from "../features/team/teamApi.js";
 
 export const API_URL = (import.meta.env.VITE_API_URL || 'https://api.kliniken-allianz.com/api').replace(/\/+$/, '');
 
@@ -7,6 +8,7 @@ const TAG_TYPES = [
     'Category', 'Clinic', 'Doctor', 'Service', 'Otel', 'Tour', 'Sanatorium', 'Car', 'Newspaper', 'CustomerView', 'Contact', 'Form',
     'Country', 'City', 'Process', 'AdditionalService', 'NewspaperCategory',
     'Page', 'ContactInfo', 'Language', 'Metric', 'SourceDocument', 'Seo', 'WhatsAppTemplate',
+    'TeamMember',
 ];
 const LIST = 'LIST';
 
@@ -745,6 +747,48 @@ export const userApi = createApi({
             invalidatesTags: ['WhatsAppTemplate'],
         }),
 
+        // --- Team members ("Komandamız") -----------------------------------------
+        // Kliniken-API.md Bölmə 6 "Komandamız". With TEAM_API_READY false (features/team/teamApi.js)
+        // they answer from a browser copy with the same shapes instead.
+        /** params: status (admin). Visitors get published members only, in sortOrder. */
+        getAllTeamMembers: builder.query({
+            queryFn: (params, api, extra, baseQuery) => (TEAM_API_READY
+                ? baseQuery({url: TEAM_URL.list, params: params ?? undefined})
+                : teamPreview.list(params, {admin: isAdminPage()})),
+            providesTags: provideList('TeamMember'),
+        }),
+        getTeamMemberById: builder.query({
+            queryFn: (id, api, extra, baseQuery) => (TEAM_API_READY ? baseQuery({url: TEAM_URL.one(id)}) : teamPreview.one(id)),
+            providesTags: provideOne('TeamMember'),
+        }),
+        /** form-data: fullName, position*, photo, status, sortOrder. */
+        postTeamMember: builder.mutation({
+            queryFn: (body, api, extra, baseQuery) => (TEAM_API_READY
+                ? baseQuery({url: TEAM_URL.create, method: 'POST', body})
+                : teamPreview.create(body)),
+            invalidatesTags: invalidateList('TeamMember'),
+        }),
+        /** form-data: id + what changed ("" clears). A new sortOrder renumbers the others. */
+        putTeamMember: builder.mutation({
+            queryFn: (body, api, extra, baseQuery) => (TEAM_API_READY
+                ? baseQuery({url: TEAM_URL.update, method: 'PUT', body})
+                : teamPreview.update(body)),
+            invalidatesTags: invalidateUpdated('TeamMember'),
+        }),
+        deleteTeamMember: builder.mutation({
+            queryFn: (id, api, extra, baseQuery) => (TEAM_API_READY
+                ? baseQuery({url: TEAM_URL.remove(id), method: 'DELETE'})
+                : teamPreview.remove(id)),
+            invalidatesTags: invalidateDeleted('TeamMember'),
+        }),
+        /** JSON { items: [{ id, sortOrder }] }: every member, drafts too, 1…n. */
+        reorderTeamMembers: builder.mutation({
+            queryFn: (body, api, extra, baseQuery) => (TEAM_API_READY
+                ? baseQuery({url: TEAM_URL.reorder, method: 'PUT', body})
+                : teamPreview.reorder(body)),
+            invalidatesTags: invalidateList('TeamMember'),
+        }),
+
         // --- Site search -------------------------------------------------------
         /** params: query (2–100 chars, trimmed), lang, limit. Response: { totalCount, groups }. */
         search: builder.query({
@@ -864,6 +908,13 @@ export const {
     usePutSeoSettingMutation,
     useGetAllWhatsAppTemplatesQuery,
     usePutWhatsAppTemplateMutation,
+
+    useGetAllTeamMembersQuery,
+    useGetTeamMemberByIdQuery,
+    usePostTeamMemberMutation,
+    usePutTeamMemberMutation,
+    useDeleteTeamMemberMutation,
+    useReorderTeamMembersMutation,
 
     useSearchQuery,
     useLazySearchQuery,

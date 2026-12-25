@@ -3,6 +3,8 @@ import { VIEW_CARD_IMAGES, VIEW_POSTERS } from "../../../config/mediaUrls.js";
 import { CMS_LOCALES } from "../../../components/admin/cms/locales.js";
 import { STATUS } from "../../../components/admin/cms/Publish.jsx";
 import { SUFFIX, appendChanged, appendText, emptyTexts, texts } from "../../../components/admin/cms/apiForm.js";
+import { youtubeId } from "../../../components/admin/cms/media.js";
+import { vimeoPlayer } from "../../../components/patterns/detailData.js";
 
 /**
  * Reviews on /CustomerView/* (doc Bölmə 5, tasks 9–10), shown the V2 way (Figma "11 · Rəylər").
@@ -20,9 +22,16 @@ export const TEXT_MAX = 500;
 /** API: customerName string(100), title string(200). */
 export const NAME_MAX = 100;
 export const TITLE_MAX = 200;
-/** API: mp4, mov, avi, mkv, flv, wmv, at most 300 MB; H.264 mp4 is kept as it is. */
-export const VIDEO_EXTENSIONS = ["mp4", "mov", "avi", "mkv", "flv", "wmv"];
-export const VIDEO_MAX_MB = 300;
+/**
+ * Backend 2026-12-25: a review video is at most 50 MB (it was 300); the CMS checks the size before
+ * the upload and says so in the backend's words. MP4 only, as that text says (the API also took
+ * mov, avi, mkv, flv, wmv, converted slowly to .webm). A bigger video goes in as a link (videoUrl).
+ */
+export const VIDEO_EXTENSIONS = ["mp4"];
+export const VIDEO_MAX_MB = 50;
+export const VIDEO_HINT = "MP4, ən çox 50 MB. Daha böyük video üçün YouTube/Vimeo linki əlavə edin.";
+/** API: videoUrl string(500), "https:// ilə başlayan tam ünvan". */
+export const VIDEO_LINK_MAX = 500;
 /** Tours are Azerbaijan's wellness trips (Figma 241:48187: "Azərbaycan · Naftalan turu"). */
 export const TOUR_COUNTRY = "azerbaijan";
 
@@ -42,6 +51,19 @@ export const splitDirection = (value) => {
 /** A saved video: a file in files/view_videos, or a full https:// link. */
 export const isLink = (url) => /^https?:\/\//i.test(String(url ?? ""));
 
+/**
+ * The link field: an https link the site can play, a YouTube or a Vimeo video. The API checks
+ * https:// only; another link would show an empty player on the site.
+ */
+export const videoLinkError = (link) => {
+    const v = String(link ?? "").trim();
+    if (!v) return "";
+    if (!/^https:\/\//i.test(v)) return "Video linki https:// ilə başlayan tam ünvan olmalıdır";
+    if (!youtubeId(v) && !vimeoPlayer(v)) return "Yalnız YouTube və ya Vimeo video linki: sayt başqa linki oynada bilmir";
+    return "";
+};
+export const playableLink = (link) => (link.trim() && !videoLinkError(link) ? link.trim() : "");
+
 /** The form's starting values. Legacy reviews come with consent and source check false. */
 export const initialValues = (review) => ({
     type: review?.type === TYPE.VIDEO ? TYPE.VIDEO : TYPE.TEXT,
@@ -58,23 +80,27 @@ export const initialValues = (review) => ({
     photo: null,
     poster: null,
     video: null,
+    // A review saved with a link shows it here; one saved with a file starts empty.
+    link: isLink(review?.videoUrl) ? review.videoUrl : "",
 });
 
 /**
  * `mode` "publish" (status Published) checks what the API needs to publish; a draft or a
- * deactivated review needs the name only. `hasVideo`: the review already has a saved video.
+ * deactivated review needs the name only. `hasVideo`: the review already has a saved video
+ * FILE (a saved link is in `values.link`, and clearing it leaves no video).
  */
 export const validateReview = (values, { mode = "publish", hasVideo = false } = {}) => {
     const errors = {};
     if (!values.name.trim()) errors.name = "Göstərilən adı daxil edin";
     if (values.type === TYPE.TEXT && values.texts.az.trim().length > TEXT_MAX) errors.text = `Rəy mətni ən çox ${TEXT_MAX} simvol ola bilər`;
+    if (values.type === TYPE.VIDEO && !values.video && videoLinkError(values.link)) errors.link = videoLinkError(values.link);
     if (mode !== "publish") return errors;
     if (!values.country) errors.country = "Müalicə ölkəsini seçin";
     if (!values.direction) errors.direction = "İxtisas və ya tur seçin";
     if (values.type === TYPE.TEXT) {
         if (!values.texts.az.trim()) errors.text = "Rəy mətnini daxil edin";
     } else {
-        if (!values.video && !hasVideo) errors.video = "Video faylını əlavə edin";
+        if (!values.video && !values.link.trim() && !hasVideo) errors.video = "Video faylını və ya linkini əlavə edin";
         if (!values.transcripts.az.trim()) errors.transcript = "Videonun transkriptini yazın";
     }
     if (!values.consent) errors.consent = "Pasiyentin yazılı razılığını təsdiqləyin";
@@ -95,7 +121,7 @@ export const SERVER_FIELDS = {
     profilImage: "photo",
     posterImage: "poster",
     video: "video",
-    videoUrl: "video",
+    videoUrl: "link",
     ...Object.fromEntries(CMS_LOCALES.flatMap((lng) => [
         [`reviewText${SUFFIX[lng]}`, "text"],
         [`title${SUFFIX[lng]}`, "title"],
@@ -114,11 +140,17 @@ const appendTypeTexts = (fd, values, before) => {
         else appendText(fd, key, now[lng]);
     }));
 };
-const appendTypeFiles = (fd, values) => {
+/**
+ * A new file goes as `video`; otherwise a new or changed link as `videoUrl` ("" removes a saved
+ * link). `before`: the saved values (update) or null (create).
+ */
+const appendTypeFiles = (fd, values, before) => {
     if (values.type === TYPE.TEXT) {
         if (values.photo) fd.append("profilImage", values.photo);
     } else {
+        const link = values.link.trim();
         if (values.video) fd.append("video", values.video);
+        else if (before ? link !== before.link : link) fd.append("videoUrl", link);
         if (values.poster) fd.append("posterImage", values.poster);
     }
 };
@@ -137,7 +169,7 @@ export const createForm = (values, status) => {
     fd.append("hasWrittenConsent", String(values.consent));
     fd.append("isSourceVerified", String(values.source));
     appendTypeTexts(fd, values, null);
-    appendTypeFiles(fd, values);
+    appendTypeFiles(fd, values, null);
     return fd;
 };
 
@@ -164,7 +196,7 @@ export const updateForm = (values, review, status) => {
     if (values.consent !== before.consent) fd.append("hasWrittenConsent", String(values.consent));
     if (values.source !== before.source) fd.append("isSourceVerified", String(values.source));
     appendTypeTexts(fd, values, before);
-    appendTypeFiles(fd, values);
+    appendTypeFiles(fd, values, before);
     return fd;
 };
 
